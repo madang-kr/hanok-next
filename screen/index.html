@@ -2833,8 +2833,8 @@ textarea.gs-memo{width:100%; min-height:84px; resize:vertical}
 body:not(.notoday) .fm-hero{background:var(--brand-red, #B3202A)}
 body.notoday .fm-hero{background:var(--text)}
 .fm-hero .fm-top{display:flex; margin:0}
-.fm-hero .fm-acts{display:flex; flex-wrap:nowrap; gap:var(--s12); margin:0; justify-content:flex-start}
-.fm-hero .fm-big{min-width:136px; min-height:var(--t-btn-h); padding:0 18px; font-size:var(--t-body); font-weight:800; border-radius:var(--t-radius); background:rgba(255,255,255,.14); border-color:transparent; color:#fff; box-shadow:none}
+.fm-hero .fm-acts{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:var(--s12); margin:0; width:100%}   /* 11-28 재아(5차): 단추를 같은 폭으로 고르게 */
+.fm-hero .fm-big{min-width:0; min-height:var(--t-btn-h); padding:0 12px; font-size:var(--t-body); font-weight:800; border-radius:var(--t-radius); background:rgba(255,255,255,.14); border-color:transparent; color:#fff; box-shadow:none}
 .fm-hero .fm-big svg{width:20px; height:20px}
 .fm-hero .fm-big:hover{background:rgba(255,255,255,.24)}
 body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.primary:hover{background:#fff; border-color:#fff; color:var(--brand-red, #B3202A)}   /* 예약 받기 = 흰 단추. body.theme-hanok 까지 — 09-theme 의 .btn.primary(검정)가 이겼음 · 태블릿은 누른 뒤 hover 가 남음 */
@@ -2995,6 +2995,18 @@ button.fm-t:active{filter:brightness(.92)}
 .rail-grp span::after{content:" ▾"; font-size:12px; opacity:.6}
 .rail-grp.open span::after{content:" ▴"}
 .rail-sub .rail-it{height:36px; padding-left:calc(var(--s16) + 12px); font-size:15px; font-weight:500; color:#C9CFD8}
+/* 줄 끝 표시(fmTags) — 색 글씨만 */
+.fm-tg{font-style:normal; font-size:var(--t-small); font-weight:800; margin-left:8px; white-space:nowrap}
+.fm-tg.rust{color:var(--rust)} .fm-tg.amber{color:var(--amber)} .fm-tg.ink{color:var(--text-2)}
+.fm-lcard .menusum{border-top:none; padding-top:var(--s8)}
+/* 예약 찾기 화면(11-28 재아: 팝업 말고 화면) — 상자 없이 흰 바탕 한 장, 검색 칸 크게 */
+.shell.has-rail .sheet.page-sheet.pg-search{border-radius:0; box-shadow:none; background:transparent; padding:0}
+.pg-search .sheet-h{padding:0 0 var(--s8)}
+.pg-search .sheet-h h2{font-size:var(--t-head)}
+.pg-search .sq-row input{height:var(--t-btn-h); font-size:var(--t-body)}
+.pg-search .sq-mode{width:var(--t-btn-h); height:var(--t-btn-h)}
+.pg-search .card.searchbox{border:none; border-radius:0; box-shadow:none; background:transparent; padding:0}
+.pg-search .searchbox .rowitem{background:transparent; border-radius:0; border:none; border-bottom:1px solid var(--border)}   /* 결과 줄도 회색 띠 대신 선 */
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -7475,7 +7487,7 @@ function renderStoreCore(){
   const stt = shopState(s.settings);
   /* 8차-O(재아): 네이버 가져오기·빠른 입력은 팝업 시트가 아니라 화면 전체로 (view.form.page) */
   const pageForm = !!(view.form && view.form.page);
-  const pageTitle = pageForm ? ({naver:"네이버 예약 가져오기", site:(view.form.only === "posts" ? "소식 올리기" : view.form.only === "notices" ? "팝업 올리기" : "홈페이지 관리"), staff:"워크시프트", guests:"손님 관리", owner:(DEV_EMBED ? "설정" : "사장님"), messages:"문자 관리", thanks:"감사 문자", smslog:"문자 기록", smsfree:"문자 보내기", noshow:"노쇼 관리", rate:"예약률 추이", devreq:(typeof DQ !== "undefined" && DQ && DQ.sec && DQ_SECS[DQ.sec]) || "개발자에게", closeday:"퇴근하기", export:"예약 내보내기", menus:"메뉴판", menu:"메뉴판 편집"}[view.form.type] || "빠른 입력") : "";
+  const pageTitle = pageForm ? ({naver:"네이버 예약 가져오기", site:(view.form.only === "posts" ? "소식 올리기" : view.form.only === "notices" ? "팝업 올리기" : "홈페이지 관리"), staff:"워크시프트", guests:"손님 관리", owner:(DEV_EMBED ? "설정" : "사장님"), messages:"문자 관리", thanks:"감사 문자", smslog:"문자 기록", smsfree:"문자 보내기", search:"예약 찾기", noshow:"노쇼 관리", rate:"예약률 추이", devreq:(typeof DQ !== "undefined" && DQ && DQ.sec && DQ_SECS[DQ.sec]) || "개발자에게", closeday:"퇴근하기", export:"예약 내보내기", menus:"메뉴판", menu:"메뉴판 편집"}[view.form.type] || "빠른 입력") : "";
   const body = pageForm ? `<div class="page-wrap${view.form.wide ? " wide" : ""}">${renderSheet()}</div>` : (view.tab==="settings" ? renderSettings : renderDash)();
 
   return `
@@ -7886,10 +7898,9 @@ function renderDash(){
   const h = fmHome();
   const top = fmHero(d) + (h === "map" ? renderFloorHome(d) : h === "list" ? renderGuestHome(d) : `<div class="card fm-main"><div class="card-b">${renderTimeline(d)}</div></div>`);
   /* 순서: 타임라인(오늘 상황이 한눈에) → 세트 집계(아래 고정) → 예약 목록 */
+  /* 11-28 재아(5차): 홈 · 타임라인 아래 붙어 있던 '예약 목록'(접힘)과 메뉴 집계는 '예약 목록' 화면으로 — 예약 목록의 [메뉴] 칸(07b renderGuestHome) */
   return `
     ${top}
-    ${menuSumBar(d)}
-    ${h === "list" ? "" : foldCard("list", "예약 목록", `${dayRes.length}건`, renderResList(d))}
     ${view.calOpen ? renderCal() : ""}`;
 }
 /* ---------- 폰 대시보드 (7차-M) ----------
@@ -8267,12 +8278,19 @@ function fmListRes(d, tab){
   return all.filter(r=>r.status === (tab === "came" ? "방문" : "확정"));
 }
 function renderGuestHome(d){
-  const today = d === todayStr(), tab = today ? (view.fmList || "come") : "all";
+  const today = d === todayStr();
+  let tab = view.fmList || (today ? "come" : "all");
+  if(!today && (tab === "come" || tab === "came")) tab = "all";
   const all = store().reservations.filter(r=>r.date===d);
   const n = k => all.filter(r=>r.status===k).length;
-  const tabs = today ? `<div class="t-tabs fm-ltabs">${[["come","오실 손님",n("확정")],["came","오신 손님",n("방문")],["all","전체",all.length]].map(x=>
-      `<button class="${tab===x[0]?"on":""}" onclick="view.fmList='${x[0]}'; render()">${x[1]} <b>${x[2]}</b></button>`).join("")}</div>`
-    : `<div class="fm-lh">이날 예약 <b>${all.length}</b>건</div>`;
+  /* 11-28 재아(5차): 메뉴 집계(menuSumBar)는 홈이 아니라 여기 [메뉴] 칸. 다른 날은 [전체 | 메뉴] */
+  const tabDefs = (today ? [["come","오실 손님",n("확정")],["came","오신 손님",n("방문")]] : []).concat([["all","전체",all.length],["menu","메뉴",""]]);
+  const tabs = `<div class="t-tabs fm-ltabs">${tabDefs.map(x=>
+      `<button class="${tab===x[0]?"on":""}" onclick="view.fmList='${x[0]}'; render()">${x[1]}${x[2] !== "" ? ` <b>${x[2]}</b>` : ""}</button>`).join("")}</div>`;
+  if(tab === "menu"){
+    const ms = menuSumBar(d);
+    return `<section class="card fm-main fm-lcard"><div class="card-b"><div class="fm-lhead">${tabs}</div>${ms || `<div class="fm-none big">코스 · 세트를 정한 예약이 없습니다</div>`}</div></section>`;
+  }
   const rows = fmListRes(d, tab), now = toMin(nowHM());
   /* 11-28 3차(재아: 전화 뒷자리는 손님이 외우고 있지 않음): 손님은 "7시 예약한 김○○" 라고 말하므로 시각으로 묶어 시각을 크게 —
      시각 칸을 보고 이름을 바로 찾아 '오셨어요'. 묶음 머리에 팀 · 인원, 오실 손님은 지난 시각이면 'N분 지남' */
@@ -8396,6 +8414,18 @@ function fmFloating(dayRes, T){
   return dayRes.filter(r=>!seatsOf(r).length).filter(r=>{ const s = toMin(r.time); return (s <= T && T < s + stayOf(r)) || (s > T && s - T <= 60); })
     .sort((a,b)=>a.time.localeCompare(b.time));
 }
+/* 줄 끝 표시 — 옛 '예약 목록' 줄의 꼬리표(알러지 · 코스 미정 · 메뉴 확인 · 오늘 변동 · 경고)를 딱지 대신 색 글씨로(디자인 규칙: 알약 금지) */
+function fmTags(r){
+  const cg = typeof changeTag === "function" ? changeTag(r) : null;
+  const t = [
+    r.allergy ? ["rust", "알러지"] : null,
+    r.menuType === "코스" && r.courseUndecided ? ["amber", "코스 미정"] : null,
+    r.menuType === "확인 필요" ? ["amber", "메뉴 확인"] : null,
+    cg ? ["ink", cg.label] : null,
+    holdsSeat(r) && resWarn(r).length ? ["rust", "경고"] : null
+  ].filter(Boolean);
+  return t.map(x=>`<em class="fm-tg ${x[0]}">${esc(x[1])}</em>`).join("");
+}
 /* DineONE 목록 줄(.li): 시간 · 이름 크게, 아래 작은 설명, 오른쪽 끝에 '지금 할 일' 단추 하나.
    '오셨어요' = 예약 상세의 '방문' 단추와 같은 함수(markRes) — 새 저장 길 없음. 예약을 고칠 수 있는 사람(canEditRes)만, 오늘 확정만 */
 function fmGuestRow(r){
@@ -8404,8 +8434,8 @@ function fmGuestRow(r){
     ? `<button class="btn primary fm-go" onclick="event.stopPropagation(); fmArrive('${jsq(r.id)}')">오셨어요</button>`
     : r.status === "방문" ? `<span class="fm-done">오심</span>` : r.status === "노쇼" || r.status === "취소" ? `<span class="fm-done bad">${esc(r.status)}</span>` : "";
   return `<div class="fm-li ${r.status === "취소" || r.status === "노쇼" ? "gone" : ""}" role="button" tabindex="0" onclick="openMark('${jsq(r.id)}')">
-    <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span></div>
-      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}</div></div>
+    <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span>${fmTags(r)}</div>
+      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}${r.phone ? `, ${esc(phoneShow(r.phone))}` : ""}</div></div>
     ${act}</div>`;
 }
 /* 지도 본문(층 · 칸 · 자리 정하기 전 · 뜻) — 끌 때는 이것만 다시 그림 */
@@ -16448,8 +16478,8 @@ function sheetClock(){
   return sheetHead("출퇴근") +
     '<div class="clk">' +
       '<div class="clk-l"><div class="clk-qr">' + qr + '</div>' +
-        '<div class="clk-cd"><div class="clk-bar"><i id="clk-bar" style="width:' + (left / 30 * 100) + '%"></i></div><span><b id="clk-left">' + left + '</b>초 뒤 바뀜</span></div>' +
-        (CLK.err ? '<p class="clk-err">' + esc(CLK.err) + '</p>' : '<p class="clk-how">휴대폰 <b>카메라</b>로 찍어 주세요</p>') + '</div>' +
+        '<div class="clk-cd"><div class="clk-bar"><i id="clk-bar" style="width:' + (left / 30 * 100) + '%"></i></div><span><b id="clk-left">' + left + '</b>초</span></div>' +
+        (CLK.err ? '<p class="clk-err">' + esc(CLK.err) + '</p>' : '<p class="clk-how">QR코드를 인식해주세요</p>') + '</div>' +
       '<div class="clk-r"><div class="fm-h">오늘 기록</div>' + (rows || '<div class="fm-none">아직 찍은 사람이 없습니다</div>') + '</div>' +
     '</div>';
 }
@@ -16528,7 +16558,7 @@ function renderSheet(){
   const inner = { res:sheetRes, mark:sheetMark, unassigned:sheetUnassigned, pick:sheetPick, check:sheetCheck, search:sheetSearch, num:sheetNum, noshow:sheetNoshow, pin:sheetPin, pinadd:sheetPinAdd, apwlist:sheetAdminPwList, export:sheetExport, menus:sheetMenus, menu:sheetMenu, apw:sheetAdminPw, hours:sheetHours, tedit:sheetTableEdit, redit:sheetRoomEdit, jedit:sheetJoinEdit, walkin:sheetWalkIn, blkbulk:sheetBlkBulk, naver:sheetNaver, setlog:sheetSetLog, pinlist:sheetPinList, zoomadj:sheetZoomAdj, logs:sheetLogs, smslog:sheetSmsLog, smsfree:sheetSmsFree, rate:sheetRate, sched:sheetSchedule, ovr:sheetOverride, blocks:sheetBlocks, reqs:sheetRequests, req:sheetRequest, reqrej:sheetReqReject, sched2:sheetScheduled, site:sheetSite, staff:sheetStaff, guests:sheetGuests, owner:sheetOwner, messages:sheetMessages, thanks:sheetThanks, devreq:sheetDevReq, closeday:sheetCloseDay, clock:sheetClock }[view.form.type]();   /* staff·guests 는 14d·14e(15차) */
   /* 검색은 창 높이를 고정해 두고 결과만 안에서 스크롤 — 칠 때마다 창이 늘었다 줄었다 하지 않게(재아) */
   const wide = view.form.type==="rate" ? " sheet-wide" : view.form.type==="clock" ? " sheet-clock" : ((view.form.type==="search" || (view.form.type==="reqs" && reqPending().length >= 3)) ? " sheet-tall" : "");   /* 홈페이지 예약은 3건부터 높이를 고정하고 목록만 스크롤(재아 09-17). 0~2건이면 빈 상자를 길게 안 보임(검토 D3) */
-  if(view.form.page) return `<div class="sheet page-sheet">${inner}</div>`;   /* 화면형: 덮개 없이 본문 자리에 */
+  if(view.form.page) return `<div class="sheet page-sheet pg-${view.form.type}">${inner}</div>`;   /* pg-종류 — 화면마다 모양을 따로 잡을 때(11-28 예약 찾기) */   /* 화면형: 덮개 없이 본문 자리에 */
   return `<div class="overlay" onclick="closeSheet()"><div class="sheet${wide}" onclick="event.stopPropagation()">${inner}</div></div>`;
 }
 function sheetHead(title){
@@ -18607,7 +18637,7 @@ function copyLogs(){
 /* ---------- 예약 검색 · 노쇼 관리 ----------
    10-03 정리: 15-sheets.js 에서 옮김(내용은 그대로). */
 function openNoshow(back){ view.form={type:"noshow", page:!!back, back:back||""}; render(); window.scrollTo(0,0); }
-function openSearch(){ view.form={type:"search"}; view.searchGuest=false; view.searchOpen=null; view.searchQ=""; render(); }   /* 열 때는 늘 예약 검색부터 · 지난 검색어는 비움(10-13 재아) */
+function openSearch(){ view.form={type:"search", page:(typeof railOn === "function" && railOn())};   /* 11-28 재아: 태블릿 · PC 는 팝업 말고 화면(왼쪽 메뉴 그대로) */ view.searchGuest=false; view.searchOpen=null; view.searchQ=""; render(); }   /* 열 때는 늘 예약 검색부터 · 지난 검색어는 비움(10-13 재아) */
 /* ---------- 예약 검색 ----------
    전화 응대 중 "지난주에 예약한 OOO인데요"를 찾기 위한 화면입니다. */
 /* ---------- 검색 (09-24 재아 개편) ----------
