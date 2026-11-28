@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>출퇴근 · 한옥반점</title>
 <style>
@@ -45,6 +45,7 @@
 /* 출퇴근 휴대폰 장(11-28) — 직원이 가게 태블릿의 QR 을 찍으면 열림. 글자 단계는 위 01b-type 의 휴대폰 값(--tp-*), 디자인 규칙은 manage/디자인규칙.md — 상자 · 알약 · 그림자 없음, 주 버튼은 하나(눌러야 할 것만 진홍) */
 :root{--red:#B3202A; --ink:#0F1115; --ink2:#5B6472; --line:#E3E7ED; --bg:#fff; --soft:#F3F5F8; --green:#0B6B3A}
 *{box-sizing:border-box}
+html{touch-action:manipulation}   /* 두 번 눌러 확대 막기(11-28 재아) — 위 viewport 의 user-scalable=no 와 함께 */
 html,body{margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-text-size-adjust:100%; word-break:keep-all; overflow-wrap:anywhere}   /* 한국어는 낱말 중간에서 줄을 바꾸지 않게("확인합/니다" 막음) */
 header{background:var(--red); color:#fff; padding:18px 20px; font-size:20px; font-weight:800; letter-spacing:-.02em}
 header small{font-size:15px; font-weight:600; opacity:.8; margin-left:6px}
@@ -120,8 +121,8 @@ function draw(){
   var h = "", a = document.getElementById("app");
   if(S.step === "load") h = '<div class="spin">확인하는 중…</div>';
   else if(S.step === "err") h = '<h1>다시 찍어 주세요</h1><p class="err">' + esc(S.msg) + '</p>';
-  else if(S.step === "who") h = '<h1>' + esc(S.name) + '님</h1><p>' + (S.last === "in" ? "오늘 출근이 기록되어 있습니다." : "눌러 주세요.") + '</p>' + kindBtns("punchKey") +
-    (S.msg ? '<p class="err">' + esc(S.msg) + '</p>' : "") + '<button class="link" onclick="forget()">제가 아닙니다 (이 휴대폰 기억 지우기)</button>';
+  else if(S.step === "who") h = '<h1>' + esc(S.name) + '님</h1>' + (S.last === "in" ? '<p>오늘 출근이 기록되어 있습니다.</p>' : '<div style="height:16px"></div>') + kindBtns("punchKey") +
+    (S.msg ? '<p class="err">' + esc(S.msg) + '</p>' : "") + '<button class="link" onclick="forget()">제가 아닙니다(로그아웃)</button>';
   else if(S.step === "pin"){
     var dots = ""; for(var i = 0; i < 6; i++) dots += '<span class="' + (S.pin[i] ? "on" : "") + '">' + (S.pin[i] ? "●" : "") + '</span>';
     var keys = ["1","2","3","4","5","6","7","8","9","clr","0","del"].map(function(k){ return '<button class="' + (k.length > 1 ? "fn" : "") + '" onclick="pinKey(\'' + k + '\')" ' + (S.busy ? "disabled" : "") + '>' + (k === "del" ? "지우기" : k === "clr" ? "처음부터" : k) + '</button>'; }).join("");

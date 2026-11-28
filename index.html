@@ -2934,7 +2934,8 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-seat{font-weight:700; color:var(--text)}
 
 /* ---- 출퇴근 QR 창(14m-clock, 11-28) — 왼쪽 큰 QR · 남은 초, 오른쪽 오늘 기록 ---- */
-.clk{display:grid; grid-template-columns:minmax(0, 240px) minmax(0, 1fr); gap:var(--s24); align-items:start}
+.clk{display:flex; justify-content:center}
+.clk-l{width:300px}
 .clk-qr{background:#fff; border:1px solid var(--border); border-radius:12px; padding:6px}
 .clk-qr svg{display:block; width:100%; height:auto}
 .clk-wait{height:300px; display:flex; align-items:center; justify-content:center; color:var(--text-3)}
@@ -2955,7 +2956,6 @@ button.fm-t:active{filter:brightness(.92)}
 .clk-k.out{color:var(--text-2)}
 .clk-need{flex:none; font-size:14px; font-weight:700; color:var(--amber)}
 .clk-ok{flex:none; height:44px; padding:0 16px; font-size:16px}
-@media (max-width:820px){ .clk{grid-template-columns:1fr} }
 
 /* ---- 11-28 디자인 규칙(manage/디자인규칙.md) 적용 — 첫 화면 · 출퇴근 창의 알약을 글씨 색 · 굵기로, 글자 크기는 01b-type 변수로 ---- */
 .fm-ltabs{flex:1}
@@ -2980,7 +2980,7 @@ button.fm-t:active{filter:brightness(.92)}
 /* 메뉴 집계 줄(07-dash menuSumBar) — 11-28 재아: 흰 바탕 위 상자 대신 위에 가는 선 하나(폰 화면은 그대로) */
 .shell.has-rail .menusum{margin:var(--s8) 0 var(--s16); padding:var(--s12) 0 0; background:none; border:none; border-top:1px solid var(--border-strong); border-radius:0}
 /* 출퇴근 창 — 11-28 재아: 화면 폭 꽉 차면 답답함 → 넓은 창(1040) 대신 640 까지(레드미 폭 867 의 3/4) */
-.sheet.sheet-clock{max-width:640px}
+.sheet.sheet-clock{max-width:400px}   /* 11-28 재아: 기록을 빼고 QR 만 */
 /* 확정 자리 고정핀(FM_PIN) — 이름 뒤 작은 핀. 칸 · 목록 · 뜻 풀이 같은 모양 */
 .fm-pin{display:inline-block; width:13px; height:13px; margin-left:4px; vertical-align:-1px; fill:currentColor}
 /* 줄 끝 표시(fmTags) — 색 글씨만 */
@@ -3003,6 +3003,13 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-n .fm-v{margin-left:4px; font-size:10px; font-weight:800; letter-spacing:.02em; color:#F07A72}
 .fm-t:not(.busy) .fm-n .fm-v{color:var(--brand-red, #B3202A)}
 .rail-menu.adm{bottom:100px}   /* 관리자 판 — 더보기 판보다 한 줄 위 */
+/* 경고 예약 = 빨간(벽돌) 칸, 오늘 바뀐 예약 = 파란 칸 — 타임라인의 경고 벽돌 · 당일 변동 파랑과 같은 색 */
+.fm-t.busy.warn{background:var(--rust); border-color:var(--rust)}
+.fm-t.busy.chg{background:var(--blue); border-color:var(--blue)}
+.fm-t .fm-e.warn{color:var(--rust); font-weight:700}
+.fm-t .fm-e.chg{color:var(--blue); font-weight:700}
+.clk-sum{margin:0 0 var(--s8); font-size:var(--t-body); color:var(--text-2)}
+.clk-sum b{color:var(--amber)}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8201,9 +8208,9 @@ function fmActs(d){
   if(d !== todayStr()) return `<div class="fm-acts"><button class="btn primary fm-big" onclick="goToday()">오늘로</button></div>`;
   const clk = fmClockFn();
   return `<div class="fm-acts">
-      ${canEditRes() ? `<button class="btn primary fm-big" onclick="openWizard('${jsq(d)}')">${ICON.plus} 예약 등록</button>` : ""}
+      ${canEditRes() ? `<button class="btn primary fm-big" onclick="openWizard('${jsq(d)}')">예약 등록</button>` : ""}
       <button class="btn fm-big" onclick="openSearch()">예약 찾기</button>
-      ${canEditRes() && typeof openWalkIn === "function" ? `<button class="btn fm-big" onclick="openWalkIn()">현장 손님 기록</button>` : ""}   <!-- 11-28 재아: 네 번째 단추. 저장은 사장 · 매니저(서버 81차가 공용 PIN 쓰기를 막음 — 예약 등록과 같은 조건) -->
+      ${canEditRes() && typeof openWalkIn === "function" ? `<button class="btn fm-big" onclick="openWalkIn()">현장 손님</button>` : ""}   <!-- 11-28 재아: 네 번째 단추. 저장은 사장 · 매니저(서버 81차가 공용 PIN 쓰기를 막음 — 예약 등록과 같은 조건) -->
       ${clk ? `<button class="btn fm-big" onclick="${clk}">출퇴근</button>` : ""}
     </div>`;
 }
@@ -8244,6 +8251,7 @@ function railHtml(){
     ${view.adminOpen && canEditRes() ? `<div class="rail-veil" onclick="view.adminOpen=false; render()"></div><div class="rail-menu adm">
       ${reqN >= 0 ? `<button onclick="view.adminOpen=false; openRequests()">홈페이지 예약${reqN ? ` <b>${reqN}</b>` : ""}</button>` : ""}
       ${owner ? `<button onclick="view.adminOpen=false; openGuestsPage()">손님 관리</button>` : ""}
+      <button onclick="view.adminOpen=false; openClockLog()">출퇴근 기록</button>
     </div>` : ""}
   </nav>`;
 }
@@ -8399,17 +8407,19 @@ function fmTile(x, pos, d, T, dayRes, isNow){
     const r = st.cur, end = minToHM(toMin(r.time) + stayOf(r));
     const notYet = isNow && r.status === "확정" && toMin(nowHM()) > toMin(r.time) + 10;   /* 시작 10분이 지났는데 '방문' 이 아직 */
     /* 칸은 두 줄(이름 / 손님 · 끝 시각) — 저층 5줄을 레드미 패드 2 한 화면에 넣으려고 칸을 낮춤(11-28) */
-    return `<button class="fm-t busy" style="${pos}" onclick="openMark('${jsq(r.id)}')">${pinned(r)}
+    return `<button class="fm-t busy ${fmMood(r)}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${pinned(r)}
       <span class="fm-g">${esc(r.name)} ${notYet ? `<em>도착 전</em>` : `<span class="fm-x">~${esc(end)}</span>`}</span></button>`;   /* 좁은 칸 — 도착 전이면 끝 시각 대신 그것만 */
   }
   if(st.blk) return `<div class="fm-t off" style="${pos}">${name}<span class="fm-e">사용 중지</span></div>`;
   const r = st.next;
   /* 11-28 재아: 빈 칸을 눌러도 그 자리의 예약이 보이게 — 다음 예약이 있으면 그 상세, 그날 더 없으면 아무 일도 안 함(전엔 예약 등록이 열림) */
   return r
-    ? `<button class="fm-t free" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}<span class="fm-e">다음 ${esc(r.time)}</span></button>`
+    ? `<button class="fm-t free" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}<span class="fm-e ${fmMood(r)}">다음 ${esc(r.time)}</span></button>`
     : `<div class="fm-t free" style="${pos}">${name}</div>`;
 }
 /* 자리를 아직 안 정한 예약(층만 고른 홀 예약 등) — 그 시각에 앉아 있는 것(10분 전부터) */
+/* 칸 색(11-28 재아): 경고 예약 = 빨간 칸, 오늘 바뀐 예약 = 파란 칸(둘 다면 경고). 빈 칸의 '다음 HH:MM' 은 글씨 색만 */
+function fmMood(r){ return holdsSeat(r) && resWarn(r).length ? "warn" : (typeof changeTag === "function" && changeTag(r)) ? "chg" : ""; }
 /* 칸의 등급 표시 — 블랙리스트 '주의' 는 칸에 안 씀(손님이 화면을 볼 수 있음), VIP · VVIP 만 진홍 글씨 */
 function fmTierMark(r){ const t = custStat(r); return !t.black && (t.tier === "VIP" || t.tier === "VVIP") ? `<b class="fm-v">${t.tier}</b>` : ""; }
 function fmFloating(dayRes, T){
@@ -16425,7 +16435,7 @@ function clockCanCheck(){ return (typeof canSeeOwnerMenu === "function" && canSe
 function clockUrl(code){ return location.origin + location.pathname.replace(/[^\/]*$/, "") + "clock/?c=" + encodeURIComponent(code); }
 function openClock(){
   view.form = { type:"clock" }; CLK = { code:"", made:0, err:"", log:[], loading:true };
-  render(); clockNewCode(); clockLoadLog();
+  render(); clockNewCode();   /* 11-28: 창에 기록을 안 보이므로 기록은 안 읽음(관리자 → 출퇴근 기록) */
   CLK.timer = setInterval(clockTick, 1000);
 }
 function clockStop(){ if(CLK && CLK.timer) clearInterval(CLK.timer); CLK = null; }
@@ -16438,7 +16448,6 @@ function clockTick(){
   if(n) n.textContent = left;
   if(bar) bar.style.width = (left / 30 * 100) + "%";
   if(left <= 0 && !CLK.loading) clockNewCode();
-  if(Math.floor(Date.now() / 1000) % 10 === 0) clockLoadLog();
 }
 function clockLeft(){ return CLK && CLK.made ? Math.max(0, 30 - Math.floor((Date.now() - CLK.made) / 1000)) : 0; }
 async function clockNewCode(){
@@ -16465,25 +16474,50 @@ async function clockLoadLog(){
 async function clockCheck(id){
   try{ await sb("/rest/v1/rpc/hanok_clock_check", { method:"POST", body:{ p_id:id, p_by:sessionBy() } }); }
   catch(e){ await uiAlert("확인하지 못했습니다", e.status === 400 || /denied/.test(e.message || "") ? "사장님 · 매니저만 확인할 수 있습니다." : (e.message || String(e)), "warn"); return; }
-  CLK.sig = ""; clockLoadLog();
+  if(CLK){ CLK.sig = ""; clockLoadLog(); }
+  if(CLKLOG) clockLogLoad();
 }
 function clockHM(iso){ var t = new Date(iso); return ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2); }
-function sheetClock(){
-  if(!CLK) CLK = { code:"", made:0, err:"", log:[] };
-  var left = clockLeft(), can = clockCanCheck();
-  var qr = CLK.code ? qrSvg(clockUrl(CLK.code)) : '<div class="clk-wait">QR 만드는 중…</div>';
-  var rows = (CLK.log || []).map(function(r){
+/* 오늘 찍은 기록 줄 — 출퇴근 기록 창(sheetClockLog)에서 씀 */
+function clockRows(log){
+  var can = clockCanCheck();
+  return (log || []).map(function(r){
     return '<div class="clk-row' + (r.needs_check ? " chk" : "") + '"><b class="clk-t">' + clockHM(r.at) + '</b><span class="clk-n">' + esc(r.name) + '</span>' +
       '<span class="clk-k ' + r.kind + '">' + (r.kind === "in" ? "출근" : "퇴근") + '</span>' +
       (r.needs_check ? (can ? '<button class="btn clk-ok" onclick="clockCheck(' + Number(r.id) + ')">확인</button>' : '<span class="clk-need">확인 필요</span>') : "") + '</div>';
   }).join("");
+}
+/* 출퇴근 창 — 11-28 재아: '오늘 기록' 은 뺌(QR 만). 기록 · PIN 없이 찍은 것 확인은 왼쪽 메뉴 관리자 → 출퇴근 기록 */
+function sheetClock(){
+  if(!CLK) CLK = { code:"", made:0, err:"", log:[] };
+  var left = clockLeft();
+  var qr = CLK.code ? qrSvg(clockUrl(CLK.code)) : '<div class="clk-wait">QR 만드는 중…</div>';
   return sheetHead("출퇴근") +
-    '<div class="clk">' +
-      '<div class="clk-l"><div class="clk-qr">' + qr + '</div>' +
-        '<div class="clk-cd"><div class="clk-bar"><i id="clk-bar" style="width:' + (left / 30 * 100) + '%"></i></div><span><b id="clk-left">' + left + '</b>초</span></div>' +
-        (CLK.err ? '<p class="clk-err">' + esc(CLK.err) + '</p>' : '<p class="clk-how">QR코드를 인식해주세요</p>') + '</div>' +
-      '<div class="clk-r"><div class="fm-h">오늘 기록</div>' + (rows || '<div class="fm-none">아직 찍은 사람이 없습니다</div>') + '</div>' +
-    '</div>';
+    '<div class="clk"><div class="clk-l"><div class="clk-qr">' + qr + '</div>' +
+      '<div class="clk-cd"><div class="clk-bar"><i id="clk-bar" style="width:' + (left / 30 * 100) + '%"></i></div><span><b id="clk-left">' + left + '</b>초</span></div>' +
+      (CLK.err ? '<p class="clk-err">' + esc(CLK.err) + '</p>' : '<p class="clk-how">QR코드를 인식해주세요</p>') + '</div></div>';
+}
+/* 출퇴근 기록(관리자 판) — 오늘 찍은 사람, PIN 없이 찍은 것은 사장 · 매니저가 [확인]. 열 때 한 번 읽고, 확인하면 다시 읽음 */
+var CLKLOG = null;
+async function openClockLog(){
+  view.form = { type:"clocklog" }; CLKLOG = { log:[], loading:true }; render();
+  await clockLogLoad();
+}
+async function clockLogLoad(){
+  if(!CLKLOG) return;
+  if(supaOn()){
+    var from = new Date(todayStr() + "T00:00:00+09:00").toISOString();
+    try{ CLKLOG.log = await sb("/rest/v1/clock_log?select=id,name,kind,at,via,needs_check&store=eq." + encodeURIComponent(view.storeKey || "hanok") + "&at=gte." + encodeURIComponent(from) + "&order=at.desc&limit=200") || []; CLKLOG.err = ""; }
+    catch(e){ CLKLOG.err = "기록을 읽지 못했습니다"; }
+  }
+  CLKLOG.loading = false;
+  if(view.form && view.form.type === "clocklog") render();
+}
+function sheetClockLog(){
+  var L = CLKLOG || { log:[] }, need = (L.log || []).filter(function(r){ return r.needs_check; }).length;
+  return sheetHead("출퇴근 기록") +
+    '<p class="clk-sum">오늘 ' + (L.log || []).length + '건' + (need ? ', 확인 필요 <b>' + need + '</b>건' : '') + '</p>' +
+    (L.err ? '<p class="clk-err">' + esc(L.err) + '</p>' : L.loading ? '<div class="fm-none">불러오는 중…</div>' : (clockRows(L.log) || '<div class="fm-none">아직 찍은 사람이 없습니다</div>'));
 }
 /* ============================================================
    입력 시트 (예약 / 직원 / 근태)
@@ -16557,7 +16591,7 @@ function toastSaved(rec){
 }
 
 function renderSheet(){
-  const inner = { res:sheetRes, mark:sheetMark, unassigned:sheetUnassigned, pick:sheetPick, check:sheetCheck, search:sheetSearch, num:sheetNum, noshow:sheetNoshow, pin:sheetPin, pinadd:sheetPinAdd, apwlist:sheetAdminPwList, export:sheetExport, menus:sheetMenus, menu:sheetMenu, apw:sheetAdminPw, hours:sheetHours, tedit:sheetTableEdit, redit:sheetRoomEdit, jedit:sheetJoinEdit, walkin:sheetWalkIn, blkbulk:sheetBlkBulk, naver:sheetNaver, setlog:sheetSetLog, pinlist:sheetPinList, zoomadj:sheetZoomAdj, logs:sheetLogs, smslog:sheetSmsLog, smsfree:sheetSmsFree, rate:sheetRate, sched:sheetSchedule, ovr:sheetOverride, blocks:sheetBlocks, reqs:sheetRequests, req:sheetRequest, reqrej:sheetReqReject, sched2:sheetScheduled, site:sheetSite, staff:sheetStaff, guests:sheetGuests, owner:sheetOwner, messages:sheetMessages, thanks:sheetThanks, devreq:sheetDevReq, closeday:sheetCloseDay, clock:sheetClock }[view.form.type]();   /* staff·guests 는 14d·14e(15차) */
+  const inner = { res:sheetRes, mark:sheetMark, unassigned:sheetUnassigned, pick:sheetPick, check:sheetCheck, search:sheetSearch, num:sheetNum, noshow:sheetNoshow, pin:sheetPin, pinadd:sheetPinAdd, apwlist:sheetAdminPwList, export:sheetExport, menus:sheetMenus, menu:sheetMenu, apw:sheetAdminPw, hours:sheetHours, tedit:sheetTableEdit, redit:sheetRoomEdit, jedit:sheetJoinEdit, walkin:sheetWalkIn, blkbulk:sheetBlkBulk, naver:sheetNaver, setlog:sheetSetLog, pinlist:sheetPinList, zoomadj:sheetZoomAdj, logs:sheetLogs, smslog:sheetSmsLog, smsfree:sheetSmsFree, rate:sheetRate, sched:sheetSchedule, ovr:sheetOverride, blocks:sheetBlocks, reqs:sheetRequests, req:sheetRequest, reqrej:sheetReqReject, sched2:sheetScheduled, site:sheetSite, staff:sheetStaff, guests:sheetGuests, owner:sheetOwner, messages:sheetMessages, thanks:sheetThanks, devreq:sheetDevReq, closeday:sheetCloseDay, clock:sheetClock, clocklog:sheetClockLog }[view.form.type]();   /* staff·guests 는 14d·14e(15차) */
   /* 검색은 창 높이를 고정해 두고 결과만 안에서 스크롤 — 칠 때마다 창이 늘었다 줄었다 하지 않게(재아) */
   const wide = view.form.type==="rate" ? " sheet-wide" : view.form.type==="clock" ? " sheet-clock" : ((view.form.type==="search" || (view.form.type==="reqs" && reqPending().length >= 3)) ? " sheet-tall" : "");   /* 홈페이지 예약은 3건부터 높이를 고정하고 목록만 스크롤(재아 09-17). 0~2건이면 빈 상자를 길게 안 보임(검토 D3) */
   if(view.form.page) return `<div class="sheet page-sheet pg-${view.form.type}">${inner}</div>`;   /* pg-종류 — 화면마다 모양을 따로 잡을 때(11-28 예약 찾기) */   /* 화면형: 덮개 없이 본문 자리에 */
