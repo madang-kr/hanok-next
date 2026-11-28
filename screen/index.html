@@ -4321,7 +4321,23 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .wz-split .wz-time .hcell.big{height:40px}
   .wz-split .st-1{margin-top:-6px}
   .wz-split .wz-mid{padding-bottom:92px}
+  /* 6차(11-28 재아: "여전히 이전에 묶여 있는 느낌") — 오른쪽 위 아이콘 둘, 고르기 칸은 테두리 상자 대신 옅은 회색 면(고르면 검정 면 · 흰 글씨) */
+  .wzs-tools{position:absolute; top:var(--s12); right:var(--s16); z-index:3; display:flex; gap:var(--s4)}
+  .wzs-tools .wzs-sched{position:static}
+  .wz-body .srccell, .wz-body .ptile, .wz-body .pmore, .wz-body .scell, .wz-body .hcell, .wz-body button.bday{border:none; background:#F2F3F5; box-shadow:none}
+  .wz-body .srccell.on, .wz-body .ptile.on, .wz-body .scell.on, .wz-body .hcell.on, .wz-body button.bday.sel{background:var(--text); color:#fff}
+  .wz-body .srccell.on .s-l, .wz-body .ptile.on .pn, .wz-body .ptile.on .pu, .wz-body .scell.on .sn, .wz-body .scell.on .sc, .wz-body .hcell.on .hh{color:#fff}
+  .wz-body button.bday.today{box-shadow:inset 0 0 0 1.5px var(--text)}
+  .wz-body button.bday.past, .wz-body .hcell.gone{background:transparent}
+  .wz-body .scell.busy, .wz-body .scell.warned{background:#F7E9E6}
+  .wz-body .srccell, .wz-body .ptile, .wz-body .scell{border-radius:16px}
+  .wz-body .hcell, .wz-body button.bday{border-radius:12px}
+  .st-2 .infant .bigstep button, .st-2 .infant button{border:none; background:#F2F3F5}
+  .wz-cal .mo-h .nav, .wz-time .mfine button{border:none; background:#F2F3F5; box-shadow:none}
+  .wz-time .mfine button:disabled{background:transparent}
 }
+/* 예약 등록 위에 뜬 찾기 · 예약 상세 창(16-wizard wzFind) — 예약 등록(z 60) 위로 */
+.overlay.over-wz{z-index:62}
 /* ============================================================
    12. 구형 브라우저 폴백 — 반드시 @supports 안에 둡니다
    ============================================================ */
@@ -6588,6 +6604,7 @@ const ICON = {
   sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',   /* 타임라인 점심만(09-20) */
   moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',   /* 저녁만 */
   search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',   /* 예약 장부(11-28 예약 등록의 그날 예약 현황) */
   inbox:'<svg viewBox="0 0 24 24"><path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1.5 2h3L15 13h5"/></svg>',
   clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   more:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg>',
@@ -16823,7 +16840,7 @@ function renderSheet(){
   /* 검색은 창 높이를 고정해 두고 결과만 안에서 스크롤 — 칠 때마다 창이 늘었다 줄었다 하지 않게(재아) */
   const wide = view.form.type==="rate" ? " sheet-wide" : view.form.type==="clock" ? " sheet-clock" : ((view.form.type==="search" || (view.form.type==="reqs" && reqPending().length >= 3)) ? " sheet-tall" : "");   /* 홈페이지 예약은 3건부터 높이를 고정하고 목록만 스크롤(재아 09-17). 0~2건이면 빈 상자를 길게 안 보임(검토 D3) */
   if(view.form.page) return `<div class="sheet page-sheet pg-${view.form.type}">${inner}</div>`;   /* pg-종류 — 화면마다 모양을 따로 잡을 때(11-28 예약 찾기) */   /* 화면형: 덮개 없이 본문 자리에 */
-  return `<div class="overlay" onclick="closeSheet()"><div class="sheet${wide}" onclick="event.stopPropagation()">${inner}</div></div>`;
+  return `<div class="overlay ${typeof WZ !== "undefined" && WZ ? "over-wz" : ""}" onclick="closeSheet()"><div class="sheet${wide}" onclick="event.stopPropagation()">${inner}</div></div>`;
 }
 function sheetHead(title){
   if(view.form && view.form.page) return `<div class="sheet-h"><h2>${title}</h2></div>`;   /* 화면형은 상단바에 X 가 있음 */
@@ -19282,7 +19299,7 @@ function renderWizard(){
       <div class="wz-body st-${WZ.step}">${bodies[WZ.step]()}</div>   <!-- st-단계 — 태블릿 새 디자인(12f)이 단계마다 두 칸으로 나눠 한 화면에 넣을 때 씀(11-28) -->
     </div>
     <footer class="wz-foot">
-      ${m ? "" : `<button class="wz-fprev ${WZ.step===0?'off':''}" onclick="wzGo(${WZ.step-1})" ${WZ.step===0?"disabled":""}>‹ 이전</button>`}   <!-- 11-28 재아: 태블릿은 '이전' 을 아래 띠 왼쪽(다음과 한 줄) -->
+      ${m ? "" : `<button class="wz-fprev ${WZ.step===0?'off':''}" onclick="wzGo(${WZ.step-1})" ${WZ.step===0?"disabled":""}>이전</button>`}   <!-- 11-28 재아: 태블릿은 '이전' 을 아래 띠 왼쪽(다음과 한 줄) -->
       <div class="wz-foot-warn" id="wz-warn2">${String(warn||"").split("\n").filter(Boolean).map(l=>`<div>${esc(l)}</div>`).join("")}</div>
       <button id="wz-next" class="btn primary lg grow ${canNext?'':'off'} ${warn?'warned':''}"
         onclick="${last?'wzSubmit()':`wzGo(${WZ.step+1})`}" ${canNext?"":"disabled"}>
@@ -19292,11 +19309,14 @@ function renderWizard(){
   if(!m) return `
   <div class="wz wz-split" role="dialog" aria-modal="true" aria-labelledby="wz-title">
     <aside class="wzs">
-      <div class="wzs-top"><button class="wz-back" onclick="closeWizard()" aria-label="닫기">✕</button><span>예약 등록</span></div>
+      <div class="wzs-top"><button class="wz-back" onclick="closeWizard()" aria-label="닫기">✕</button></div>
       <div class="wzs-steps">${WZ_LABELS.map((l,i)=>{ const v = wzSideVal(i);
         return `<button class="wzs-it ${i===WZ.step?'on':''} ${i<WZ.step?'past':''}" onclick="wzGo(${i})" ${i > (WZ.maxStep||0) + 1 ? "disabled" : ""}>
-          <span class="k">${esc(l)}</span><span class="v">${i===WZ.step && !v ? "고르는 중" : esc(v || "")}</span></button>`; }).join("")}</div>
-      <button class="wzs-sched" onclick="wzSchedOpen()">${ICON.cal}<span>그날 예약 현황</span></button>
+          <span class="k">${esc(l)}</span><span class="v">${i===WZ.step && !v ? "입력 중" : esc(v || "")}</span></button>`; }).join("")}</div>
+      <div class="wzs-tools">   <!-- 11-28 재아: 오른쪽 위 아이콘 둘 — 책 = 그날 예약 현황, 돋보기 = 예약 · 손님 찾기(입력 중인 값은 그대로 두고 위에 띄움) -->
+        <button class="wzs-sched" onclick="wzSchedOpen()" title="그날 예약 현황" aria-label="그날 예약 현황">${ICON.book}</button>
+        <button class="wzs-sched" onclick="wzFind()" title="예약 · 손님 찾기" aria-label="예약 · 손님 찾기">${ICON.search}</button>
+      </div>
     </aside>
     <div class="wz-main">${mid}</div>
     ${WZ.sched ? wzSchedHtml() : ""}
@@ -19469,6 +19489,8 @@ function wzSummary(){
 function wzSchedBtn(){ return isMobile() ? `<button class="wz-sched" onclick="wzSchedOpen()">예약 현황</button>`
   : `<button class="wz-sched ic" onclick="wzSchedOpen()" title="예약 현황" aria-label="예약 현황">${ICON.cal}</button>`; }   /* 11-28 재아: 태블릿은 글자 대신 달력 아이콘 */
 /* 예약 등록 중 그날 예약 보기(10-31 미팅: 전화 받으며 자리를 봐야 함). 입력 중인 값은 그대로 두고 위에 띄움 */
+/* 예약 등록 중 찾기(11-28) — 예약 찾기 창(손님 찾기는 창 안 사람 단추)을 팝업으로, 예약 등록 화면 위에. 닫으면 입력하던 곳 그대로 */
+function wzFind(){ view.form = { type:"search" }; view.searchGuest = false; view.searchOpen = null; view.searchQ = ""; render(); setTimeout(function(){ var el = document.getElementById("search-q"); if(el) el.focus(); }, 30); }
 function wzSchedOpen(){ WZ.sched = { date:WZ.date || view.date, graph:false }; render(); }
 function wzSchedMove(n){ WZ.sched.date = shiftDate(WZ.sched.date, n); render(); }
 /* 날짜 글자를 누르면 달력 — 먼 날짜를 화살표로만 가기 불편(11-10 재아) */
