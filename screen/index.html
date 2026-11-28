@@ -3969,6 +3969,10 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
 .seg button.on, .filters button.on, .seat-main button.on, .numgrid button.on{background:var(--text); border-color:var(--text); color:#fff; box-shadow:none}
 /* 고르는 타일(시각 · 인원 · 좌석 · 경로 · 코스)은 선만 옅게 — 고른 것은 원래대로 검정 + 흰 글씨(06-res .on) */
 .hcell, .ptile, .scell, .srccell, .citem{border-color:var(--border); box-shadow:0 1px 2px rgba(15,17,21,.04)}
+/* ---- 스크롤 막대 숨김(11-28 재아) — 밀어서 움직이는 건 그대로, 막대만 안 보이게. 시간 단추 줄 아래 가로 막대 · 페이지 · 왼쪽 메뉴 세로 막대
+   scrollbar-width 는 새 크롬 · 파이어폭스, ::-webkit-scrollbar 는 옛 크롬(구형 TV · 안드로이드 WebView) ---- */
+*{scrollbar-width:none}
+*::-webkit-scrollbar{width:0; height:0; display:none}
 /* ============================================================
    12. 구형 브라우저 폴백 — 반드시 @supports 안에 둡니다
    ============================================================ */
