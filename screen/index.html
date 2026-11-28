@@ -2943,7 +2943,7 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-seat{font-weight:700; color:var(--text)}
 
 /* ---- 출퇴근 QR 창(14m-clock, 11-28) — 왼쪽 큰 QR · 남은 초, 오른쪽 오늘 기록 ---- */
-.clk{display:grid; grid-template-columns:minmax(0, 270px) minmax(0, 1fr); gap:var(--s24); align-items:start}
+.clk{display:grid; grid-template-columns:minmax(0, 240px) minmax(0, 1fr); gap:var(--s24); align-items:start}
 .clk-qr{background:#fff; border:1px solid var(--border); border-radius:12px; padding:6px}
 .clk-qr svg{display:block; width:100%; height:auto}
 .clk-wait{height:300px; display:flex; align-items:center; justify-content:center; color:var(--text-3)}
@@ -2982,14 +2982,15 @@ button.fm-t:active{filter:brightness(.92)}
 .rail-menu button b{font-weight:800; color:var(--brand-red, #B3202A); margin-left:4px}
 
 /* 왼쪽 메뉴 날짜(railDate) — 로고 아래 ‹ 날짜 › . 다른 날이면 날짜를 진홍으로 + '오늘로' */
-.rail-date{display:flex; align-items:center; margin:-4px 0 var(--s8); padding:0 2px}
+.rail-date{display:flex; align-items:center; margin:-4px 0 var(--s8)}   /* 로고와 같은 왼쪽 선(12px 안) */
 .rail-date button{height:40px; border:none; background:none; color:#E4E8EE; font:inherit; -webkit-tap-highlight-color:transparent}
-.rail-date .rd-n{flex:none; width:28px; font-size:22px; line-height:1; color:#9AA3B0}
-.rail-date .rd-t{flex:1; min-width:0; padding:0; font-size:15px; font-weight:700; white-space:nowrap; letter-spacing:-.02em}
+.rail-date .rd-t{flex:1; min-width:0; padding:0 var(--s12); text-align:left; font-size:16px; font-weight:700; white-space:nowrap; letter-spacing:-.02em}
 .rail-date.other .rd-t{color:#F07A72}
 .rail-today{display:block; width:100%; height:32px; margin:-4px 0 var(--s8); border:1px solid rgba(255,255,255,.18); border-radius:8px; background:none; color:#fff; font:inherit; font-size:14px; font-weight:700}
 /* 메뉴 집계 줄(07-dash menuSumBar) — 11-28 재아: 흰 바탕 위 상자 대신 위에 가는 선 하나(폰 화면은 그대로) */
 .shell.has-rail .menusum{margin:var(--s8) 0 var(--s16); padding:var(--s12) 0 0; background:none; border:none; border-top:1px solid var(--border-strong); border-radius:0}
+/* 출퇴근 창 — 11-28 재아: 화면 폭 꽉 차면 답답함 → 넓은 창(1040) 대신 640 까지(레드미 폭 867 의 3/4) */
+.sheet.sheet-clock{max-width:640px}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8177,7 +8178,7 @@ function resRow(r){
 /* 11-28 재아(2차): "어르신도 만지는 카운터 태블릿 — 지금은 비효율적, 특히 첫 화면".
    할 일 순서(재아): 손님 도착 확인 · 예약 확인 · 예약 등록 · 예약을 바로 눌러 상세 · 출퇴근.
    → 첫 화면 = '오늘 손님' 목록(시간순, 줄마다 '오셨어요'). 지도 · 타임라인은 왼쪽 메뉴에서 고름(같은 단추는 한 곳에만).
-   위 진홍 띠 = 큰 글자 단추(예약 받기 · 예약 찾기 · 출퇴근) + 할 일이 있을 때만 알림(홈페이지 신청 · 확인할 것) */
+   위 진홍 띠 = 큰 글자 단추(예약 등록 · 예약 찾기 · 출퇴근 — 11-28 재아: '예약 받기' → '예약 등록') + 할 일이 있을 때만 알림(홈페이지 신청 · 확인할 것) */
 function fmHome(){ try{ const v = localStorage.getItem("hanok_home"); return v === "time" || v === "map" ? v : "list"; }catch(e){ return "list"; } }
 function fmSetHome(v){ try{ localStorage.setItem("hanok_home", v); }catch(e){} view.fmT = null; render(); }
 /* 출퇴근 — QR 창(14m-clock, 11-28). 가게 기기에 로그인한 누구나 엶(직원이 찍으러 오므로) */
@@ -8186,7 +8187,7 @@ function fmClockFn(){ return "openClock()"; }
 function fmActs(d){
   const clk = fmClockFn();
   return `<div class="fm-acts">
-      ${canEditRes() ? `<button class="btn primary fm-big" onclick="openWizard('${jsq(d)}')">${ICON.plus} 예약 받기</button>` : ""}
+      ${canEditRes() ? `<button class="btn primary fm-big" onclick="openWizard('${jsq(d)}')">${ICON.plus} 예약 등록</button>` : ""}
       <button class="btn fm-big" onclick="openSearch()">예약 찾기</button>
       ${clk ? `<button class="btn fm-big" onclick="${clk}">출퇴근</button>` : ""}
     </div>`;
@@ -8222,18 +8223,16 @@ function railHtml(){
     <!-- 11-28 재아: 근무표 · 내 근무는 모두가 보는 게 아니라 탭에서 뺌 — 사장 = 사장님 → 워크시프트, 매니저 · 직원 = 위 ⋮ 메뉴 -->
     ${owner ? it("사장님", "openOwnerPage()", page === "owner") : ""}
     </div>
-    <div class="rail-ft">${it("더보기", "toggleMore()", !!view.moreOpen, view.tab === "dash" ? checkItems(view.date).length : 0)}${it("로그아웃", "lockNow()", false)}</div>
+    <div class="rail-ft">${it("더보기", "toggleMore()", !!view.moreOpen)}${it("로그아웃", "lockNow()", false)}</div>
     ${view.moreOpen ? railMore() : ""}
   </nav>`;
 }
 /* 날짜(11-28 재아: 날짜 때문에 위에 줄을 따로 두지 말고 로고 아래에) — 위 띠는 왼쪽 메뉴가 있으면 숨김(07f).
-   ‹ › 하루씩, 글자 누르면 달력, 다른 날이면 '오늘로'. 위 띠에 있던 것과 같은 함수 */
+   11-28 재아: ‹ › 는 뺌 — 날짜를 눌러 달력에서만 바꿈(잘못 눌러 날이 넘어가지 않게). 다른 날이면 '오늘로' */
 function railDate(){
   const today = view.date === todayStr();
   return `<div class="rail-date ${today ? "" : "other"}">
-      <button class="rd-n" onclick="moveDate(-1)" aria-label="어제">‹</button>
       <button class="rd-t" onclick="openCal()" aria-label="달력 열기">${esc(dateLabel(view.date))}</button>
-      <button class="rd-n" onclick="moveDate(1)" aria-label="내일">›</button>
     </div>${today ? "" : `<button class="rail-today" onclick="goToday()">오늘로</button>`}`;
 }
 /* 더보기(11-28 재아: 위 띠의 ⋮ 를 왼쪽 메뉴로) — 위 ⋮ 메뉴에서 왼쪽 메뉴에 이미 있는 것(사장님 · 로그아웃)을 뺀 나머지.
@@ -16516,7 +16515,7 @@ function toastSaved(rec){
 function renderSheet(){
   const inner = { res:sheetRes, mark:sheetMark, unassigned:sheetUnassigned, pick:sheetPick, check:sheetCheck, search:sheetSearch, num:sheetNum, noshow:sheetNoshow, pin:sheetPin, pinadd:sheetPinAdd, apwlist:sheetAdminPwList, export:sheetExport, menus:sheetMenus, menu:sheetMenu, apw:sheetAdminPw, hours:sheetHours, tedit:sheetTableEdit, redit:sheetRoomEdit, jedit:sheetJoinEdit, walkin:sheetWalkIn, blkbulk:sheetBlkBulk, naver:sheetNaver, setlog:sheetSetLog, pinlist:sheetPinList, zoomadj:sheetZoomAdj, logs:sheetLogs, smslog:sheetSmsLog, smsfree:sheetSmsFree, rate:sheetRate, sched:sheetSchedule, ovr:sheetOverride, blocks:sheetBlocks, reqs:sheetRequests, req:sheetRequest, reqrej:sheetReqReject, sched2:sheetScheduled, site:sheetSite, staff:sheetStaff, guests:sheetGuests, owner:sheetOwner, messages:sheetMessages, thanks:sheetThanks, devreq:sheetDevReq, closeday:sheetCloseDay, clock:sheetClock }[view.form.type]();   /* staff·guests 는 14d·14e(15차) */
   /* 검색은 창 높이를 고정해 두고 결과만 안에서 스크롤 — 칠 때마다 창이 늘었다 줄었다 하지 않게(재아) */
-  const wide = (view.form.type==="rate" || view.form.type==="clock") ? " sheet-wide" : ((view.form.type==="search" || (view.form.type==="reqs" && reqPending().length >= 3)) ? " sheet-tall" : "");   /* 홈페이지 예약은 3건부터 높이를 고정하고 목록만 스크롤(재아 09-17). 0~2건이면 빈 상자를 길게 안 보임(검토 D3) */
+  const wide = view.form.type==="rate" ? " sheet-wide" : view.form.type==="clock" ? " sheet-clock" : ((view.form.type==="search" || (view.form.type==="reqs" && reqPending().length >= 3)) ? " sheet-tall" : "");   /* 홈페이지 예약은 3건부터 높이를 고정하고 목록만 스크롤(재아 09-17). 0~2건이면 빈 상자를 길게 안 보임(검토 D3) */
   if(view.form.page) return `<div class="sheet page-sheet">${inner}</div>`;   /* 화면형: 덮개 없이 본문 자리에 */
   return `<div class="overlay" onclick="closeSheet()"><div class="sheet${wide}" onclick="event.stopPropagation()">${inner}</div></div>`;
 }
