@@ -2834,7 +2834,7 @@ body:not(.notoday) .fm-hero{background:var(--brand-red, #B3202A)}
 body.notoday .fm-hero{background:var(--text)}
 .fm-hero .fm-top{display:flex; margin:0}
 .fm-hero .fm-acts{display:flex; flex-wrap:nowrap; gap:var(--s12); margin:0; justify-content:flex-start}
-.fm-hero .fm-big{min-width:168px; min-height:var(--t-btn-h); padding:0 var(--s24); font-size:var(--t-body); font-weight:800; border-radius:var(--t-radius); background:rgba(255,255,255,.14); border-color:transparent; color:#fff; box-shadow:none}
+.fm-hero .fm-big{min-width:136px; min-height:var(--t-btn-h); padding:0 18px; font-size:var(--t-body); font-weight:800; border-radius:var(--t-radius); background:rgba(255,255,255,.14); border-color:transparent; color:#fff; box-shadow:none}
 .fm-hero .fm-big svg{width:20px; height:20px}
 .fm-hero .fm-big:hover{background:rgba(255,255,255,.24)}
 body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.primary:hover{background:#fff; border-color:#fff; color:var(--brand-red, #B3202A)}   /* 예약 받기 = 흰 단추. body.theme-hanok 까지 — 09-theme 의 .btn.primary(검정)가 이겼음 · 태블릿은 누른 뒤 hover 가 남음 */
@@ -2866,8 +2866,6 @@ body.theme-hanok.notoday .fm-hero .fm-big.primary{color:var(--text)}
 .fm-t.busy .fm-e em, .fm-t.busy .fm-g em{color:#F2C94C}
 .fm-t.soon{background:var(--sel-bg, #E8EFFD); border:2px solid var(--sel-line, #2563EB); color:var(--sel-ink, #1D4ED8)}
 .fm-t.soon .fm-e{color:var(--sel-ink, #1D4ED8)}
-.fm-t.tent{border-style:dashed}
-.fm-t.busy.tent{border-color:rgba(255,255,255,.6)}
 .fm-t.off{background:var(--surface-2); color:var(--text-3); border-color:var(--border)}
 button.fm-t:active{filter:brightness(.92)}
 /* 배치에 없는 좌석 · 자리 정하기 전 */
@@ -2879,7 +2877,6 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-lg i{display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px; border:1px solid var(--border-strong); background:var(--surface)}
 .fm-lg i.busy{background:var(--text); border-color:var(--text)}
 .fm-lg i.soon{background:var(--sel-bg, #E8EFFD); border:2px solid var(--sel-line, #2563EB)}
-.fm-lg i.tent{border-style:dashed}
 .fm-closed{padding:var(--s32) 0; text-align:center; color:var(--text-2)}
 /* 큰 단추 · 다음 손님 */
 .fm-big{min-height:48px; padding:0 var(--s16); font-size:var(--fs-body); display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap}
@@ -2991,6 +2988,13 @@ button.fm-t:active{filter:brightness(.92)}
 .shell.has-rail .menusum{margin:var(--s8) 0 var(--s16); padding:var(--s12) 0 0; background:none; border:none; border-top:1px solid var(--border-strong); border-radius:0}
 /* 출퇴근 창 — 11-28 재아: 화면 폭 꽉 차면 답답함 → 넓은 창(1040) 대신 640 까지(레드미 폭 867 의 3/4) */
 .sheet.sheet-clock{max-width:640px}
+/* 확정 자리 고정핀(FM_PIN) — 이름 뒤 작은 핀. 칸 · 목록 · 뜻 풀이 같은 모양 */
+.fm-pin{display:inline-block; width:13px; height:13px; margin-left:4px; vertical-align:-1px; fill:currentColor}
+.fm-lg .fm-pin{margin:0 4px 0 0}
+/* 왼쪽 메뉴 '관리자' 묶음 — 누르면 아래로 펼침(▾/▴), 안쪽 항목은 들여 씀 */
+.rail-grp span::after{content:" ▾"; font-size:12px; opacity:.6}
+.rail-grp.open span::after{content:" ▴"}
+.rail-sub .rail-it{height:36px; padding-left:calc(var(--s16) + 12px); font-size:15px; font-weight:500; color:#C9CFD8}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8179,7 +8183,8 @@ function resRow(r){
    할 일 순서(재아): 손님 도착 확인 · 예약 확인 · 예약 등록 · 예약을 바로 눌러 상세 · 출퇴근.
    → 첫 화면 = '오늘 손님' 목록(시간순, 줄마다 '오셨어요'). 지도 · 타임라인은 왼쪽 메뉴에서 고름(같은 단추는 한 곳에만).
    위 진홍 띠 = 큰 글자 단추(예약 등록 · 예약 찾기 · 출퇴근 — 11-28 재아: '예약 받기' → '예약 등록') + 할 일이 있을 때만 알림(홈페이지 신청 · 확인할 것) */
-function fmHome(){ try{ const v = localStorage.getItem("hanok_home"); return v === "time" || v === "map" ? v : "list"; }catch(e){ return "list"; } }
+/* 11-28 재아(4차): 첫 화면 = '홈'(자리 지도). 예약 목록(list) · 타임라인(time)은 왼쪽 메뉴에서 */
+function fmHome(){ try{ const v = localStorage.getItem("hanok_home"); return v === "time" || v === "list" ? v : "map"; }catch(e){ return "map"; } }
 function fmSetHome(v){ try{ localStorage.setItem("hanok_home", v); }catch(e){} view.fmT = null; render(); }
 /* 출퇴근 — QR 창(14m-clock, 11-28). 가게 기기에 로그인한 누구나 엶(직원이 찍으러 오므로) */
 function fmClockFn(){ return "openClock()"; }
@@ -8189,6 +8194,7 @@ function fmActs(d){
   return `<div class="fm-acts">
       ${canEditRes() ? `<button class="btn primary fm-big" onclick="openWizard('${jsq(d)}')">${ICON.plus} 예약 등록</button>` : ""}
       <button class="btn fm-big" onclick="openSearch()">예약 찾기</button>
+      ${canEditRes() && typeof openWalkIn === "function" ? `<button class="btn fm-big" onclick="openWalkIn()">현장 손님 기록</button>` : ""}   <!-- 11-28 재아: 네 번째 단추. 저장은 사장 · 매니저(서버 81차가 공용 PIN 쓰기를 막음 — 예약 등록과 같은 조건) -->
       ${clk ? `<button class="btn fm-big" onclick="${clk}">출퇴근</button>` : ""}
     </div>`;
 }
@@ -8211,17 +8217,21 @@ function railHtml(){
   const it = (label, fn, on, badge) => `<button class="rail-it ${on ? "on" : ""}" onclick="${fn}"><span>${label}</span>${badge ? `<i class="rail-b">${badge}</i>` : ""}</button>`;
   const h = fmHome();
   return `<nav class="rail" aria-label="메뉴">
-    <button class="rail-logo" onclick="fmGo('list')" title="첫 화면">한옥반점<small>분당</small></button>
+    <button class="rail-logo" onclick="fmGo('map')" title="홈">한옥반점<small>분당</small></button>
     ${railDate()}
     <div class="rail-nav">
-    ${it("오늘 손님", "fmGo('list')", home && h === "list")}
-    ${it("자리 지도", "fmGo('map')", home && h === "map")}
+    ${it("홈", "fmGo('map')", home && h === "map")}
     ${it("타임라인", "fmGo('time')", home && h === "time")}
+    ${it("예약 목록", "fmGo('list')", home && h === "list")}
     ${it("예약 찾기", "openSearch()", f && f.type === "search")}
-    ${reqN >= 0 ? it("홈페이지 예약", "openRequests()", f && f.type === "reqs", reqN).replace('class="rail-it ', reqN ? 'class="rail-it hot ' : 'class="rail-it ') : ""}
-    ${owner ? it("손님 관리", "openGuestsPage()", page === "guests") : ""}
-    <!-- 11-28 재아: 근무표 · 내 근무는 모두가 보는 게 아니라 탭에서 뺌 — 사장 = 사장님 → 워크시프트, 매니저 · 직원 = 위 ⋮ 메뉴 -->
-    ${owner ? it("사장님", "openOwnerPage()", page === "owner") : ""}
+    <!-- 11-28 재아(4차): 홈페이지 예약 · 손님 관리 · 사장님은 '관리자'(매니저 이상) 아래로 접어 둠. 누르면 아래로 펼침.
+         안에 든 것은 원래 권한 그대로(홈페이지 예약 = canSeeReqs · 손님 관리 · 사장님 = 사장). 근무표 · 내 근무는 더보기 -->
+    ${canEditRes() ? it("관리자", "view.adminOpen=!view.adminOpen; render()", false, reqN > 0 ? reqN : 0).replace('class="rail-it ', 'class="rail-it rail-grp ' + (view.adminOpen ? "open " : "") + (reqN > 0 ? "hot " : "")) : ""}
+    ${canEditRes() && view.adminOpen ? `<div class="rail-sub">
+      ${reqN >= 0 ? it("홈페이지 예약", "openRequests()", f && f.type === "reqs", reqN).replace('class="rail-it ', reqN ? 'class="rail-it hot ' : 'class="rail-it ') : ""}
+      ${owner ? it("손님 관리", "openGuestsPage()", page === "guests") : ""}
+      ${owner ? it("사장님", "openOwnerPage()", page === "owner") : ""}
+    </div>` : ""}
     </div>
     <div class="rail-ft">${it("더보기", "toggleMore()", !!view.moreOpen)}${it("로그아웃", "lockNow()", false)}</div>
     ${view.moreOpen ? railMore() : ""}
@@ -8361,18 +8371,20 @@ const FM_GRID = {
   "저층":{ cols:2, at:{ thd:[0,0], ths1:[0,1], ths2:[0,2], thy:[0,3], the:[0,4], tyb:[1,0], r7:[1,1], r6:[1,2], r5:[1,3], r8:[1,4] } }
 };
 function fmFloors(d){ const all = roomsAt(d); return Object.keys(FM_GRID).filter(fl=>all.some(x=>FM_GRID[fl].at[x.id])); }
+/* 확정 자리 = 고정핀(11-28 재아: 잠정 · 확정을 점선으로 가르지 말고, 사장 · 매니저가 확정한 자리만 핀). roomId 가 있으면 확정, 자동 배정은 tentativeRoomId */
+const FM_PIN = `<svg class="fm-pin" viewBox="0 0 24 24" aria-label="확정"><path d="M15 3l6 6-3 1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4z"/></svg>`;
 function fmTile(x, pos, d, T, dayRes, isNow){
-  const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`;
+  const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`, pinned = r => `<span class="fm-n">${esc(x.name)}${r.roomId ? FM_PIN : ""}</span>`;
   if(st.cur){
     const r = st.cur, end = minToHM(toMin(r.time) + stayOf(r));
     const notYet = isNow && r.status === "확정" && toMin(nowHM()) > toMin(r.time) + 10;   /* 시작 10분이 지났는데 '방문' 이 아직 */
     /* 칸은 두 줄(이름 / 손님 · 끝 시각) — 저층 5줄을 레드미 패드 2 한 화면에 넣으려고 칸을 낮춤(11-28) */
-    return `<button class="fm-t busy ${r.roomId?"":"tent"}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}
+    return `<button class="fm-t busy" style="${pos}" onclick="openMark('${jsq(r.id)}')">${pinned(r)}
       <span class="fm-g">${esc(r.name)} ${notYet ? `<em>도착 전</em>` : `<span class="fm-x">~${esc(end)}</span>`}</span></button>`;   /* 좁은 칸 — 도착 전이면 끝 시각 대신 그것만 */
   }
   if(st.blk) return `<div class="fm-t off" style="${pos}">${name}<span class="fm-e">사용 중지</span></div>`;
   const r = st.next;
-  if(r && toMin(r.time) - T <= 60) return `<button class="fm-t soon ${r.roomId?"":"tent"}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}
+  if(r && toMin(r.time) - T <= 60) return `<button class="fm-t soon" style="${pos}" onclick="openMark('${jsq(r.id)}')">${pinned(r)}
     <span class="fm-g">${esc(r.name)} <span class="fm-x">${esc(r.time)}</span></span></button>`;
   const later = r ? `<span class="fm-e">다음 ${esc(r.time)}</span>` : "";
   return canEditRes()
@@ -8393,7 +8405,7 @@ function fmGuestRow(r){
     : r.status === "방문" ? `<span class="fm-done">오심</span>` : r.status === "노쇼" || r.status === "취소" ? `<span class="fm-done bad">${esc(r.status)}</span>` : "";
   return `<div class="fm-li ${r.status === "취소" || r.status === "노쇼" ? "gone" : ""}" role="button" tabindex="0" onclick="openMark('${jsq(r.id)}')">
     <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span></div>
-      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}</div></div>
+      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}</div></div>
     ${act}</div>`;
 }
 /* 지도 본문(층 · 칸 · 자리 정하기 전 · 뜻) — 끌 때는 이것만 다시 그림 */
@@ -8410,7 +8422,7 @@ function fmMapBody(d, T, isNow){
   const fl = fmFloating(dayRes, T);
   const flHtml = fl.length ? `<div class="fm-float"><span>자리 정하기 전</span>${fl.map(r=>`<button onclick="openMark('${jsq(r.id)}')">${esc(r.time)} ${esc(r.name)}, ${esc(seatPlace(r))}</button>`).join("")}</div>` : "";
   return `<div class="fm-maps" style="grid-template-columns:${cols}">${maps}</div>${restHtml}${flHtml}
-       <div class="fm-lg"><span><i class="free"></i>빈 자리</span><span><i class="busy"></i>식사 중</span><span><i class="soon"></i>1시간 안에 오심</span><span><i class="tent"></i>잠정 자리</span></div>`;
+       <div class="fm-lg"><span><i class="free"></i>빈 자리</span><span><i class="busy"></i>식사 중</span><span><i class="soon"></i>1시간 안에 오심</span><span>${FM_PIN}확정 자리</span></div>`;
 }
 function renderFloorHome(d){
   const dh = hoursFor(d), floors = fmFloors(d), ok = !dh.closed && floors.length && fmRange(d);
