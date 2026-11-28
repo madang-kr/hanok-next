@@ -2975,7 +2975,7 @@ button.fm-t:active{filter:brightness(.92)}
 /* 왼쪽 메뉴 날짜(railDate) — 로고 아래 ‹ 날짜 › . 다른 날이면 날짜를 진홍으로 + '오늘로' */
 .rail-date{display:flex; align-items:center; height:48px; margin:0 0 var(--s8)}   /* 로고를 뺀 뒤 맨 위 — 본문 첫 줄과 같은 높이(위 12 · 높이 48) */   /* 로고와 같은 왼쪽 선(12px 안) */
 .rail-date button{height:48px; border:none; background:none; color:#E4E8EE; font:inherit; -webkit-tap-highlight-color:transparent}
-.rail-date .rd-t{flex:1; min-width:0; padding:0 var(--s12); text-align:left; font-size:16px; font-weight:700; white-space:nowrap; letter-spacing:-.02em}
+.rail-date .rd-t{flex:1; min-width:0; padding:0; text-align:center; font-size:16px; font-weight:700; white-space:nowrap; letter-spacing:-.02em}
 .rail-date.other .rd-t{color:#F2C94C}   /* 다른 날 = 노란 날짜(오늘이 아님) */
 /* 메뉴 집계 줄(07-dash menuSumBar) — 11-28 재아: 흰 바탕 위 상자 대신 위에 가는 선 하나(폰 화면은 그대로) */
 .shell.has-rail .menusum{margin:var(--s8) 0 var(--s16); padding:var(--s12) 0 0; background:none; border:none; border-top:1px solid var(--border-strong); border-radius:0}
@@ -3017,6 +3017,11 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-t .fm-l1{display:flex; align-items:baseline; gap:6px; width:100%; min-width:0}
 .fm-t .fm-l1 .fm-n{flex:1 1 auto; min-width:0}
 .fm-t .fm-c{flex:none; font-size:12px; font-weight:700; opacity:.85}
+/* 인원의 * = 어린이 · 유아 포함 */
+.fm-t .fm-c sup{font-size:10px; margin-left:1px; vertical-align:4px}
+/* 홈 왼쪽 아래 둥근 '메뉴' 단추(11-28 재아) — 지도 아래 빈 자리. 앱 확대 안이라 위치는 100vh / 배율 로 */
+.fm-fab{position:fixed; left:calc(var(--rail-w, 176px) + var(--s24)); top:calc(100vh / var(--ui-zoom, 1) - 88px); z-index:20; width:64px; height:64px; border:none; border-radius:50%; background:var(--brand, #23272E); color:#fff; font:inherit; font-size:var(--t-body); font-weight:800; box-shadow:0 4px 12px rgba(15,17,21,.2); -webkit-tap-highlight-color:transparent}
+.fm-fab:active{filter:brightness(1.2)}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8297,12 +8302,13 @@ function fmListRes(d, tab){
 }
 function renderGuestHome(d){
   const today = d === todayStr();
-  let tab = view.fmList || (today ? "come" : "all");
+  let tab = view.fmList === "menu" ? null : view.fmList;
+  tab = tab || (today ? "come" : "all");
   if(!today && (tab === "come" || tab === "came")) tab = "all";
   const all = store().reservations.filter(r=>r.date===d);
   const n = k => all.filter(r=>r.status===k).length;
   /* 11-28 재아(5차): 메뉴 집계(menuSumBar)는 홈이 아니라 여기 [메뉴] 칸. 다른 날은 [전체 | 메뉴] */
-  const tabDefs = (today ? [["come","오실 손님",n("확정")],["came","오신 손님",n("방문")]] : []).concat([["all","전체",all.length],["menu","메뉴",""]]);
+  const tabDefs = (today ? [["come","오실 손님",n("확정")],["came","오신 손님",n("방문")]] : []).concat([["all","전체",all.length]]);   /* [메뉴] 칸은 홈 왼쪽 아래 둥근 단추로 옮김(11-28) */
   const tabs = `<div class="t-tabs fm-ltabs">${tabDefs.map(x=>
       `<button class="${tab===x[0]?"on":""}" onclick="view.fmList='${x[0]}'; render()">${x[1]}${x[2] !== "" ? ` <b>${x[2]}</b>` : ""}</button>`).join("")}</div>`;
   if(tab === "menu"){
@@ -8411,7 +8417,7 @@ function fmFloors(d){ const all = roomsAt(d); return Object.keys(FM_GRID).filter
 /* 확정 자리 = 고정핀(11-28 재아: 잠정 · 확정을 점선으로 가르지 말고, 사장 · 매니저가 확정한 자리만 핀). roomId 가 있으면 확정, 자동 배정은 tentativeRoomId */
 const FM_PIN = `<svg class="fm-pin" viewBox="0 0 24 24" aria-label="확정"><path d="M15 3l6 6-3 1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4z"/></svg>`;
 function fmTile(x, pos, d, T, dayRes, isNow){
-  const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`, pinned = r => `<span class="fm-l1"><span class="fm-n">${esc(x.name)}${r.roomId ? FM_PIN : ""}${fmTierMark(r)}${r.mobility ? `<span class="sp-ic mob" title="거동이 불편한 손님">${ICON.wheel}</span>` : ""}</span><span class="fm-c">${pplOf(r)}명</span></span>`;   /* 11-28 재아: 인원수는 첫 줄 오른쪽 끝(자리 이름이 길면 이름 쪽이 줄어듦) */   /* 11-28 재아: 핀 옆에 VIP · VVIP · 거동불편만(아기의자 등은 눌러서 상세) */
+  const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`, pinned = r => `<span class="fm-l1"><span class="fm-n">${esc(x.name)}${r.roomId ? FM_PIN : ""}${fmTierMark(r)}${r.mobility ? `<span class="sp-ic mob" title="거동이 불편한 손님">${ICON.wheel}</span>` : ""}</span><span class="fm-c">${pplOf(r)}명${(parseInt(r.infants) || 0) > 0 ? `<sup title="어린이 · 유아 포함">*</sup>` : ""}</span></span>`;   /* 11-28 재아: 인원수는 첫 줄 오른쪽 끝(자리 이름이 길면 이름 쪽이 줄어듦) */   /* 11-28 재아: 핀 옆에 VIP · VVIP · 거동불편만(아기의자 등은 눌러서 상세) */
   if(st.cur){
     const r = st.cur, end = minToHM(toMin(r.time) + stayOf(r));
     const notYet = isNow && r.status === "확정" && toMin(nowHM()) > toMin(r.time) + 10;   /* 시작 10분이 지났는데 '방문' 이 아직 */
@@ -8427,6 +8433,9 @@ function fmTile(x, pos, d, T, dayRes, isNow){
     : `<div class="fm-t free" style="${pos}">${name}</div>`;
 }
 /* 자리를 아직 안 정한 예약(층만 고른 홀 예약 등) — 그 시각에 앉아 있는 것(10분 전부터) */
+/* 이날 메뉴(코스 · 세트 수) 팝업 — 07-dash menuSumBar 그대로 */
+function openMenuSum(){ view.form = { type:"menusum" }; render(); }
+function sheetMenuSum(){ const ms = menuSumBar(view.date); return sheetHead(`${esc(dateLabel(view.date))} 메뉴`) + (ms || `<div class="fm-none big">코스 · 세트를 정한 예약이 없습니다</div>`); }
 /* 칸 색(11-28 재아): 경고 예약 = 빨간 칸, 오늘 바뀐 예약 = 파란 칸(둘 다면 경고). 빈 칸의 '다음 HH:MM' 은 글씨 색만 */
 function fmMood(r){ return holdsSeat(r) && resWarn(r).length ? "warn" : (typeof changeTag === "function" && changeTag(r)) ? "chg" : ""; }
 /* 칸의 등급 표시 — 블랙리스트 '주의' 는 칸에 안 씀(손님이 화면을 볼 수 있음), VIP · VVIP 만 진홍 글씨 */
@@ -8481,7 +8490,9 @@ function renderFloorHome(d){
     : !floors.length ? `<div class="fm-closed">좌석 배치가 없습니다 — 타임라인으로 보세요</div>`
     : `<div id="fm-mapbody">${fmMapBody(d, fmCurT(d), fmIsNow(d))}</div>`;
   /* 위 진홍 띠(fmHero)는 renderDash 가 세 화면 공통으로 붙임. 시각 막대는 지도 위(이 화면에서만 쓰므로) */
-  return `<section class="card fm-main"><div class="card-b">${ok ? fmSlider(d) : ""}${body}</div></section>`;
+  /* 11-28 재아: 메뉴 집계는 홈 왼쪽 아래 둥근 단추 → 팝업(빈 자리라 지도를 가리지 않음) */
+  return `<section class="card fm-main"><div class="card-b">${ok ? fmSlider(d) : ""}${body}</div></section>
+    <button class="fm-fab" onclick="openMenuSum()" aria-label="이날 메뉴 보기">메뉴</button>`;
 }
 /* ============================================================
    변동 이력 — 사장님의 '파란 글씨' 습관을 옮긴 것
@@ -16600,7 +16611,7 @@ function toastSaved(rec){
 }
 
 function renderSheet(){
-  const inner = { res:sheetRes, mark:sheetMark, unassigned:sheetUnassigned, pick:sheetPick, check:sheetCheck, search:sheetSearch, num:sheetNum, noshow:sheetNoshow, pin:sheetPin, pinadd:sheetPinAdd, apwlist:sheetAdminPwList, export:sheetExport, menus:sheetMenus, menu:sheetMenu, apw:sheetAdminPw, hours:sheetHours, tedit:sheetTableEdit, redit:sheetRoomEdit, jedit:sheetJoinEdit, walkin:sheetWalkIn, blkbulk:sheetBlkBulk, naver:sheetNaver, setlog:sheetSetLog, pinlist:sheetPinList, zoomadj:sheetZoomAdj, logs:sheetLogs, smslog:sheetSmsLog, smsfree:sheetSmsFree, rate:sheetRate, sched:sheetSchedule, ovr:sheetOverride, blocks:sheetBlocks, reqs:sheetRequests, req:sheetRequest, reqrej:sheetReqReject, sched2:sheetScheduled, site:sheetSite, staff:sheetStaff, guests:sheetGuests, owner:sheetOwner, messages:sheetMessages, thanks:sheetThanks, devreq:sheetDevReq, closeday:sheetCloseDay, clock:sheetClock, clocklog:sheetClockLog }[view.form.type]();   /* staff·guests 는 14d·14e(15차) */
+  const inner = { res:sheetRes, mark:sheetMark, unassigned:sheetUnassigned, pick:sheetPick, check:sheetCheck, search:sheetSearch, num:sheetNum, noshow:sheetNoshow, pin:sheetPin, pinadd:sheetPinAdd, apwlist:sheetAdminPwList, export:sheetExport, menus:sheetMenus, menu:sheetMenu, apw:sheetAdminPw, hours:sheetHours, tedit:sheetTableEdit, redit:sheetRoomEdit, jedit:sheetJoinEdit, walkin:sheetWalkIn, blkbulk:sheetBlkBulk, naver:sheetNaver, setlog:sheetSetLog, pinlist:sheetPinList, zoomadj:sheetZoomAdj, logs:sheetLogs, smslog:sheetSmsLog, smsfree:sheetSmsFree, rate:sheetRate, sched:sheetSchedule, ovr:sheetOverride, blocks:sheetBlocks, reqs:sheetRequests, req:sheetRequest, reqrej:sheetReqReject, sched2:sheetScheduled, site:sheetSite, staff:sheetStaff, guests:sheetGuests, owner:sheetOwner, messages:sheetMessages, thanks:sheetThanks, devreq:sheetDevReq, closeday:sheetCloseDay, clock:sheetClock, clocklog:sheetClockLog, menusum:sheetMenuSum }[view.form.type]();   /* staff·guests 는 14d·14e(15차) */
   /* 검색은 창 높이를 고정해 두고 결과만 안에서 스크롤 — 칠 때마다 창이 늘었다 줄었다 하지 않게(재아) */
   const wide = view.form.type==="rate" ? " sheet-wide" : view.form.type==="clock" ? " sheet-clock" : ((view.form.type==="search" || (view.form.type==="reqs" && reqPending().length >= 3)) ? " sheet-tall" : "");   /* 홈페이지 예약은 3건부터 높이를 고정하고 목록만 스크롤(재아 09-17). 0~2건이면 빈 상자를 길게 안 보임(검토 D3) */
   if(view.form.page) return `<div class="sheet page-sheet pg-${view.form.type}">${inner}</div>`;   /* pg-종류 — 화면마다 모양을 따로 잡을 때(11-28 예약 찾기) */   /* 화면형: 덮개 없이 본문 자리에 */
