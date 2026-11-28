@@ -4355,6 +4355,52 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .wzs-tools .wzs-sched:active{background:rgba(255,255,255,.12)}
   .wz-split .st-2 > .pgrid{gap:8px}
   .wz-split .st-2 > .pmore, .wz-split .st-2 > .bigstep{margin-top:8px}
+  /* 9차(11-28 재아) */
+  .wz-split .wz-q h2{font-size:21px; letter-spacing:-.02em}   /* 질문 글씨가 영역에 비해 컸음 */
+  /* 달력: 월 넘김 삼각형은 배경 없이, 날짜 칸은 면 없이 숫자만(고른 날 = 검정 동그라미, 오늘 = 테두리), 예약률 막대(게이지) 뺌 */
+  .wz-cal .mo-h .nav{background:none!important; border:none; box-shadow:none; color:var(--text-2)}
+  .wz-cal .obar{display:none}
+  .wz-body button.bday{background:transparent; border-radius:50%; aspect-ratio:1 / 1; width:auto; max-width:36px; min-height:0; margin:0 auto}
+  .wz-body button.bday .d{font-size:16px; font-weight:600}
+  .wz-body button.bday.sel{background:var(--text)}
+  .wz-body button.bday.today{box-shadow:inset 0 0 0 1.5px var(--text-3)}
+  .wz-cal .bgrid{row-gap:2px}
+  /* 시각 칸 — 글자가 칸에 꽉 차 보였음: 글자 작게 · 칸 사이 넓게 */
+  .wz-time .hgrid.sess{gap:8px}
+  .wz-time .hcell.big .hh{font-size:15px; font-weight:700}
+  /* 번호 없음 — 배경 없이 글자 단추 */
+  .wz-body .nonebtn{background:none!important; border:none!important; box-shadow:none; color:var(--text-2); text-decoration:underline; text-underline-offset:4px}
+  .wz-body .nonebtn.on{color:var(--rust)}
+  /* 코스 고르기(화면 안) */
+  .course-inline{margin-top:var(--s12); display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:var(--s24); row-gap:var(--s4)}
+  .course-inline .cgroup{margin:0}
+  .course-inline .citem{min-height:42px; border:none; background:#F2F3F5}
+  .course-inline .citem.on{background:var(--text); color:#fff}
+  .course-inline .ci-foot{grid-column:1 / -1; display:flex; align-items:center; gap:var(--s16); margin-top:var(--s4)}
+  .course-inline .undecided{flex:none; min-height:40px; padding:0 var(--s16); border:none; background:#F2F3F5; border-radius:12px}
+  .course-inline .undecided.on{background:var(--text); color:#fff}
+  .course-inline .course-total{margin:0; font-size:var(--t-note)}
+  .course-inline .cgroup:first-child{grid-column:1 / -1}   /* 저녁(종일) 한 줄 전체 */
+  .course-inline .cg-items{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:8px}
+  .course-inline .citem-w{display:block; position:relative}
+  .course-inline .citem{width:100%}
+  .course-inline .cg-label{margin:0 0 2px}
+  .course-inline .undecided{width:auto; margin:0}
+  .course-inline .course-total{flex:1; text-align:left; padding:0}
+  /* 인원: 오른쪽(영유아 · 어린이 · 합계)을 왼쪽 칸 줄과 같은 높이로 — 이름 왼쪽, − 0 + 오른쪽 한 줄 */
+  .st-2 > .infant{display:flex; align-items:center; justify-content:space-between; gap:var(--s12); height:80px; padding:0; margin:0 0 8px; box-sizing:border-box}
+  .st-2 > .infant > *{margin:0}
+  .st-2 > .ptotal{height:48px; margin:0; display:flex; align-items:center; justify-content:flex-end}
+  /* 인원 칸 줄 맞춤: 왼쪽 숫자 칸 두 줄(80 · 80) 옆에 영유아 · 어린이 한 줄씩, '8명 이상' 옆에 합계 */
+  .st-2{grid-template-rows:80px 80px auto auto; row-gap:8px}
+  .st-2 > .pgrid{grid-row:1 / span 2!important; align-self:stretch}
+  .st-2 > .pmore{grid-row:3!important; margin:0!important}
+  .st-2 > .bigstep{grid-row:4!important}
+  .st-2 > .infant{flex-wrap:nowrap; margin:0; height:80px; border-bottom:1px solid var(--border)}
+  .st-2 > .infant:nth-of-type(4){grid-row:1!important} .st-2 > .infant:nth-of-type(5){grid-row:2!important}
+  .st-2 > .ptotal{grid-row:3!important}
+  .st-2 > .infant .s{display:none}   /* '총 인원에 포함' — 두 줄로 깨졌고 아래 '총 N명' 이 같은 뜻 */
+  .st-2 > .infant .t{font-size:var(--t-body); font-weight:800}
 }
 /* 예약 등록 위에 뜬 찾기 · 예약 상세 창(16-wizard wzFind) — 예약 등록(z 60) 위로 */
 .overlay.over-wz{z-index:62}
@@ -19495,7 +19541,7 @@ function wzSideVal(i){
   if(i === 1) return WZ.date ? `${(+WZ.date.slice(5,7))}/${(+WZ.date.slice(8))}(${WD_KO[new Date(WZ.date + "T00:00:00").getDay()]})${WZ.time ? " " + WZ.time : ""}` : "";
   if(i === 2) return WZ.people ? pplText({people:WZ.people, infants:WZ.infants, babies:WZ.babies}) : "";
   if(i === 3) return WZ.seat ? (WZ.seatExtra && WZ.seatExtra.length ? seatLabelIds([WZ.seat].concat(WZ.seatExtra)) : seatLabel(WZ.seat)) : WZ.seatKind ? (WZ.seatKind === "room" ? "룸" : "홀") : "";
-  if(i === 4) return WZ.step > 4 || (WZ.maxStep || 0) > 4 ? (WZ.menuType === "코스" ? (WZ.courseUndecided ? "코스 미정" : (typeof courseSummary === "function" && courseSummary(WZ.courses)) || "코스") : (WZ.menuType || "")) : "";
+  if(i === 4) return WZ.menuType ? (WZ.menuType === "코스" ? (WZ.courseUndecided ? "코스 미정" : (typeof courseSummary === "function" && courseSummary(WZ.courses)) || "코스") : (WZ.menuType || "")) : "";
   if(i === 5) return WZ.name ? WZ.name + (WZ.phone ? "\n" + WZ.phone : "") : "";   /* 이름 / 전화 두 줄(번호 중간에서 끊기지 않게) */
   if(i === 6) return (WZ.request || "").trim();
   return "";
@@ -19515,7 +19561,9 @@ function wzSchedBtn(){ return isMobile() ? `<button class="wz-sched" onclick="wz
 function wzKnownCust(){ const d = String(WZ && WZ.phone || "").replace(/\D/g, ""); if(d.length < 10 || typeof gsBuild !== "function") return ""; const root = custRoot(d); return gsBuild()[root] ? root : ""; }
 function wzCustAuto(){
   if(isMobile()) return;
-  const root = wzKnownCust(); if(!root || WZ.custShown === root) return;
+  const root = wzKnownCust(); if(!root) return;
+  if(!String(WZ.name || "").trim()){ const g = gsBuild()[root]; if(g && g.name) WZ.name = g.name; }   /* 아는 손님이면 성함도 미리(11-28 재아) — 예약자 단계에서 고칠 수 있음 */
+  if(WZ.custShown === root) return;
   WZ.custShown = root; wzSyncInputs(); openCustPop(root);
 }
 /* 그날 영업시간 창(시계 단추) — 날짜를 고른 뒤에만 단추가 보임 */
@@ -20527,15 +20575,15 @@ function wzStepMenu(){
           ${v==="코스"&&n?`<span class="s-n">${n}</span>`:""}
         </button>`).join("")}
     </div>
-      <div class="course-sum ${WZ.menuType==="코스"?'':'hold'}">
+      ${!isMobile() ? (WZ.menuType==="코스" ? renderCourse(true) : "") : `<div class="course-sum ${WZ.menuType==="코스"?'':'hold'}">
         ${WZ.courseUndecided ? "코스·세트 미정 · 방문 전 확정" : (n?`${esc(courseSummary(WZ.courses))}`:"구성을 고르세요")}
         <button class="btn sm" style="margin-left:auto" onclick="openCourse()" ${WZ.menuType==="코스"?'':'tabindex="-1"'}>${n||WZ.courseUndecided?"수정":"선택"}</button>
-      </div>
+      </div>`}
     ${WZ.courseOpen?renderCourse():""}`;
 }
 function wzMenu(v){
   WZ.menuType = v;
-  if(v==="코스"){ WZ.courseOpen = true; render(); return; }
+  if(v==="코스"){ WZ.courseOpen = isMobile(); render(); return; }   /* 태블릿은 팝업 없이 이 화면 안에(renderCourse(true)) */
   WZ.courses = {}; WZ.courseOpen = false;
   wzAutoNext();
 }
@@ -20601,7 +20649,7 @@ function courseWarns(){
   if(picked.length >= 2) out.push(`코스·세트 ${picked.length}종류 - 한 테이블은 하나로`);
   return out;
 }
-function renderCourse(){
+function renderCourse(inline){
   const gs0 = courseGroups(cTgt() && cTgt().date);
   const W = cTgt();
   const fits = courseGroupFits;
@@ -20622,6 +20670,14 @@ function renderCourse(){
         }).join("")}
       </div>
     </div>`).join("");
+  /* 11-28 재아(태블릿): 코스 고르기는 팝업 말고 메뉴 화면 안에서 — 같은 칸 · 같은 함수(bumpCourse 등), 창 틀 · 초기화/완료 단추만 뺌 */
+  if(inline){
+    const n = courseCount(), ad = adultCount(W.people, W.infants), short = n>0 && n<ad, over = n>ad;
+    return `<div class="course-inline">${rows}
+      <div class="ci-foot"><button class="undecided ${W.courseUndecided?'on':''}" onclick="toggleUndecided()">코스·세트 미정</button>
+      <div class="course-total ${short||over||courseWarns().length?'bad':''}">선택 합계 <b>${n}</b>명${W.people?` / 성인 ${ad}명`:""}${short?` · 성인보다 ${ad-n}명 적음`:""}${over?` · 성인보다 ${n-ad}명 많음`:""}</div>
+      ${n || W.courseUndecided ? `<button class="linkbtn" onclick="resetCourse()">초기화</button>` : ""}</div></div>`;
+  }
   return `
     <div class="overlay" onclick="closeCourse()">
       <div class="sheet sheet-course" onclick="event.stopPropagation()">   <!-- sheet-course: 태블릿 새 디자인(12f)이 묶음을 두 칸으로 — 레드미에서 '완료' 가 화면 밖이었음(11-28) -->
