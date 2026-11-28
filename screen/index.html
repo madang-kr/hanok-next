@@ -2807,8 +2807,6 @@ textarea.gs-memo{width:100%; min-height:84px; resize:vertical}
    .shell 안에서 position:fixed(앱 확대 zoom 안이라 크기도 같이 커짐) · .shell 은 메뉴 폭만큼 왼쪽을 비움 */
 .shell.has-rail{--rail-w:176px; padding-left:var(--rail-w)}
 .rail{position:fixed; top:0; left:0; z-index:35; width:var(--rail-w, 176px); height:calc(100vh / var(--ui-zoom, 1)); box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; padding:var(--s12) var(--s12) var(--s16); background:var(--text); color:#E4E8EE}
-.rail-logo{display:flex; align-items:baseline; gap:8px; height:40px; margin:0 0 var(--s8); padding:0 var(--s12); border:none; background:none; color:#fff; font:inherit; font-size:19px; font-weight:800; letter-spacing:-.02em; text-align:left; white-space:nowrap}   /* 11-28 재아: HANOK → 한옥반점 분당 */
-.rail-logo small{font-size:14px; font-weight:600; color:#F07A72; letter-spacing:0}
 .rail-nav{display:flex; flex-direction:column; gap:2px}
 .rail-ft{margin-top:auto; padding-top:var(--s8); border-top:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; gap:2px}
 .rail-it{position:relative; display:flex; align-items:center; gap:12px; width:100%; height:42px; padding:0 var(--s16); border:none; border-radius:8px; background:transparent; color:#E4E8EE; font:inherit; font-size:15px; font-weight:600; text-align:left; white-space:nowrap; -webkit-tap-highlight-color:transparent}
@@ -2817,8 +2815,8 @@ textarea.gs-memo{width:100%; min-height:84px; resize:vertical}
 .rail-ft .rail-it{height:42px; font-weight:500; color:#9AA3B0; font-size:14px}
 .rail-it:hover{background:rgba(255,255,255,.05); color:#fff}
 .rail-it.on{background:rgba(255,255,255,.09); color:#fff}
-.rail-it.on::before{content:""; position:absolute; left:-12px; top:10px; bottom:10px; width:3px; border-radius:0 2px 2px 0; background:var(--brand-red, #B3202A)}
-.rail-it.on svg{stroke:#F07A72}
+.rail-it.on::before{content:""; position:absolute; left:-12px; top:10px; bottom:10px; width:3px; border-radius:0 2px 2px 0; background:var(--brand, #1E5B43)}
+.rail-it.on svg{stroke:var(--brand-hi, #8FD9B4)}
 /* 로고가 메뉴로 갔으므로 위 띠의 HANOK 은 숨김 */
 /* 로고가 메뉴로 갔으니 위 띠는 [날짜(왼쪽) · 단추(오른쪽)] 두 덩어리로 — 3칸 격자(04-layout)는 메뉴만큼 좁아진 띠에서 날짜를 잘랐음(11-28) */
 .shell.has-rail .topbar .storename{display:none}
@@ -2830,26 +2828,26 @@ textarea.gs-memo{width:100%; min-height:84px; resize:vertical}
    11-28 재아: 화면 폭을 꽉 채우고 맨 위에 붙어 답답함 → 위아래 여백을 넉넉히, 단추는 글자에 맞는 폭으로 왼쪽부터(남는 오른쪽은 비워 둠).
    오늘 = 진홍 면, 다른 날 = 검정 면(위 띠가 없어진 뒤 '오늘이 아님' 을 이 면 색으로 알림) */
 .fm-hero{margin:calc(-1 * var(--s24)) calc(-1 * var(--s24)) 0; padding:var(--s32, 32px) var(--s24) var(--s32, 32px)}
-body:not(.notoday) .fm-hero{background:var(--brand-red, #B3202A)}
+body:not(.notoday) .fm-hero{background:var(--brand, #1E5B43)}
 body.notoday .fm-hero{background:var(--text)}
 .fm-hero .fm-top{display:flex; margin:0}
 .fm-hero .fm-acts{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:var(--s12); margin:0; width:100%}   /* 11-28 재아(5차): 단추를 같은 폭으로 고르게 */
 .fm-hero .fm-big{min-width:0; min-height:var(--t-btn-h); padding:0 12px; font-size:var(--t-body); font-weight:800; border-radius:var(--t-radius); background:rgba(255,255,255,.14); border-color:transparent; color:#fff; box-shadow:none}
 .fm-hero .fm-big svg{width:20px; height:20px}
 .fm-hero .fm-big:hover{background:rgba(255,255,255,.24)}
-body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.primary:hover{background:#fff; border-color:#fff; color:var(--brand-red, #B3202A)}   /* 예약 받기 = 흰 단추. body.theme-hanok 까지 — 09-theme 의 .btn.primary(검정)가 이겼음 · 태블릿은 누른 뒤 hover 가 남음 */
+body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.primary:hover{background:#fff; border-color:#fff; color:var(--brand, #1E5B43)}   /* 예약 받기 = 흰 단추. body.theme-hanok 까지 — 09-theme 의 .btn.primary(검정)가 이겼음 · 태블릿은 누른 뒤 hover 가 남음 */
 body.theme-hanok.notoday .fm-hero .fm-big.primary{color:var(--text)}
 .fm-main{position:relative; margin:-40px 0 0}
 /* 시각 막대(11-28 재아: 끌어서 옮기는 동그라미) — 위에 고른 시각, 막대(눈금 숫자 · 지금 단추 없음). 손가락이 닿기 쉽게 막대 둘레를 넉넉히(touch-action:none = 끄는 동안 화면이 안 밀림) */
 .fm-slw{display:flex; align-items:center; gap:var(--s16); margin:0 0 var(--s16)}
 .fm-sl{position:relative; flex:1; min-width:0; height:48px; touch-action:none; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none}
-.fm-sl-tr{position:absolute; left:40px; right:40px; top:21px; height:6px; border-radius:3px; background:var(--border)}
-.fm-sl-fill{position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--brand-red, #B3202A)}
+.fm-sl-tr{position:absolute; left:40px; right:40px; top:21px; height:6px; border-radius:3px; background:rgba(30,91,67,.18)}   /* 녹색 막대(지난 쪽 진하게 · 남은 쪽 옅게) */
+.fm-sl-fill{position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--brand, #1E5B43)}
 .fm-sl-now{position:absolute; top:-9px; width:2px; height:24px; margin-left:-1px; background:var(--text)}   /* 지금 시각 */
 /* 손잡이 = 네모(80×40) 안에 시각. 막대와 같은 안쪽 상자(.fm-sl-in, 좌우 40px 안 — 손잡이 반 폭) 기준 % 라 양 끝에서도 화면 밖으로 안 나감 */
 .fm-sl-in{position:absolute; left:40px; right:40px; top:0; bottom:0; pointer-events:none}
 .fm-sl-th{position:absolute; top:4px; width:0; height:40px}
-.fm-sl-th b{position:absolute; left:-40px; top:0; width:80px; height:40px; border-radius:10px; background:var(--brand-red, #B3202A); color:#fff; font-size:var(--t-body); font-weight:800; line-height:40px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums}
+.fm-sl-th b{position:absolute; left:-40px; top:0; width:80px; height:40px; border-radius:10px; background:var(--text); color:#fff; font-size:var(--t-body); font-weight:800; line-height:40px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums}
 .fm-maps{display:grid; gap:var(--s24); align-items:start}
 .fm-fl{font-size:var(--fs-sub); font-weight:700; color:var(--text-3); margin:0 0 var(--s8)}
 .fm-grid{display:grid; grid-auto-rows:46px; gap:var(--s8)}   /* 칸은 두 줄 — 저층 5줄이 레드미 패드 2(앱 1170×731) 한 화면에(11-28) */
@@ -2911,7 +2909,7 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-lhead{flex-wrap:wrap}
 .fm-li{min-height:76px}
 .fm-li.gone{opacity:.55}
-.fm-done.bad{color:var(--brand-red, #B3202A)}
+.fm-done.bad{color:var(--rust)}
 .fm-none.big{padding:var(--s32) 0; text-align:center; font-size:var(--t-body)}
 /* 자리 지도 — 시간 단추는 카드 머리(흰 바탕)로 */
 
@@ -2928,7 +2926,7 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-gh{display:flex; flex-direction:column; padding:var(--s12) 0}
 .fm-gh b{font-size:var(--t-num); line-height:30px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
 .fm-gh span{font-size:var(--t-small); font-weight:600; color:var(--text-2)}
-.fm-gh em{font-style:normal; font-size:var(--t-small); font-weight:700; color:var(--brand-red, #B3202A)}
+.fm-gh em{font-style:normal; font-size:var(--t-small); font-weight:700; color:var(--rust)}
 .fm-grp .fm-li{grid-column:2; padding:var(--s8) 0; min-height:72px}
 .fm-grp .fm-li + .fm-li{border-top:1px solid var(--border)}
 .fm-grp .fm-gh + .fm-li{border-top:none}
@@ -2945,9 +2943,9 @@ button.fm-t:active{filter:brightness(.92)}
 .clk-cd span{flex:none; font-size:16px; color:var(--text-2)}
 .clk-cd b{font-size:22px; color:var(--text); font-variant-numeric:tabular-nums}
 .clk-bar{flex:1; height:8px; border-radius:4px; background:var(--surface-2); overflow:hidden}
-.clk-bar i{display:block; height:100%; background:var(--brand-red, #B3202A); transition:width 1s linear}
+.clk-bar i{display:block; height:100%; background:var(--brand, #1E5B43); transition:width 1s linear}
 .clk-how, .clk-err{margin:var(--s8) 0 0; font-size:var(--t-body); text-align:center}
-.clk-err{color:var(--brand-red, #B3202A); font-weight:700}
+.clk-err{color:var(--rust); font-weight:700}
 .clk-r{min-width:0}
 .clk-row{display:flex; align-items:center; gap:var(--s12); min-height:56px; border-top:1px solid var(--border)}
 .clk-row:first-of-type{border-top:none}
@@ -2963,22 +2961,22 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-ltabs{flex:1}
 /* 왼쪽 메뉴 숫자 — 동그라미 없이 굵은 글씨 */
 .rail-it.hot{color:#fff; font-weight:800}   /* 할 일이 있는 메뉴(홈페이지 신청 대기) */
-.rail-b{font-style:normal; min-width:0; height:auto; padding:0; border-radius:0; background:none; color:#F07A72; font-size:var(--t-body); font-weight:800; line-height:1}
+.rail-b{font-style:normal; min-width:0; height:auto; padding:0; border-radius:0; background:none; color:#F2C94C; font-size:var(--t-body); font-weight:800; line-height:1}   /* 할 일 숫자 = 주의(노랑) */
 /* 손님 줄의 VIP 표시 — 딱지 대신 글씨(이 화면만. 다른 화면 딱지는 그 화면을 고칠 때) */
-.fm-li .tier{margin:0 2px 0 0; padding:0; border:none; border-radius:0; background:none; color:var(--brand-red, #B3202A); font-size:var(--t-small); font-weight:800; letter-spacing:.02em}
+.fm-li .tier{margin:0 2px 0 0; padding:0; border:none; border-radius:0; background:none; color:var(--brand, #1E5B43); font-size:var(--t-small); font-weight:800; letter-spacing:.02em}
 
 /* 왼쪽 메뉴 '더보기' 판(railMore) — 메뉴 오른쪽 아래에 붙어 뜸. 바깥(덮개)을 누르면 닫힘 */
 .rail-veil{position:fixed; top:0; left:0; right:0; bottom:0; z-index:1}
 .rail-menu{position:fixed; left:calc(var(--rail-w, 176px) - 4px); bottom:56px; z-index:2; min-width:200px; padding:6px; border-radius:12px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(15,17,21,.16)}
 .rail-menu button{display:block; width:100%; height:var(--t-btn2-h); padding:0 var(--s16); border:none; border-radius:8px; background:none; font:inherit; font-size:var(--t-body); font-weight:600; color:var(--text); text-align:left}
 .rail-menu button:active{background:var(--surface-2)}
-.rail-menu button b{font-weight:800; color:var(--brand-red, #B3202A); margin-left:4px}
+.rail-menu button b{font-weight:800; color:var(--rust); margin-left:4px}
 
 /* 왼쪽 메뉴 날짜(railDate) — 로고 아래 ‹ 날짜 › . 다른 날이면 날짜를 진홍으로 + '오늘로' */
 .rail-date{display:flex; align-items:center; height:48px; margin:0 0 var(--s8)}   /* 로고를 뺀 뒤 맨 위 — 본문 첫 줄과 같은 높이(위 12 · 높이 48) */   /* 로고와 같은 왼쪽 선(12px 안) */
 .rail-date button{height:48px; border:none; background:none; color:#E4E8EE; font:inherit; -webkit-tap-highlight-color:transparent}
 .rail-date .rd-t{flex:1; min-width:0; padding:0 var(--s12); text-align:left; font-size:16px; font-weight:700; white-space:nowrap; letter-spacing:-.02em}
-.rail-date.other .rd-t{color:#F07A72}
+.rail-date.other .rd-t{color:var(--brand-hi, #8FD9B4)}
 /* 메뉴 집계 줄(07-dash menuSumBar) — 11-28 재아: 흰 바탕 위 상자 대신 위에 가는 선 하나(폰 화면은 그대로) */
 .shell.has-rail .menusum{margin:var(--s8) 0 var(--s16); padding:var(--s12) 0 0; background:none; border:none; border-top:1px solid var(--border-strong); border-radius:0}
 /* 출퇴근 창 — 11-28 재아: 화면 폭 꽉 차면 답답함 → 넓은 창(1040) 대신 640 까지(레드미 폭 867 의 3/4) */
@@ -3002,8 +3000,8 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-n .sp-ic svg, .fm-r1 .sp-ic svg{width:13px; height:13px; stroke:currentColor; fill:none}
 .fm-r1 .sp-ic svg{width:16px; height:16px}
 /* 칸의 VIP · VVIP(fmTierMark) — 진홍 작은 글씨 */
-.fm-n .fm-v{margin-left:4px; font-size:10px; font-weight:800; letter-spacing:.02em; color:#F07A72}
-.fm-t:not(.busy) .fm-n .fm-v{color:var(--brand-red, #B3202A)}
+.fm-n .fm-v{margin-left:4px; font-size:10px; font-weight:800; letter-spacing:.02em; color:var(--brand-hi, #8FD9B4)}
+.fm-t:not(.busy) .fm-n .fm-v{color:var(--brand, #1E5B43)}
 .rail-menu.adm{bottom:100px}   /* 관리자 판 — 더보기 판보다 한 줄 위 */
 /* 경고 예약 = 빨간(벽돌) 칸, 오늘 바뀐 예약 = 파란 칸 — 타임라인의 경고 벽돌 · 당일 변동 파랑과 같은 색 */
 .fm-t.busy.warn{background:var(--rust); border-color:var(--rust)}
@@ -4054,9 +4052,10 @@ body.theme-hanok{
   /* 포인트 색(11-28 재아: 금은 별로 → '레드 · 화이트 · 블랙', DineONE 처럼 화면 위쪽을 포인트 색 면으로).
      규칙: 빨간 '면'(바탕을 칠한 넓은 곳 — 위 띠 · 첫 화면 윗부분)은 간판, 흰 카드 안의 빨간 글자 · 테두리는 경고(--rust).
      흰 카드 안에서는 빨강을 경고에만 — 고른 칸은 검정(원래대로), 곧 오실 자리는 검정 테두리. 오늘 아닌 날은 위가 검정(04-layout notoday) */
-  --brand-red:#B3202A;     /* 진홍 면 */
+  --brand:#1E5B43;         /* 포인트 색 — 11-28 재아: 진홍 → 녹색(경고 빨강 · 벽돌과 헷갈려서). 위 띠 · 큰 단추 면 · 고른 메뉴 막대 · 시각 막대 */
+  --brand-hi:#8FD9B4;      /* 어두운 바탕(왼쪽 메뉴 · 검정 칸) 위의 포인트 글씨 */
   --sel-bg:#FFFFFF; --sel-line:#0F1115; --sel-ink:#0F1115;   /* 곧 오실 자리 · 범례(07f) — 흰 칸 + 검정 테두리 */
-  --topbar-bg:var(--brand-red); --topbar-fg:#fff; --topbar-line:transparent;
+  --topbar-bg:var(--brand); --topbar-fg:#fff; --topbar-line:transparent;
   --topbar-btn-line:rgba(255,255,255,.35); --topbar-hover:rgba(255,255,255,.16);}
 
 /* ---- 카드: 선 없이 흰 면 + 아주 옅은 그림자 ---- */
@@ -4081,7 +4080,7 @@ body.theme-hanok{
 /* ---- 위 띠: 진홍 면 + 흰 글씨 · 단추는 반투명 흰 면, 등록은 흰 바탕 진홍 글씨 ---- */
 .topbar .tvbtn{border-color:transparent; background:rgba(255,255,255,.14); color:#fff; box-shadow:none; opacity:1}
 .topbar .tvbtn:hover{background:rgba(255,255,255,.24)}
-.topbar .tvbtn.accent{background:#fff; color:var(--brand-red); box-shadow:none}
+.topbar .tvbtn.accent{background:#fff; color:var(--brand); box-shadow:none}
 .topbar .tvbtn.icon.b-reqs{background:rgba(255,255,255,.14); border-color:transparent; box-shadow:none}
 .topbar .tvbtn.icon.b-reqs.off{background:var(--text); border-color:var(--text)}   /* 홈페이지 예약 꺼짐 — 진홍 위라 벽돌색 대신 검정 */
 .topbar .bdate{box-shadow:none; background:transparent; color:#fff}
@@ -6337,7 +6336,7 @@ const ICON = {
   /* 10-17 누님: 아기의자·거동불편 표시 */
   /* 아기의자 = 아기 얼굴(누님 요청 예시가 👶1 — 의자 모양은 글자 크기에서 알아보기 어려웠음, 10-17 재아) */
   babychair:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 5c0-1.6 1.7-2.5 3-1.5"/><circle cx="9.2" cy="12.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="12.6" r="1.1" fill="currentColor" stroke="none"/><path d="M9.6 16.1c1.4 1.1 3.4 1.1 4.8 0"/></svg>',
-  wheel:'<svg viewBox="0 0 24 24"><path d="M2 21h5v-4h4v-4h4v-4h4"/><path d="M15 2l6 6M21 2l-6 6"/></svg>',   /* 거동불편 = 계단에 ×(11-28 재아: 휠체어보다 '계단 안 됨' 이 바로 읽힘 — 1층 배치). 이름은 예전 그대로 wheel */
+  wheel:'<svg viewBox="0 0 24 24"><path d="M3 6h6v6h6v6h6"/><path d="M3 3l18 18M3 21L21 3"/></svg>',   /* 거동불편 = 내려가는 계단 두 칸 위에 큰 ×(11-28 재아 손그림대로 — 휠체어보다 '계단 안 됨' 이 바로 읽힘, 1층 배치). 이름은 예전 그대로 wheel */
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
   copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
