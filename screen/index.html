@@ -4225,6 +4225,45 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .sheet-course > .sheet-h, .sheet-course > .undecided, .sheet-course > .course-total, .sheet-course > .sheet-actions{grid-column:1 / -1}
   .sheet-course .citem{min-height:44px; padding-top:0; padding-bottom:0}
   .sheet-course .undecided{min-height:44px; padding:0}
+  /* 3차(11-28 재아: "여전히 별로" — 스크린샷 보며) */
+  /* 단계 = 짧은 막대를 조금씩 띄워 이음(번호 없음). 지난 단계 · 지금 단계는 흰색, 남은 단계는 옅게 */
+  .wz-steps{gap:6px}
+  .wz-dot{width:34px; height:32px; padding:0; justify-content:center}
+  .wz-dot .n, .wz-dot .l{display:none}
+  .wz-dot::before{content:""; display:block; width:100%; height:6px; border-radius:3px; background:rgba(255,255,255,.22)}
+  .wz-dot.past::before{background:rgba(255,255,255,.7)}
+  .wz-dot.on::before{background:#fff}
+  /* 고른 것 해시태그 — 중요하지 않으니 작고 보통 굵기 · 옅게 */
+  .wz-sum span{font-size:var(--t-note); font-weight:400; color:rgba(255,255,255,.72)}
+  .wz-sum span::before{opacity:.6}
+  .wz-sum .wz-sched.ic{width:44px; padding:0; display:inline-flex; align-items:center; justify-content:center}
+  .wz-sum .wz-sched.ic svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round}
+  /* 제목 = 질문 한 줄, 왼쪽 정렬 · 따옴표 없음. '이전' 은 아래 띠로 */
+  .wz-q{display:block; text-align:left; padding:var(--s16) var(--s24) 0}
+  .wz-q .wz-side{display:none}
+  .wz-q h2{line-height:1.3}
+  .wz-fprev{flex:none; height:var(--t-btn-h); padding:0 var(--s16); border:none; background:none; font:inherit; font-size:var(--t-body); font-weight:700; color:var(--text-2)}
+  .wz-fprev.off{visibility:hidden}
+  /* 고르기 칸(경로 · 메뉴) — 글자 가운데, 크게 */
+  .wz-body .srccell{min-height:96px; justify-content:center; align-items:center; text-align:center}
+  .wz-body .srccell .s-l{font-size:var(--t-head); font-weight:800}
+  .wz-q{padding-top:var(--s16)}
+  .wz-q h2{margin-bottom:var(--s4)}
+  .wz-sum .wz-sched.ic svg{stroke-width:1.8}
+  /* 분 고르기: 끄는 막대는 숨기고(작은 손잡이가 잘리고 다루기 어려움) '분 18:00' + [− 10분][+ 10분] 만 */
+  .wz-time .mrail{display:none}
+  .wz-time .mhead{display:flex; align-items:baseline; margin:0 0 var(--s4)}
+  .wz-time .mhead .mnow{font-size:var(--t-head); color:var(--text)}
+  .wz-time .mwrap{border-top:1px solid var(--border)}
+  /* 영업시간 줄 — 회색 알약 대신 글씨만 */
+  .wz-time .hours-line{background:none; border:none; padding:0 0 var(--s4); justify-content:flex-start; gap:var(--s16)}
+  .wz-time .hours-line .hl-c{padding:0; border:none; background:none}
+  .st-2{align-items:start}
+  .st-2 > .infant{padding:var(--s8) 0}
+  /* '직접 지정하기' — 가는 상자 대신 글자 단추(밑줄) */
+  .st-3 .seat-detail-toggle{display:inline-block; width:auto; border:none; background:none; padding:var(--s8) 0; font-size:var(--t-body); font-weight:700; color:var(--text-2); text-decoration:underline; text-underline-offset:4px}
+  /* 5 예약자: 입력 칸 크게(어르신이 누르고 읽기 쉽게) */
+  .st-5 input{height:56px; font-size:var(--t-head)}
 }
 /* ============================================================
    12. 구형 브라우저 폴백 — 반드시 @supports 안에 둡니다
@@ -19190,13 +19229,14 @@ function renderWizard(){
     <div class="wz-mid">
       <div class="wz-q">
         <button class="wz-side prev ${WZ.step===0?'off':''}" onclick="wzGo(${WZ.step-1})" ${WZ.step===0?"disabled":""} aria-label="이전">‹ 이전</button>
-        <h2 id="wz-title">${WZ_STEPS[WZ.step]}</h2>
+        <h2 id="wz-title">${m ? WZ_STEPS[WZ.step] : WZ_STEPS[WZ.step].replace(/[“”"]/g, "")}</h2>
         <button class="wz-side next ${canNext?'':'off'}" onclick="${last?'wzSubmit()':`wzGo(${WZ.step+1})`}" ${canNext?"":"disabled"} aria-label="다음">${last?"등록":"다음"} ›</button>
         <div class="wz-warn" id="wz-warn">${
         String(warn||"").split("\n").map(l=>`<div>${esc(l)}</div>`).join("")}</div></div>
       <div class="wz-body st-${WZ.step}">${bodies[WZ.step]()}</div>   <!-- st-단계 — 태블릿 새 디자인(12f)이 단계마다 두 칸으로 나눠 한 화면에 넣을 때 씀(11-28) -->
     </div>
     <footer class="wz-foot">
+      ${m ? "" : `<button class="wz-fprev ${WZ.step===0?'off':''}" onclick="wzGo(${WZ.step-1})" ${WZ.step===0?"disabled":""}>‹ 이전</button>`}   <!-- 11-28 재아: 태블릿은 '이전' 을 아래 띠 왼쪽(다음과 한 줄) -->
       <div class="wz-foot-warn" id="wz-warn2">${String(warn||"").split("\n").filter(Boolean).map(l=>`<div>${esc(l)}</div>`).join("")}</div>
       <button id="wz-next" class="btn primary lg grow ${canNext?'':'off'} ${warn?'warned':''}"
         onclick="${last?'wzSubmit()':`wzGo(${WZ.step+1})`}" ${canNext?"":"disabled"}>
@@ -19332,15 +19372,18 @@ function wzWarnReason(){
 }
 
 /* 상단에 지금까지 고른 값 요약 */
+/* 11-28 재아: 태블릿 · PC 예약 등록은 24시간제(18:00) — 오전 · 오후 글자 없이. 휴대폰 · 다른 화면은 그대로(hm) */
+function wzT(t){ return isMobile() ? hm(t) : t; }
 function wzSummary(){
   const p=[];
   if(WZ.source) p.push(WZ.source==="기타" && WZ.sourceDetail ? WZ.sourceDetail : WZ.source);
-  if(WZ.date && WZ.time) p.push(`${(+WZ.date.slice(5,7))}/${(+WZ.date.slice(8))} ${hm(WZ.time)}`);
+  if(WZ.date && WZ.time) p.push(`${(+WZ.date.slice(5,7))}/${(+WZ.date.slice(8))} ${wzT(WZ.time)}`);
   if(WZ.people) p.push(pplText({people:WZ.people, infants:WZ.infants, babies:WZ.babies}));
   if(WZ.seat) p.push(WZ.seatExtra && WZ.seatExtra.length ? seatLabelIds([WZ.seat].concat(WZ.seatExtra)) : seatLabel(WZ.seat));
   return p.map(x=>`<span>${esc(x)}</span>`).join("");
 }
-function wzSchedBtn(){ return `<button class="wz-sched" onclick="wzSchedOpen()">예약 현황</button>`; }
+function wzSchedBtn(){ return isMobile() ? `<button class="wz-sched" onclick="wzSchedOpen()">예약 현황</button>`
+  : `<button class="wz-sched ic" onclick="wzSchedOpen()" title="예약 현황" aria-label="예약 현황">${ICON.cal}</button>`; }   /* 11-28 재아: 태블릿은 글자 대신 달력 아이콘 */
 /* 예약 등록 중 그날 예약 보기(10-31 미팅: 전화 받으며 자리를 봐야 함). 입력 중인 값은 그대로 두고 위에 띄움 */
 function wzSchedOpen(){ WZ.sched = { date:WZ.date || view.date, graph:false }; render(); }
 function wzSchedMove(n){ WZ.sched.date = shiftDate(WZ.sched.date, n); render(); }
@@ -19418,7 +19461,6 @@ function wzStepSource(){
     </div>
     <label class="f big src-detail ${WZ.source==="기타"?"":"hold"}"><div class="lb">경로</div>
         <input id="wz-src-detail" value="${esc(WZ.sourceDetail)}" ${WZ.source==="기타"?"autofocus":"tabindex=\"-1\""}>
-        <div class="f-note">예약 내역에 참고로만 남습니다</div>
       </label>
 `;   /* '한 화면으로 입력'(빠른 입력)은 2026-09-17 뺐습니다 — 경고가 안 보여 오히려 불편(재아). openQuick 은 남겨 둠 */
 }
@@ -19467,7 +19509,7 @@ function timeGrid(ctx){
       const cnt = s.reservations.filter(r=>r.date===ctx.date && holdsSeat(r) && Math.floor(toMin(r.time)/30)*30===t).length;
       const bad = (people && freeRooms===0 && (!tf || tf.state==="none"));
       cells.push(`<button class="hcell big ${curSlot===t?'on':''} ${gone?'gone':''} ${bad?'busy':''}" onclick="${ctx.pick}(${t})">
-        <span class="hh">${hm(hmS).replace(/^(오전|오후) /,"")}</span><span class="ap">${t<720?"오전":"오후"}</span>
+        <span class="hh">${isMobile() ? hm(hmS).replace(/^(오전|오후) /,"") : hmS}</span>${isMobile() ? `<span class="ap">${t<720?"오전":"오후"}</span>` : ""}
         ${people?`<span class="hn">룸 ${freeRooms} · ${tTxt}</span>`:""}
       </button>`);   /* 10-07 재아: 인원은 다음 단계라 이 줄은 거의 비어 있었음 — 인원을 알 때(되돌아왔을 때)만. 안 되는 시각은 아래 '접수 시간 밖' 칸이 알려 줌 */
     }
@@ -19475,7 +19517,7 @@ function timeGrid(ctx){
     if(!se.soft && last % 30 !== 0 && !(cut != null && last >= cut)){
       const hmL = minToHM(last), goneL = isPastDate || (isToday && last <= nowM);
       cells.push(`<button class="hcell big last ${curT===last?'on':''} ${goneL?'gone':''}" onclick="${ctx.pick}(${last})">
-        <span class="hh">${hm(hmL).replace(/^(오전|오후) /,"")}</span><span class="ap">${last<720?"오전":"오후"}</span></button>`);
+        <span class="hh">${isMobile() ? hm(hmL).replace(/^(오전|오후) /,"") : hmL}</span>${isMobile() ? `<span class="ap">${last<720?"오전":"오후"}</span>` : ""}</button>`);
     }
     return `<div class="sess-h2"><b>${esc(se.name)}</b></div><div class="hgrid sess">${cells.join("")}</div>`;
   }).join("");
@@ -19541,8 +19583,8 @@ function wzStepDate(){
     /* 경고가 걸리는 시각은 작은 표시만이 아니라 시각 글자까지 벽돌색 — 눈이 먼저 가야 하는 칸입니다 */
     const red = (bad || brk) ? " rust" : "";
     return `<button class="hcell ${curSlot===t?'on':''} ${bad?'late warned':''} ${gone?'gone':''} ${brk?'brk':''} ${outside?'outside':''}" ${outside?'disabled':`onclick="wzPickSlot(${t})"`}>
-      <span class="ap${red}">${h<12?"오전":"오후"}</span>
-      <span class="hh${red}">${h%12===0?12:h%12}:${pad(m)}</span>
+      ${isMobile() ? `<span class="ap${red}">${h<12?"오전":"오후"}</span>` : ""}
+      <span class="hh${red}">${isMobile() ? (h%12===0?12:h%12) : pad(h)}:${pad(m)}</span>
       ${outside?`<span class="hn muted2">${dh.closed?"휴무":(t<todayOpen?"영업 전":"영업 종료")}</span>`
            :brk?`<span class="hn rust">브레이크</span>`
            :bad?`<span class="hn rust">${esc(shortWarn(probe))}</span>`
@@ -19556,7 +19598,7 @@ function wzStepDate(){
   const pct = v => (v/20)*100;
   const minuteRail = store().settings.minuteSteps === false ? "" : `
     <div class="mwrap ${curSlot===null?'idle':''}">
-      <div class="mhead"><span class="lbl">분</span><span class="mnow">${curSlot===null?"시각을 먼저 고르세요":hm(WZ.time)}</span></div>
+      <div class="mhead"><span class="lbl">분</span><span class="mnow">${curSlot===null?"시각을 먼저 고르세요":wzT(WZ.time)}</span></div>
       <div class="mrail" id="mrail">
         <div class="mtrack"></div>
         <div class="mfill" style="width:${pct(off)}%"></div>
@@ -20078,7 +20120,7 @@ function wzStepExtra(){
       <input id="wz-memo" value="${esc(WZ.memo||"")}">
     </label>
     <div class="wz-review">
-      <div class="rv"><span>일시</span><b>${WZ.date?dateLabel(WZ.date):"-"} ${WZ.time?hm(WZ.time):""}</b></div>
+      <div class="rv"><span>일시</span><b>${WZ.date?dateLabel(WZ.date):"-"} ${WZ.time?wzT(WZ.time):""}</b></div>
       <div class="rv"><span>인원</span><b>${pplText({people:WZ.people||0, infants:WZ.infants, babies:WZ.babies})}${wzChairs()?` · 아기의자 ${wzChairs()}개`:""}</b></div>
       <div class="rv"><span>좌석</span><b>${WZ.seat?esc(WZ.seatExtra&&WZ.seatExtra.length?seatLabelIds([WZ.seat].concat(WZ.seatExtra)):seatLabel(WZ.seat)):"-"}</b></div>
       <div class="rv"><span>예약자</span><b>${esc(WZ.name)||"-"}${tierTag({phone:WZ.phone})}${WZ.phone?` · ${esc(WZ.phone)}`:""}</b></div>
