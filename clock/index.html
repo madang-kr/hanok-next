@@ -6,20 +6,56 @@
 <meta name="robots" content="noindex">
 <title>출퇴근 · 한옥반점</title>
 <style>
-/* 출퇴근 휴대폰 장(11-28) — 직원이 가게 태블릿의 QR 을 찍으면 열림. 큰 글자 · 큰 단추, 한 화면에 할 일 하나 */
+/* ---------- 글자 단계 · 단추 크기 (11-28 재아 — 규칙은 manage/디자인규칙.md) ----------
+   왜: 화면마다 글자 크기를 제각각 정해 와서, 같은 뜻의 글이 화면마다 크기가 달랐음. 값은 여기 한 곳에만 두고 화면은 변수 · 클래스만 씀.
+   · 태블릿(매장 카운터, 레드미 패드 2 앱 1170×731 · 앱 배율 1.35) — 서서 조금 떨어져 보므로 휴대폰보다 큼
+   · 휴대폰(375 폭) — 직원 출퇴근 장(src/clock.html 에 build.py 가 이 파일을 그대로 넣음) · 사장님 폰 화면
+   · 색은 01-tokens(+ 12e) 의 변수만. 여기엔 색 값을 쓰지 않음. 손님 TV(10-tv)는 따로(구형 TV 문법 제약 · 멀리서 봄)
+   · 고치는 화면부터 하나씩 옮김(한꺼번에 바꾸지 않음) */
+:root{
+  /* 태블릿 */
+  --t-num: 24px;      /* 1 큰 숫자 — 시각 묶음 · 남은 초처럼 한눈에 볼 숫자 */
+  --t-title: 26px;    /* 2 화면 제목 — 화면에 하나 */
+  --t-head: 20px;     /* 3 소제목 · 손님 이름 · 줄 제목 */
+  --t-body: 17px;     /* 4 본문 · 단추 글자 · 입력 칸 */
+  --t-note: 15px;     /* 5 보조 설명 · 자리 · 메모 한 줄(회색) */
+  --t-small: 13px;    /* 6 작은 글 — 팀 · 인원 같은 곁가지(회색) */
+  --t-btn-h: 60px;    /* 주 버튼(화면 위 큰 단추) */
+  --t-btn2-h: 48px;   /* 보조 버튼 · 칸 고르기 */
+  --t-row-btn-h: 52px;/* 줄 안 단추('오셨어요') */
+  --t-radius: 14px;   /* 단추 · 칸 모서리(알약 금지 — 둥근 사각) */
+  /* 휴대폰(375) */
+  --tp-num: 40px; --tp-title: 22px; --tp-head: 18px; --tp-body: 16px; --tp-note: 14px; --tp-small: 12px;
+  --tp-btn-h: 52px; --tp-btn2-h: 44px;
+}
+/* 줄바꿈 — 제목은 고르게, 문장은 끝에 한 단어만 남지 않게(구형 TV 는 모르는 속성이라 무시 — 해 없음) */
+.t-title{font-size:var(--t-title); font-weight:800; letter-spacing:-.03em; line-height:1.3; text-wrap:balance; word-break:keep-all}
+.t-head{font-size:var(--t-head); font-weight:700; line-height:1.4}
+.t-note{font-size:var(--t-note); color:var(--text-2); line-height:1.5; text-wrap:pretty; word-break:keep-all}   /* 한국어는 낱말 중간에서 줄을 바꾸지 않게 */
+.t-small{font-size:var(--t-small); color:var(--text-2)}
+/* 탭(칸 고르기) — 알약 대신 글자 + 고른 칸 밑줄 */
+.t-tabs{display:flex; gap:var(--s24, 24px); border-bottom:1px solid var(--border)}
+.t-tabs > button{position:relative; height:var(--t-btn2-h); padding:0; border:none; background:none; font:inherit; font-size:var(--t-body); font-weight:600; color:var(--text-2); -webkit-tap-highlight-color:transparent}
+.t-tabs > button b{font-weight:800; margin-left:4px}
+.t-tabs > button.on{color:var(--text); font-weight:800}
+.t-tabs > button.on::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:3px; background:var(--text)}
+
+</style>
+<style>
+/* 출퇴근 휴대폰 장(11-28) — 직원이 가게 태블릿의 QR 을 찍으면 열림. 글자 단계는 위 01b-type 의 휴대폰 값(--tp-*), 디자인 규칙은 manage/디자인규칙.md — 상자 · 알약 · 그림자 없음, 주 버튼은 하나(눌러야 할 것만 진홍) */
 :root{--red:#B3202A; --ink:#0F1115; --ink2:#5B6472; --line:#E3E7ED; --bg:#fff; --soft:#F3F5F8; --green:#0B6B3A}
 *{box-sizing:border-box}
-html,body{margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-text-size-adjust:100%}
+html,body{margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-text-size-adjust:100%; word-break:keep-all; overflow-wrap:anywhere}   /* 한국어는 낱말 중간에서 줄을 바꾸지 않게("확인합/니다" 막음) */
 header{background:var(--red); color:#fff; padding:18px 20px; font-size:20px; font-weight:800; letter-spacing:-.02em}
 header small{font-size:15px; font-weight:600; opacity:.8; margin-left:6px}
 main{padding:24px 20px 40px; max-width:480px; margin:0 auto}
-h1{font-size:26px; line-height:1.3; margin:0 0 8px; letter-spacing:-.03em}
-p{font-size:17px; line-height:1.5; color:var(--ink2); margin:0 0 20px}
-.big{display:block; width:100%; height:72px; margin:0 0 12px; border:none; border-radius:16px; font:inherit; font-size:24px; font-weight:800; background:var(--soft); color:var(--ink)}
+h1{font-size:var(--tp-title); font-weight:700; line-height:1.35; margin:0 0 8px; letter-spacing:-.02em; text-wrap:balance}
+p{font-size:var(--tp-body); line-height:1.6; color:var(--ink2); margin:0 0 24px; text-wrap:pretty}
+.big{display:block; width:100%; height:var(--tp-btn-h); margin:0 0 12px; border:none; border-radius:14px; font:inherit; font-size:var(--tp-head); font-weight:700; background:var(--soft); color:var(--ink)}
 .big.on{background:var(--red); color:#fff}
 .big.dark{background:var(--ink); color:#fff}
 .big:disabled{opacity:.5}
-.link{display:block; width:100%; margin:20px 0 0; padding:12px; border:none; background:none; font:inherit; font-size:17px; color:var(--ink2); text-decoration:underline}
+.link{display:block; width:100%; margin:20px 0 0; padding:12px; border:none; background:none; font:inherit; font-size:var(--tp-note); color:var(--ink2); text-decoration:underline}
 .dots{display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin:0 0 16px}
 .dots span{height:52px; border:2px solid var(--line); border-radius:12px; font-size:28px; line-height:48px; text-align:center}
 .dots span.on{border-color:var(--ink)}
@@ -27,13 +63,14 @@ p{font-size:17px; line-height:1.5; color:var(--ink2); margin:0 0 20px}
 .keys button{height:64px; border:1px solid var(--line); border-radius:14px; background:#fff; font:inherit; font-size:28px; font-weight:700; color:var(--ink)}
 .keys button.fn{font-size:17px; color:var(--ink2)}
 .keys button:active, .big:active{filter:brightness(.92)}
-.names button{display:block; width:100%; height:64px; margin:0 0 10px; border:1px solid var(--line); border-radius:14px; background:#fff; font:inherit; font-size:22px; font-weight:700; text-align:left; padding:0 20px; color:var(--ink)}
-input{width:100%; height:64px; border:2px solid var(--line); border-radius:14px; padding:0 16px; font:inherit; font-size:22px; margin:0 0 12px}
-.done{text-align:center; padding-top:24px}
-.done .ok{width:88px; height:88px; border-radius:50%; background:var(--green); color:#fff; font-size:48px; line-height:88px; margin:0 auto 20px}
-.done .ok.warn{background:#C98A00}
-.done b{display:block; font-size:30px; margin:0 0 6px}
-.err{color:var(--red); font-weight:700}
+.names{border-top:1px solid var(--line)}
+.names button{display:block; width:100%; height:56px; margin:0; border:none; border-bottom:1px solid var(--line); border-radius:0; background:none; font:inherit; font-size:var(--tp-head); font-weight:700; text-align:left; padding:0; color:var(--ink)}   /* 이름 목록 = 줄(상자 없음) */
+input{width:100%; height:var(--tp-btn-h); border:1px solid var(--line); border-radius:14px; padding:0 16px; font:inherit; font-size:var(--tp-body); margin:0 0 12px}
+.done{margin-top:clamp(24px, 14vh, 140px)}   /* 내용이 적은 화면은 위 1/4쯤부터 */
+.done .ok{font-size:40px; line-height:1; color:var(--red); margin:0 0 20px}   /* 아이콘은 배경 없이 */
+.done .ok.warn{color:var(--ink2)}
+.done b{display:block; font-size:var(--tp-title); margin:0 0 6px}
+.err{color:var(--ink); font-weight:600}
 .spin{color:var(--ink2); font-size:18px; text-align:center; padding:40px 0}
 </style>
 </head>
@@ -101,7 +138,7 @@ function draw(){
   }
   else if(S.step === "nopin") h = '<h1>' + esc(S.pick ? S.pick.name : S.typed) + '님</h1><p>사장님이나 매니저가 한 번 확인합니다.</p>' + kindBtns("punchNoPin") +
     (S.msg ? '<p class="err">' + esc(S.msg) + '</p>' : "") + '<button class="link" onclick="go(\'names\')">이름 다시 고르기</button>';
-  else if(S.step === "done") h = '<div class="done"><div class="ok ' + (S.check ? "warn" : "") + '">✓</div><b>' + esc(S.name) + ' ' + (S.kind === "in" ? "출근" : "퇴근") + '</b><p>' + esc(S.at) + ' 기록됐습니다' + (S.check ? "<br>사장님이나 매니저가 확인합니다" : "") + '</p></div>';
+  else if(S.step === "done") h = '<div class="done"><div class="ok ' + (S.check ? "warn" : "") + '">✓</div><b>' + esc(S.name) + ' ' + (S.kind === "in" ? "출근" : "퇴근") + '</b><p>' + esc(S.at) + ' 기록됐습니다' + (S.check ? ", 사장님이나 매니저가 확인합니다" : "") + '</p></div>';
   a.innerHTML = h;
 }
 function hm(iso){ var t = new Date(iso); return ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2); }
