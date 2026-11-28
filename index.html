@@ -2775,11 +2775,11 @@ textarea.gs-memo{width:100%; min-height:84px; resize:vertical}
    .shell 안에서 position:fixed(앱 확대 zoom 안이라 크기도 같이 커짐) · .shell 은 메뉴 폭만큼 왼쪽을 비움 */
 .shell.has-rail{--rail-w:176px; padding-left:var(--rail-w)}
 .rail{position:fixed; top:0; left:0; z-index:35; width:var(--rail-w, 176px); height:calc(100vh / var(--ui-zoom, 1)); box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; padding:var(--s12) var(--s12) var(--s16); background:var(--text); color:#E4E8EE}
-.rail-logo{display:flex; align-items:center; gap:6px; height:44px; margin:0 0 var(--s16); padding:0 var(--s8); border:none; background:none; color:#fff; font:inherit; font-size:17px; font-weight:800; letter-spacing:.16em; text-align:left}
-.rail-logo i{width:7px; height:7px; border-radius:50%; background:var(--brand-red, #B3202A); margin-left:2px}
+.rail-logo{display:flex; align-items:baseline; gap:8px; height:44px; margin:0 0 var(--s16); padding:0 var(--s12); border:none; background:none; color:#fff; font:inherit; font-size:19px; font-weight:800; letter-spacing:-.02em; text-align:left; white-space:nowrap}   /* 11-28 재아: HANOK → 한옥반점 분당 */
+.rail-logo small{font-size:14px; font-weight:600; color:#F07A72; letter-spacing:0}
 .rail-nav{display:flex; flex-direction:column; gap:2px}
 .rail-ft{margin-top:auto; padding-top:var(--s12); border-top:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; gap:2px}
-.rail-it{position:relative; display:flex; align-items:center; gap:12px; width:100%; height:48px; padding:0 var(--s12); border:none; border-radius:8px; background:transparent; color:#E4E8EE; font:inherit; font-size:15px; font-weight:600; text-align:left; white-space:nowrap; -webkit-tap-highlight-color:transparent}
+.rail-it{position:relative; display:flex; align-items:center; gap:12px; width:100%; height:48px; padding:0 var(--s16); border:none; border-radius:8px; background:transparent; color:#E4E8EE; font:inherit; font-size:15px; font-weight:600; text-align:left; white-space:nowrap; -webkit-tap-highlight-color:transparent}
 .rail-it span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
 .rail-it svg{flex:none; width:20px; height:20px; stroke:#9AA3B0; fill:none; stroke-width:1.8}
 .rail-ft .rail-it{height:42px; font-weight:500; color:#9AA3B0; font-size:14px}
@@ -8029,9 +8029,10 @@ function railHtml(){
   const mine = !(typeof isSharedLogin === "function" && (isSharedLogin() || (typeof accountRole === "function" && accountRole() === "owner")));
   const reqN = typeof canSeeReqs === "function" && canSeeReqs() ? reqPending().length : -1;
   /* DineONE 왼쪽 메뉴(partner.css .side · .nv): 화면 높이 전체 · 맨 위 로고 · 아이콘 + 이름 가로 줄 · 고른 것은 포인트 색 막대 · 아래 묶음(드물게 쓰는 것) */
-  const it = (icon, label, fn, on, badge) => `<button class="rail-it ${on ? "on" : ""}" onclick="${fn}">${icon}<span>${label}</span>${badge ? `<i class="rail-b">${badge}</i>` : ""}</button>`;
+  /* 11-28 재아: 메뉴 아이콘은 빼고 글자만(첫 인자 icon 은 받기만 하고 안 씀 — 나중에 되살릴 때 고칠 곳 한 군데) · 로고는 '한옥반점 분당' */
+  const it = (icon, label, fn, on, badge) => `<button class="rail-it ${on ? "on" : ""}" onclick="${fn}"><span>${label}</span>${badge ? `<i class="rail-b">${badge}</i>` : ""}</button>`;
   return `<nav class="rail" aria-label="메뉴">
-    <button class="rail-logo" onclick="fmGo(fmHome())" title="첫 화면">HANOK<i></i></button>
+    <button class="rail-logo" onclick="fmGo(fmHome())" title="첫 화면">한옥반점<small>분당</small></button>
     <div class="rail-nav">
     ${it(ICON.dash, "매장 지도", "fmGo('map')", home && fmHome() === "map")}
     ${it(ICON.vtime, "타임라인", "fmGo('time')", home && fmHome() === "time")}
