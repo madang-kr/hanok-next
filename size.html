@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>화면 크기 재기 · next</title>
+<!-- 기기의 웹 화면 크기(CSS px)와 배율을 재는 페이지(11-28 재아: REDMI Pad 2 9.7 의 실제 웹 크기를 알려고).
+     실제 화소(2048×1280)를 배율(devicePixelRatio)로 나눈 값이 앱이 쓰는 크기 — 이 값을 tablet.html 미리 보기 크기로 씀. next 에만 -->
+<style>
+  html,body{margin:0; height:100%; background:#F3F6FA; color:#0F1115; font:18px/1.5 -apple-system,"Malgun Gothic",sans-serif}
+  main{display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100%; padding:24px; box-sizing:border-box; text-align:center}
+  .big{font-size:56px; font-weight:800; letter-spacing:-.02em}
+  .row{margin:6px 0; color:#505A68}
+  .row b{color:#0F1115}
+  .note{margin-top:24px; font-size:15px; color:#7C8696; max-width:520px}
+</style>
+</head>
+<body>
+<main>
+  <div class="row">이 기기의 웹 화면 크기</div>
+  <div class="big" id="css"></div>
+  <div class="row">배율 <b id="dpr"></b> · 실제 화소 <b id="px"></b></div>
+  <div class="row">화면 전체 <b id="scr"></b> · <b id="app"></b></div>
+  <div class="note">가로로 든 상태에서 위 큰 숫자를 알려 주세요. 돌리면 저절로 다시 잽니다.</div>
+</main>
+<script>
+  function m(){
+    var w = window.innerWidth, h = window.innerHeight, r = window.devicePixelRatio || 1;
+    document.getElementById("css").textContent = w + " × " + h;
+    document.getElementById("dpr").textContent = Math.round(r * 1000) / 1000;
+    document.getElementById("px").textContent = Math.round(w * r) + " × " + Math.round(h * r);
+    document.getElementById("scr").textContent = screen.width + " × " + screen.height;
+    document.getElementById("app").textContent = /HanokApp\//.test(navigator.userAgent) ? "한옥반점 앱 안" : "브라우저";
+  }
+  window.addEventListener("resize", m); m();
+</script>
+</body>
+</html>
