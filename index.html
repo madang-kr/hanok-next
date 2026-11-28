@@ -2984,7 +2984,8 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-pin{display:inline-block; width:13px; height:13px; margin-left:4px; vertical-align:-1px; fill:currentColor}
 /* 줄 끝 표시(fmTags) — 색 글씨만 */
 .fm-tg{font-style:normal; font-size:var(--t-small); font-weight:800; margin-left:8px; white-space:nowrap}
-.fm-tg.rust{color:var(--rust)} .fm-tg.amber{color:var(--amber)} .fm-tg.chg{color:var(--blue)}
+.fm-tg{color:var(--text-2)}   /* 11-28 재아: 꼬리표는 회색 — 파랑(변경) · 빨강(경고)은 손님 이름에만(.fm-nm.chg/.warn) */
+.fm-r1 .fm-nm.warn{color:var(--rust)} .fm-r1 .fm-nm.chg{color:var(--blue)}
 .fm-lcard .menusum{border-top:none; padding-top:var(--s8)}
 /* 예약 찾기 화면(11-28 재아: 팝업 말고 화면) — 상자 없이 흰 바탕 한 장, 검색 칸 크게 */
 .shell.has-rail .sheet.page-sheet.pg-search{border-radius:0; box-shadow:none; background:transparent; padding:0}
@@ -3020,6 +3021,8 @@ button.fm-t:active{filter:brightness(.92)}
 /* 홈 왼쪽 아래 둥근 '메뉴' 단추(11-28 재아) — 지도 아래 빈 자리. 앱 확대 안이라 위치는 100vh / 배율 로 */
 .fm-fab{position:fixed; left:calc(var(--rail-w, 176px) + var(--s24)); top:calc(100vh / var(--ui-zoom, 1) - 88px); z-index:20; width:64px; height:64px; border:none; border-radius:50%; background:var(--brand, #23272E); color:#fff; font:inherit; font-size:var(--t-body); font-weight:800; box-shadow:0 4px 12px rgba(15,17,21,.2); -webkit-tap-highlight-color:transparent}
 .fm-fab:active{filter:brightness(1.2)}
+.fm-fab.now{left:calc(var(--rail-w, 176px) + var(--s24) + 76px); background:#fff; color:var(--text); border:2px solid var(--text)}   /* 메뉴 오른쪽 '지금' */
+.fm-fab.hide{visibility:hidden}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -4114,6 +4117,96 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
    scrollbar-width 는 새 크롬 · 파이어폭스, ::-webkit-scrollbar 는 옛 크롬(구형 TV · 안드로이드 WebView) ---- */
 *{scrollbar-width:none}
 *::-webkit-scrollbar{width:0; height:0; display:none}
+/* ---------- 예약 등록(마법사) 새 디자인 — 11-28 재아(design 브랜치 · next 시험 층) ----------
+   "새로운 디자인에 맞게, 스크롤 안 생기게". 태블릿 · PC(768 이상)만 — 휴대폰 마법사는 그대로.
+   왜 한 장으로: 채택하면 manage/CLAUDE.md 대로 06-res 의 원래 규칙 자리로 옮기고 이 파일을 지움(12e 와 같은 시험 층).
+   · 흰 바탕 한 장(상자 위 상자 없음), 먹색 · 흰 · 검정, 글자 크기는 01b-type 변수
+   · 같은 단추는 한 곳에만: '다음' 은 아래 띠 하나(제목 줄 오른쪽 '다음 ›' 은 숨김), 경고는 아래 띠 왼쪽에만(제목 아래 칸은 숨김 — 60px 를 먹었음)
+   · 레드미 패드 2(앱 1170×731, 배율 1.35) 한 화면에 단계마다 다 들어가게 — 여백 · 칸 높이를 줄임 */
+@media (min-width:768px){
+  .wz{background:var(--surface)}
+  .wz-top{padding-top:6px; padding-bottom:6px; border-bottom:1px solid var(--border)}
+  .wz-mid{justify-content:flex-start}
+  .wz-q{padding:var(--s12) var(--s24) 0; max-width:none}
+  .wz-q h2{font-size:var(--t-title); font-weight:800; letter-spacing:-.03em}
+  .wz-q .wz-warn, .wz-side.next{display:none}
+  .wz-side{border-radius:var(--t-radius); padding:0 var(--s16); height:var(--t-btn2-h); font-size:var(--t-body)}
+  .wz-side.prev.off{visibility:hidden}
+  .wz-body{padding:var(--s8) var(--s24) var(--s4); max-width:1040px}
+  .wz-foot{padding:var(--s12) var(--s24); align-items:center}
+  .wz-foot #wz-next{flex:none; width:280px; height:var(--t-btn-h); border-radius:var(--t-radius); font-size:var(--t-body); font-weight:800; margin-left:auto}
+  .wz-foot-warn{font-size:var(--t-note)}
+
+  /* 0 경로: 네이버 갈래(직접 · Excel)와 '기타' 경로 칸은 한 번에 하나만 보이므로 같은 자리에 겹쳐 잡음(둘 다 자리를 미리 잡아 125px 넘쳤음) */
+  .wz-body .srccell{min-height:72px}
+  .wz-body .naver-how{height:0; overflow:visible; position:relative; z-index:1}
+  .wz-body .naver-how .lbl{margin-top:var(--s12)!important}
+  .wz-body .src-detail{margin:var(--s12) 0 0}
+  /* 1 날짜 · 시각: 달력 칸 낮게, 점심 · 저녁 시각은 한 줄씩, 분 고르기 막대 얇게 */
+  .wz-cal{padding:var(--s8) var(--s12) var(--s12)}
+  .wz-cal .mo-h{margin-bottom:var(--s4)}
+  .wz-cal .mo-h .nav{height:36px}
+  .wz-cal .bday{min-height:36px}
+  .wz-cal button.bday{padding:2px}
+  .wz-time{padding:var(--s12) var(--s16); margin-top:0}
+  .wz-time .hours-line{margin-bottom:var(--s4); padding:4px var(--s8)}
+  .wz-time .sess-h2{margin:var(--s4) 0 2px; height:20px; font-size:var(--t-small)}
+  .wz-time .hgrid.sess{grid-template-columns:repeat(auto-fill, minmax(58px, 1fr)); gap:6px; margin:0; padding-top:2px}
+  .wz-time .hcell.big{min-height:0; height:44px; padding:2px; justify-content:center}
+  .wz-time .hcell.big .hh{font-size:17px; line-height:20px}
+  .wz-time .hcell.big .ap{font-size:11px; line-height:13px}
+  .wz-time .hmore{margin-top:var(--s4)}
+  .wz-time .hmore > summary{padding:6px 0}
+  .wz-time .mwrap{margin-top:var(--s8); padding-top:var(--s8)}
+  .wz-time .mhead{margin-bottom:var(--s4)}
+  .wz-time .mrail{height:48px}
+  .wz-time .mfine{margin-top:var(--s4)}
+  .wz-time .mfine button{padding:8px 0}
+  /* 2차: 제목 줄 낮게, 달력 좁게(시각 칸이 한 줄에 8개), 날짜 · 시각 글줄(lbl)은 위 요약 칸에 이미 있어 숨김 */
+  .wz-q{padding-top:var(--s4)}
+  .wz-side{height:40px}
+  .wz-q h2{line-height:40px}
+  .wz-step1{grid-template-columns:300px minmax(0, 1fr); gap:var(--s12)}
+  .wz-cal .bday{min-height:32px}
+  .wz-time > .lbl{display:none}
+  .wz-time .hours-line{padding:2px var(--s8)}
+  .wz-time .sess-h2{margin:2px 0 0; height:18px}
+  .wz-time .hgrid.sess{grid-template-columns:repeat(auto-fill, minmax(50px, 1fr))}
+  .wz-time .mhead{display:none}
+  .wz-time .mrail{height:40px}
+  .wz-time .mwrap{margin-top:var(--s4); padding-top:var(--s4)}
+  .wz-time .mfine button{padding:6px 0}
+  /* 3 좌석: 홈 자리 지도와 같은 배치(16-wizard wzSeatMap → .wz-fmap) — 두 층 나란히, 같은 크기 칸 */
+  .wz-fmap{display:grid; gap:var(--s24); align-items:start; margin-top:var(--s8)}
+  .wz-ffl .fm-fl{margin-bottom:var(--s4)}
+  .wz-fgrid{display:grid; grid-auto-rows:42px; gap:6px}
+  .wz-fgrid .smap-t{position:static; min-height:0; height:auto; padding:4px 8px; justify-content:center; align-items:flex-start; gap:0; border-radius:10px}
+  .wz-fgrid .smap-t .sn{font-size:15px; white-space:nowrap}
+  .wz-fgrid .smap-t .sc{font-size:12px}
+  .wz-fgrid .smap-t .movable{font-size:11px}
+  .st-3 .seat-detail-toggle{margin-top:var(--s4)}
+  /* 2 인원: 왼쪽 인원 칸 · 8명 이상, 오른쪽 어린이 · 유아 · 합계 */
+  .st-2{display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); column-gap:var(--s24); align-content:start}
+  .st-2 > .pgrid, .st-2 > .pmore, .st-2 > .bigstep{grid-column:1}
+  .st-2 > .infant, .st-2 > .ptotal{grid-column:2}
+  .st-2 > .pgrid{grid-row:1; grid-template-columns:repeat(3, minmax(0, 1fr))!important}
+  .st-2 > .pmore{grid-row:2} .st-2 > .bigstep{grid-row:3}
+  .st-2 > .infant:nth-of-type(4){grid-row:1} .st-2 > .infant:nth-of-type(5){grid-row:2} .st-2 > .ptotal{grid-row:3}
+  .st-2 > .infant{margin-top:0}
+  /* 6 요청사항: 왼쪽 입력, 오른쪽 확인(요약) */
+  .st-6{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:var(--s24); align-items:start}
+  .st-6 > .f{grid-column:1}
+  .st-6 > .wz-review{grid-column:2; grid-row:1 / span 3; margin-top:0}
+  .st-2 .ptile{padding:var(--s12) 0 var(--s8)}
+  .st-2 .pmore{padding:var(--s12); border-style:solid}
+  /* 상자 위 상자 없애기(디자인 규칙) — 달력 · 시각 · 어린이 칸 · 확인 요약은 테두리 · 회색 바탕 대신 세로 선 하나로 나눔 */
+  .wz-cal, .wz-time{border:none; background:transparent; border-radius:0; box-shadow:none}
+  .wz-cal{padding-left:0}
+  .wz-step1 .wz-time{border-left:1px solid var(--border); padding-right:0}
+  .st-2 .infant{background:transparent; border:none; border-bottom:1px solid var(--border); border-radius:0}
+  .st-2 .pmore{background:var(--surface)}
+  .st-6 > .wz-review{background:transparent; border:none; border-left:1px solid var(--border); border-radius:0; box-shadow:none}
+}
 /* ============================================================
    12. 구형 브라우저 폴백 — 반드시 @supports 안에 둡니다
    ============================================================ */
@@ -8392,7 +8485,8 @@ function fmRedraw(){
   const T = fmCurT(d), p = fmPct(g, T) + "%";
   body.innerHTML = fmMapBody(d, T, fmIsNow(d));
   const th = document.getElementById("fm-sl-th"), fill = document.getElementById("fm-sl-fill"), t = document.getElementById("fm-sl-t");
-  if(th) th.style.left = p; if(fill) fill.style.width = p; if(t) t.textContent = fmIsNow(d) ? "지금" : minToHM(T);   /* 11-28 재아: 지금이면 시각 대신 '지금' */
+  if(th) th.style.left = p; if(fill) fill.style.width = p; if(t) t.textContent = fmIsNow(d) ? "지금" : minToHM(T);
+  const fn = document.getElementById("fm-fab-now"); if(fn) fn.className = "fm-fab now" + (fmIsNow(d) ? " hide" : "");   /* 11-28 재아: 지금이면 시각 대신 '지금' */
 }
 /* 칸 하나의 그 시각 상태 */
 const FM_EARLY = 10;   /* 예약 몇 분 전부터 그 자리를 '식사 중'(차 있음)으로 볼지 */
@@ -8462,7 +8556,7 @@ function fmGuestRow(r){
     ? `<button class="btn primary fm-go" onclick="event.stopPropagation(); fmArrive('${jsq(r.id)}')">방문</button>`   /* 11-28 재아: '오셨어요' → '방문'(예약 상세 단추와 같은 말) */
     : r.status === "방문" ? `<span class="fm-done">방문함</span>` : r.status === "노쇼" || r.status === "취소" ? `<span class="fm-done bad">${esc(r.status)}</span>` : "";
   return `<div class="fm-li ${r.status === "취소" || r.status === "노쇼" ? "gone" : ""}" role="button" tabindex="0" onclick="openMark('${jsq(r.id)}')">
-    <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span>${specialIcons(r)}${fmTags(r)}</div>
+    <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm ${fmMood(r)}">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span>${specialIcons(r)}${fmTags(r)}</div>
       <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}${r.phone ? `, ${esc(phoneShow(r.phone))}` : ""}</div></div>
     ${act}</div>`;
 }
@@ -8490,7 +8584,8 @@ function renderFloorHome(d){
   /* 위 진홍 띠(fmHero)는 renderDash 가 세 화면 공통으로 붙임. 시각 막대는 지도 위(이 화면에서만 쓰므로) */
   /* 11-28 재아: 메뉴 집계는 홈 왼쪽 아래 둥근 단추 → 팝업(빈 자리라 지도를 가리지 않음) */
   return `<section class="card fm-main"><div class="card-b">${ok ? fmSlider(d) : ""}${body}</div></section>
-    <button class="fm-fab" onclick="openMenuSum()" aria-label="이날 메뉴 보기">메뉴</button>`;
+    <button class="fm-fab" onclick="openMenuSum()" aria-label="이날 메뉴 보기">메뉴</button>
+    ${d === todayStr() ? `<button class="fm-fab now ${fmIsNow(d) ? "hide" : ""}" id="fm-fab-now" onclick="view.fmT=null; render()">지금</button>` : ""}`;   /* 11-28 재아: 시각을 옮겼으면 메뉴 오른쪽에 '지금'(자리는 잡아 두고 보이기만) */
 }
 /* ============================================================
    변동 이력 — 사장님의 '파란 글씨' 습관을 옮긴 것
@@ -19080,7 +19175,7 @@ function renderWizard(){
         <button class="wz-side next ${canNext?'':'off'}" onclick="${last?'wzSubmit()':`wzGo(${WZ.step+1})`}" ${canNext?"":"disabled"} aria-label="다음">${last?"등록":"다음"} ›</button>
         <div class="wz-warn" id="wz-warn">${
         String(warn||"").split("\n").map(l=>`<div>${esc(l)}</div>`).join("")}</div></div>
-      <div class="wz-body">${bodies[WZ.step]()}</div>
+      <div class="wz-body st-${WZ.step}">${bodies[WZ.step]()}</div>   <!-- st-단계 — 태블릿 새 디자인(12f)이 단계마다 두 칸으로 나눠 한 화면에 넣을 때 씀(11-28) -->
     </div>
     <footer class="wz-foot">
       <div class="wz-foot-warn" id="wz-warn2">${String(warn||"").split("\n").filter(Boolean).map(l=>`<div>${esc(l)}</div>`).join("")}</div>
@@ -19711,6 +19806,16 @@ function wzPickedIds(){ return WZ.seat && seatById(WZ.seat) ? [WZ.seat].concat(W
 function wzMapTab(fl){ WZ.mapFloor = fl; render(); }
 /* 탭에 그 층에서 고른 자리 수 — 다른 층을 보는 동안에도 무엇을 골랐는지 잊지 않게 */
 function wzSeatMap(cell){
+  /* 11-28 재아(design 시험): 태블릿 · PC 는 홈 자리 지도와 같은 배치(07b FM_GRID — 같은 크기 칸, 두 층 나란히)로 — 층 탭 없이 한 화면에.
+     칸(cell)은 그대로 — 누르는 동작 · 겹침 표시 · 고른 표시 같음. 배치에 없는 좌석은 아래 줄 */
+  if(!isMobile() && typeof FM_GRID !== "undefined" && typeof fmFloors === "function" && fmFloors(WZ.date).length){
+    const all = roomsAt(WZ.date), fls = fmFloors(WZ.date);
+    const rest = all.filter(x=>!fls.some(f=>FM_GRID[f].at[x.id]));
+    return `<div class="wz-fmap" style="grid-template-columns:${fls.map(f=>`minmax(0,${FM_GRID[f].cols}fr)`).join(" ")}">${fls.map(f=>{
+      const g = FM_GRID[f];
+      return `<div class="wz-ffl"><div class="fm-fl">${esc(f)}</div><div class="wz-fgrid" style="grid-template-columns:repeat(${g.cols},minmax(0,1fr))">${all.filter(x=>g.at[x.id]).map(x=>{ const q = g.at[x.id]; return cell(x, "smap-t", `grid-column:${q[0] + 1};grid-row:${q[1] + 1}`); }).join("")}</div></div>`;
+    }).join("")}</div>${rest.length ? `<div class="sgrid">${rest.map(x=>cell(x)).join("")}</div>` : ""}`;
+  }
   const floors = seatMapFloors(WZ.date);
   if(!floors.length) return "";
   const all = roomsAt(WZ.date), fl = wzMapFloor(), picked = wzPickedIds();
