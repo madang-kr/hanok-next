@@ -2914,7 +2914,8 @@ body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.pri
 body.notoday .fm-hero .fm-big.primary{color:var(--text)}
 .fm-alerts{display:flex; flex-wrap:nowrap; gap:8px; margin-left:var(--s12); min-width:0}
 /* 위 띠에 있던 같은 단추(검색 · 등록 · 홈페이지 예약)는 진홍 띠 · 왼쪽 메뉴에 있으므로 숨김 — 같은 단추는 한 곳에만 */
-.shell.has-rail .topbar .b-search, .shell.has-rail .topbar .b-add, .shell.has-rail .topbar .b-reqs{display:none}
+.shell.has-rail .topbar .b-search, .shell.has-rail .topbar .b-add, .shell.has-rail .topbar .b-reqs,
+.shell.has-rail .topbar .b-refresh, .shell.has-rail .topbar .more-wrap, .shell.has-rail .topbar .more-veil{display:none}   /* 11-28 재아: 새로고침 단추 뺌(10초마다 스스로 받음) · ⋮ 는 왼쪽 메뉴 '더보기' 로 */
 .shell.has-rail .actas-bar{left:calc(var(--rail-w, 176px) + 8px)}
 .rail-it{font-size:16px}
 /* 오늘 손님 목록 */
@@ -2983,6 +2984,12 @@ body.notoday .fm-hero{background:var(--text)}
 .rail-b{font-style:normal; min-width:0; height:auto; padding:0; border-radius:0; background:none; color:#F07A72; font-size:var(--t-body); font-weight:800; line-height:1}
 /* 손님 줄의 VIP 표시 — 딱지 대신 글씨(이 화면만. 다른 화면 딱지는 그 화면을 고칠 때) */
 .fm-li .tier{margin:0 2px 0 0; padding:0; border:none; border-radius:0; background:none; color:var(--brand-red, #B3202A); font-size:var(--t-small); font-weight:800; letter-spacing:.02em}
+
+/* 왼쪽 메뉴 '더보기' 판(railMore) — 메뉴 오른쪽 아래에 붙어 뜸. 바깥(덮개)을 누르면 닫힘 */
+.rail-veil{position:fixed; top:0; left:0; right:0; bottom:0; z-index:1}
+.rail-menu{position:fixed; left:calc(var(--rail-w, 176px) - 4px); bottom:56px; z-index:2; min-width:200px; padding:6px; border-radius:12px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(15,17,21,.16)}
+.rail-menu button{display:block; width:100%; height:var(--t-btn2-h); padding:0 var(--s16); border:none; border-radius:8px; background:none; font:inherit; font-size:var(--t-body); font-weight:600; color:var(--text); text-align:left}
+.rail-menu button:active{background:var(--surface-2)}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8224,8 +8231,20 @@ function railHtml(){
     <!-- 11-28 재아: 근무표 · 내 근무는 모두가 보는 게 아니라 탭에서 뺌 — 사장 = 사장님 → 워크시프트, 매니저 · 직원 = 위 ⋮ 메뉴 -->
     ${owner ? it("사장님", "openOwnerPage()", page === "owner") : ""}
     </div>
-    <div class="rail-ft">${it("로그아웃", "lockNow()", false)}</div>
+    <div class="rail-ft">${it("더보기", "toggleMore()", !!view.moreOpen)}${it("로그아웃", "lockNow()", false)}</div>
+    ${view.moreOpen ? railMore() : ""}
   </nav>`;
+}
+/* 더보기(11-28 재아: 위 띠의 ⋮ 를 왼쪽 메뉴로) — 위 ⋮ 메뉴에서 왼쪽 메뉴에 이미 있는 것(사장님 · 로그아웃)을 뺀 나머지.
+   권한 조건은 ⋮ 메뉴(06-modal)와 같음: 근무표 = 매니저, 내 근무 = 개인 PIN 직원 */
+function railMore(){
+  const mgr = typeof myRole === "function" && myRole() === "manager";
+  const mine = !(typeof isSharedLogin === "function" && (isSharedLogin() || (typeof accountRole === "function" && accountRole() === "owner")));
+  const b = (label, fn) => `<button onclick="closeMore(); ${fn}">${label}</button>`;
+  return `<div class="rail-veil" onclick="closeMore()"></div><div class="rail-menu">
+      ${b("영업시간", "openHours()")}${b("화면 보정", "openZoomAdj()")}
+      ${mgr ? b("근무표", "openStaffPage()") : ""}${mine ? b("내 근무", "openMyWork()") : ""}
+    </div>`;
 }
 /* ---------- 오늘 손님(첫 화면) ----------
    오늘: [오실 손님 | 오신 손님 | 전체], 다른 날: 그날 전체. 시간순.
