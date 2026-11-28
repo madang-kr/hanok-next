@@ -2990,6 +2990,7 @@ body.notoday .fm-hero{background:var(--text)}
 .rail-menu{position:fixed; left:calc(var(--rail-w, 176px) - 4px); bottom:56px; z-index:2; min-width:200px; padding:6px; border-radius:12px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 24px rgba(15,17,21,.16)}
 .rail-menu button{display:block; width:100%; height:var(--t-btn2-h); padding:0 var(--s16); border:none; border-radius:8px; background:none; font:inherit; font-size:var(--t-body); font-weight:600; color:var(--text); text-align:left}
 .rail-menu button:active{background:var(--surface-2)}
+.rail-menu button b{font-weight:800; color:var(--brand-red, #B3202A); margin-left:4px}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8195,12 +8196,9 @@ function fmActs(d){
 /* 알림 — 할 일이 있을 때만 보임(없으면 자리도 없음) */
 function fmAlerts(d){
   const reqN = typeof canSeeReqs === "function" && canSeeReqs() ? reqPending().length : 0;
-  const chk = checkItems(d).length;
-  if(!reqN && !chk) return "";
-  return `<div class="fm-alerts">
-      ${reqN ? `<button class="fm-al hot" onclick="openRequests()">홈페이지 신청 <b>${reqN}</b>건 보기</button>` : ""}
-      ${chk ? `<button class="fm-al" onclick="openCheck()">확인할 것 <b>${chk}</b>건 보기</button>` : ""}
-    </div>`;
+  /* 11-28 재아: '확인할 것' 은 왼쪽 메뉴 더보기로(railMore) — 위 띠에는 홈페이지 신청만 */
+  if(!reqN) return "";
+  return `<div class="fm-alerts"><button class="fm-al hot" onclick="openRequests()">홈페이지 신청 <b>${reqN}</b>건 보기</button></div>`;
 }
 /* 위 진홍 띠 — 제목 · 요약 문장 없이 큰 단추 한 줄만(화면 위쪽을 덜 차지하게). 알림은 위 띠 날짜 옆(06-modal, 한 줄 아낌) */
 function fmHero(d){
@@ -8231,7 +8229,7 @@ function railHtml(){
     <!-- 11-28 재아: 근무표 · 내 근무는 모두가 보는 게 아니라 탭에서 뺌 — 사장 = 사장님 → 워크시프트, 매니저 · 직원 = 위 ⋮ 메뉴 -->
     ${owner ? it("사장님", "openOwnerPage()", page === "owner") : ""}
     </div>
-    <div class="rail-ft">${it("더보기", "toggleMore()", !!view.moreOpen)}${it("로그아웃", "lockNow()", false)}</div>
+    <div class="rail-ft">${it("더보기", "toggleMore()", !!view.moreOpen, view.tab === "dash" ? checkItems(view.date).length : 0)}${it("로그아웃", "lockNow()", false)}</div>
     ${view.moreOpen ? railMore() : ""}
   </nav>`;
 }
@@ -8241,7 +8239,9 @@ function railMore(){
   const mgr = typeof myRole === "function" && myRole() === "manager";
   const mine = !(typeof isSharedLogin === "function" && (isSharedLogin() || (typeof accountRole === "function" && accountRole() === "owner")));
   const b = (label, fn) => `<button onclick="closeMore(); ${fn}">${label}</button>`;
+  const chk = view.tab === "dash" ? checkItems(view.date).length : 0;
   return `<div class="rail-veil" onclick="closeMore()"></div><div class="rail-menu">
+      ${chk ? `<button onclick="closeMore(); openCheck()">확인할 것 <b>${chk}</b></button>` : ""}
       ${b("영업시간", "openHours()")}${b("화면 보정", "openZoomAdj()")}
       ${mgr ? b("근무표", "openStaffPage()") : ""}${mine ? b("내 근무", "openMyWork()") : ""}
     </div>`;
@@ -8305,7 +8305,7 @@ function fmSlider(d){
   return `<div class="fm-slw">
       <div class="fm-sl" id="fm-sl" onpointerdown="fmDrag(event)">
         <div class="fm-sl-tr"><i class="fm-sl-fill" id="fm-sl-fill" style="width:${p}%"></i>${nowMark}</div>
-        <div class="fm-sl-in"><div class="fm-sl-th" id="fm-sl-th" style="left:${p}%"><b id="fm-sl-t">${esc(minToHM(T))}</b><i></i></div></div>
+        <div class="fm-sl-in"><div class="fm-sl-th" id="fm-sl-th" style="left:${p}%"><b id="fm-sl-t">${fmIsNow(d) ? "지금" : esc(minToHM(T))}</b><i></i></div></div>
       </div>
     </div>`;   /* 11-28 재아: 아래 숫자 눈금 · [지금] 단추 뺌 — 지금 선 가까이(5분 안) 끌면 '지금' 으로 붙음(fmSlideP) */
 }
@@ -8340,7 +8340,7 @@ function fmRedraw(){
   const T = fmCurT(d), p = fmPct(g, T) + "%";
   body.innerHTML = fmMapBody(d, T, fmIsNow(d));
   const th = document.getElementById("fm-sl-th"), fill = document.getElementById("fm-sl-fill"), t = document.getElementById("fm-sl-t");
-  if(th) th.style.left = p; if(fill) fill.style.width = p; if(t) t.textContent = minToHM(T);
+  if(th) th.style.left = p; if(fill) fill.style.width = p; if(t) t.textContent = fmIsNow(d) ? "지금" : minToHM(T);   /* 11-28 재아: 지금이면 시각 대신 '지금' */
 }
 /* 칸 하나의 그 시각 상태 */
 function fmSeatState(x, d, T, dayRes){
