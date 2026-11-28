@@ -3013,6 +3013,10 @@ button.fm-t:active{filter:brightness(.92)}
 /* 예약 찾기 화면 — 위 큰 단추 줄(fmHero)이 있으니 화면 제목 띠는 숨김(나가기는 왼쪽 메뉴) */
 .shell.has-rail .topbar.page.pt-search{display:none}
 .shell.has-rail .fm-hero + .page-wrap{margin-top:var(--s16)}   /* 예약 찾기 — 단추 줄 아래 숨 쉴 자리 */
+/* 칸 첫 줄 = 자리 이름(+ 핀 · 등급 · 거동불편) ······ 인원 */
+.fm-t .fm-l1{display:flex; align-items:baseline; gap:6px; width:100%; min-width:0}
+.fm-t .fm-l1 .fm-n{flex:1 1 auto; min-width:0}
+.fm-t .fm-c{flex:none; font-size:12px; font-weight:700; opacity:.85}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8407,7 +8411,7 @@ function fmFloors(d){ const all = roomsAt(d); return Object.keys(FM_GRID).filter
 /* 확정 자리 = 고정핀(11-28 재아: 잠정 · 확정을 점선으로 가르지 말고, 사장 · 매니저가 확정한 자리만 핀). roomId 가 있으면 확정, 자동 배정은 tentativeRoomId */
 const FM_PIN = `<svg class="fm-pin" viewBox="0 0 24 24" aria-label="확정"><path d="M15 3l6 6-3 1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4z"/></svg>`;
 function fmTile(x, pos, d, T, dayRes, isNow){
-  const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`, pinned = r => `<span class="fm-n">${esc(x.name)}${r.roomId ? FM_PIN : ""}${fmTierMark(r)}${r.mobility ? `<span class="sp-ic mob" title="거동이 불편한 손님">${ICON.wheel}</span>` : ""}</span>`;   /* 11-28 재아: 핀 옆에 VIP · VVIP · 거동불편만(아기의자 등은 눌러서 상세) */
+  const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`, pinned = r => `<span class="fm-l1"><span class="fm-n">${esc(x.name)}${r.roomId ? FM_PIN : ""}${fmTierMark(r)}${r.mobility ? `<span class="sp-ic mob" title="거동이 불편한 손님">${ICON.wheel}</span>` : ""}</span><span class="fm-c">${pplOf(r)}명</span></span>`;   /* 11-28 재아: 인원수는 첫 줄 오른쪽 끝(자리 이름이 길면 이름 쪽이 줄어듦) */   /* 11-28 재아: 핀 옆에 VIP · VVIP · 거동불편만(아기의자 등은 눌러서 상세) */
   if(st.cur){
     const r = st.cur, end = minToHM(toMin(r.time) + stayOf(r));
     const notYet = isNow && r.status === "확정" && toMin(nowHM()) > toMin(r.time) + 10;   /* 시작 10분이 지났는데 '방문' 이 아직 */
