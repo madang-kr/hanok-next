@@ -2770,18 +2770,34 @@ textarea.gs-memo{width:100%; min-height:84px; resize:vertical}
 .fm-top .fm-sw{margin:0}
 .fm-acts{display:flex; gap:var(--s8); flex-wrap:wrap; margin-left:auto; justify-content:flex-end}
 .fm-guests{margin-top:var(--s16)}
-/* ---- 왼쪽 탭(railHtml, 11-28 재아: DineONE 처럼) — 검정 세로 띠, 고른 탭은 진홍. 위 띠(약 52px) 아래에 붙어 따라옴 ---- */
-.layout.has-rail{display:flex; align-items:flex-start}
-.layout.has-rail > .content{flex:1; min-width:0}
-.rail{flex:none; width:84px; position:sticky; top:52px; align-self:flex-start; height:calc(100vh / var(--ui-zoom, 1) - 52px); box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; gap:4px; padding:var(--s12) var(--s8); background:var(--text)}
-.rail-it{position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 2px; border:none; border-radius:12px; background:transparent; color:rgba(255,255,255,.7); font:inherit; font-size:12px; font-weight:600; line-height:1.2; text-align:center; -webkit-tap-highlight-color:transparent}
-.rail-it svg{width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8}
-.rail-it:hover{background:rgba(255,255,255,.08); color:#fff}
-.rail-it.on, .rail-it.on:hover{background:var(--brand-red, #B3202A); color:#fff}
-.rail-b{position:absolute; top:4px; right:10px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--brand-red, #B3202A); color:#fff; font-style:normal; font-size:11px; line-height:18px}
-.rail-it.on .rail-b{background:#fff; color:var(--brand-red, #B3202A)}
-/* 큰 제목(DineONE 처럼 화면마다 굵은 제목 하나) */
-.fm-title{margin:0; font-size:26px; font-weight:800; letter-spacing:-.02em; color:#fff; line-height:48px}
+/* ---- 왼쪽 메뉴(railHtml, 11-28 재아: DineONE 처럼) — DineONE partner.css .side · .nv 를 따름 ----
+   화면 높이 전체(위 띠 옆까지) · 맨 위 로고 · 아이콘 + 이름 가로 줄 48px · 고른 것은 왼쪽 진홍 막대 + 옅은 면 · 아래 묶음.
+   .shell 안에서 position:fixed(앱 확대 zoom 안이라 크기도 같이 커짐) · .shell 은 메뉴 폭만큼 왼쪽을 비움 */
+.shell.has-rail{--rail-w:176px; padding-left:var(--rail-w)}
+.rail{position:fixed; top:0; left:0; z-index:35; width:var(--rail-w, 176px); height:calc(100vh / var(--ui-zoom, 1)); box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; padding:var(--s12) var(--s12) var(--s16); background:var(--text); color:#E4E8EE}
+.rail-logo{display:flex; align-items:center; gap:6px; height:44px; margin:0 0 var(--s16); padding:0 var(--s8); border:none; background:none; color:#fff; font:inherit; font-size:17px; font-weight:800; letter-spacing:.16em; text-align:left}
+.rail-logo i{width:7px; height:7px; border-radius:50%; background:var(--brand-red, #B3202A); margin-left:2px}
+.rail-nav{display:flex; flex-direction:column; gap:2px}
+.rail-ft{margin-top:auto; padding-top:var(--s12); border-top:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; gap:2px}
+.rail-it{position:relative; display:flex; align-items:center; gap:12px; width:100%; height:48px; padding:0 var(--s12); border:none; border-radius:8px; background:transparent; color:#E4E8EE; font:inherit; font-size:15px; font-weight:600; text-align:left; white-space:nowrap; -webkit-tap-highlight-color:transparent}
+.rail-it span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
+.rail-it svg{flex:none; width:20px; height:20px; stroke:#9AA3B0; fill:none; stroke-width:1.8}
+.rail-ft .rail-it{height:42px; font-weight:500; color:#9AA3B0; font-size:14px}
+.rail-it:hover{background:rgba(255,255,255,.05); color:#fff}
+.rail-it.on{background:rgba(255,255,255,.09); color:#fff}
+.rail-it.on::before{content:""; position:absolute; left:-12px; top:10px; bottom:10px; width:3px; border-radius:0 2px 2px 0; background:var(--brand-red, #B3202A)}
+.rail-it.on svg{stroke:#F07A72}
+.rail-b{min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:var(--brand-red, #B3202A); color:#fff; font-style:normal; font-size:12px; line-height:20px; text-align:center}
+/* 로고가 메뉴로 갔으므로 위 띠의 HANOK 은 숨김 */
+/* 로고가 메뉴로 갔으니 위 띠는 [날짜(왼쪽) · 단추(오른쪽)] 두 덩어리로 — 3칸 격자(04-layout)는 메뉴만큼 좁아진 띠에서 날짜를 잘랐음(11-28) */
+.shell.has-rail .topbar .storename{display:none}
+.shell.has-rail .topbar-in{display:flex}
+.shell.has-rail .topbar .bar-mid{flex:1; justify-content:flex-start}/* 큰 제목(DineONE 처럼 화면마다 굵은 제목 하나) */
+.fm-ph{min-width:0}
+.fm-title{margin:0; font-size:28px; font-weight:800; letter-spacing:-.035em; color:#fff; line-height:36px}
+.fm-sum{margin:2px 0 0; font-size:15px; line-height:22px; color:rgba(255,255,255,.8)}
+.fm-sum b{font-weight:700; color:#fff}
+body.notoday .fm-sum{color:rgba(255,255,255,.7)}
 /* ---- 윗부분 진홍 면(11-28 재아: 레드 · 화이트 · 블랙, DineONE 처럼 화면 위쪽을 포인트 색으로) ----
    .content 여백(태블릿 24)만큼 밖으로 넓혀 위 띠와 한 면으로 잇고, 아래 지도 카드가 40px 겹쳐 올라옴.
    오늘 아닌 날은 바탕이 이미 검정(04-layout body.notoday)이라 면을 칠하지 않음 → '빨강 = 오늘, 검정 = 다른 날' */
@@ -2839,8 +2855,7 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-closed{padding:var(--s32) 0; text-align:center; color:var(--text-2)}
 /* 큰 단추 · 다음 손님 */
 .fm-big{min-height:48px; padding:0 var(--s16); font-size:var(--fs-body); display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap}
-.fm-glist{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:var(--s8)}
-.fm-glist .fm-row{background:var(--surface-2)}
+.fm-glist{display:block; margin:0 calc(-1 * var(--s16))}   /* DineONE 목록 — 카드 폭 끝까지 한 줄씩 */
 .fm-big svg{width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2}
 .fm-big b{min-width:22px; padding:0 6px; border-radius:11px; background:var(--text); color:#fff; font-size:13px; line-height:22px}
 .fm-big.fm-hot{background:var(--sel-bg, #E8EFFD); color:var(--sel-ink, #1D4ED8)}
@@ -2848,14 +2863,18 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-big.fm-amber{background:var(--amber-soft); color:var(--amber)}
 .fm-big.fm-amber b{background:var(--amber)}
 .fm-h{margin:0 0 var(--s8); font-size:var(--fs-sub); font-weight:700; color:var(--text-3)}
-.fm-row{display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; padding:var(--s8) var(--s12); border:none; border-radius:12px; background:var(--surface); text-align:left; font:inherit; color:var(--text)}
-.fm-row:active{filter:brightness(.95)}
-.fm-r1{display:flex; align-items:center; gap:6px; max-width:100%; font-size:var(--fs-body)}
+/* DineONE 목록 줄(partner.css .li): 72px · 위 선 · 시간 · 이름 크게 · 오른쪽 끝 단추 하나 */
+.fm-li{display:flex; align-items:center; gap:var(--s16); min-height:72px; padding:var(--s8) var(--s16); border-top:1px solid var(--border); cursor:pointer; -webkit-tap-highlight-color:transparent}
+.fm-li:first-child{border-top:none}
+.fm-li:active{background:var(--surface-2)}
+.fm-tm{flex:none; width:56px; font-size:20px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.fm-li-t{flex:1; min-width:0}
+.fm-r1{display:flex; align-items:center; gap:6px; max-width:100%; font-size:18px; line-height:26px}
 .fm-r1 .fm-nm{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-.fm-r1 .fm-pp{color:var(--text-2); white-space:nowrap}
-.fm-r2{font-size:var(--fs-sub); color:var(--text-2)}
-.fm-r3{font-size:var(--fs-sub); color:var(--text-3); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.fm-none{font-size:var(--fs-sub); color:var(--text-3); padding:var(--s8) 0}
+.fm-r1 .fm-pp{color:var(--text-2); font-weight:600; white-space:nowrap}
+.fm-r2{font-size:var(--fs-sub); line-height:20px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.fm-go{flex:none; height:48px; min-width:112px; padding:0 var(--s16); font-size:var(--fs-body)}
+.fm-done{flex:none; font-size:var(--fs-sub); font-weight:700; color:var(--text-3)}.fm-none{font-size:var(--fs-sub); color:var(--text-3); padding:var(--s8) 0}
 /* 좁은 화면(세로 태블릿) — 두 층을 위아래로 */
 @media (max-width:820px){
   .fm-maps{grid-template-columns:1fr!important}
@@ -7272,7 +7291,8 @@ function renderStoreCore(){
   const body = pageForm ? `<div class="page-wrap${view.form.wide ? " wide" : ""}">${renderSheet()}</div>` : (view.tab==="settings" ? renderSettings : renderDash)();
 
   return `
-    <div class="shell">
+    <div class="shell ${typeof railOn === "function" && railOn() ? "has-rail" : ""}">
+      ${typeof railOn === "function" && railOn() ? railHtml() : ""}   <!-- 11-28 왼쪽 메뉴(07b-floormap, DineONE 처럼 화면 높이 전체) — design 브랜치 시험 -->
       ${pageForm ? `<header class="topbar page ${notodayView()?'notoday':''}"><div class="topbar-in">
         <button class="storename" onclick="goHomeScreen()" title="홈으로"><span class="sn-brand">HANOK</span></button>
         <div class="bar-mid"><span class="bdate static">${pageTitle}</span></div>
@@ -7334,8 +7354,7 @@ function renderStoreCore(){
         ${view.moreOpen ? `<div class="more-veil" onclick="closeMore()"></div>` : ""}
       </div></header>`}
       ${actAsOn() ? `<div class="actas-bar">관리자 · ${esc(SESSION.actAs.label)}로 사용 중</div>` : ""}
-      <div class="layout ${typeof railOn === "function" && railOn() ? "has-rail" : ""}">
-        ${typeof railOn === "function" && railOn() ? railHtml() : ""}   <!-- 11-28 왼쪽 탭(07b-floormap) — design 브랜치 시험 -->
+      <div class="layout">
         <main class="content">${body}</main>
       </div>
       ${view.form && !pageForm ? renderSheet() : ""}
@@ -7986,7 +8005,11 @@ function fmActs(d){
 }
 /* 윗부분 진홍 면 — 큰 제목 + 큰 단추(+ 지도면 시간 단추) */
 function fmHero(d, extra){
-  return `<section class="fm-hero"><div class="fm-top"><h1 class="fm-title">${fmHome() === "map" ? "매장 지도" : "타임라인"}</h1>${fmActs(d)}</div>${extra || ""}</section>`;
+  /* DineONE 쪽 머리(.ph): 큰 제목 + 숫자를 굵게 쓴 요약 한 줄 */
+  const day = store().reservations.filter(r=>r.date===d && holdsSeat(r)), ppl = day.reduce((a,r)=>a + pplOf(r), 0);
+  const came = day.filter(r=>r.status==="방문").length, left = day.filter(r=>r.status==="확정").length;
+  const sum = day.length ? `예약 <b>${day.length}</b>팀 · <b>${ppl}</b>명 · 오신 <b>${came}</b> · 남은 <b>${left}</b>` : "예약이 없습니다";
+  return `<section class="fm-hero"><div class="fm-top"><div class="fm-ph"><h1 class="fm-title">${fmHome() === "map" ? "매장 지도" : "타임라인"}</h1><p class="fm-sum">${sum}</p></div>${fmActs(d)}</div>${extra || ""}</section>`;
 }
 /* 첫 화면(지도 · 타임라인)으로 — 열린 창 · 쪽을 닫고 */
 function fmGo(h){ WZ = null; view.form = null; view.moreOpen = false; view.tab = "dash"; fmSetHome(h); window.scrollTo(0, 0); }
@@ -8001,15 +8024,24 @@ function railHtml(){
   const mgr = typeof myRole === "function" && myRole() === "manager";
   const mine = !(typeof isSharedLogin === "function" && (isSharedLogin() || (typeof accountRole === "function" && accountRole() === "owner")));
   const reqN = typeof canSeeReqs === "function" && canSeeReqs() ? reqPending().length : -1;
+  /* DineONE 왼쪽 메뉴(partner.css .side · .nv): 화면 높이 전체 · 맨 위 로고 · 아이콘 + 이름 가로 줄 · 고른 것은 포인트 색 막대 · 아래 묶음(드물게 쓰는 것) */
   const it = (icon, label, fn, on, badge) => `<button class="rail-it ${on ? "on" : ""}" onclick="${fn}">${icon}<span>${label}</span>${badge ? `<i class="rail-b">${badge}</i>` : ""}</button>`;
   return `<nav class="rail" aria-label="메뉴">
-    ${it(ICON.dash, "지도", "fmGo('map')", home && fmHome() === "map")}
+    <button class="rail-logo" onclick="fmGo(fmHome())" title="첫 화면">HANOK<i></i></button>
+    <div class="rail-nav">
+    ${it(ICON.dash, "매장 지도", "fmGo('map')", home && fmHome() === "map")}
     ${it(ICON.vtime, "타임라인", "fmGo('time')", home && fmHome() === "time")}
-    ${it(ICON.search, "검색", "openSearch()", f && f.type === "search")}
-    ${reqN >= 0 ? it(ICON.inbox, "홈페이지", "openRequests()", f && f.type === "reqs", reqN) : ""}
-    ${owner ? it(ICON.users, "손님", "openGuestsPage()", page === "guests") : ""}
-    ${owner || mgr ? it(ICON.cal, "근무", "openStaffPage()", page === "staff") : mine ? it(ICON.mywork, "내 근무", "openMyWork()", false) : ""}
+    ${it(ICON.search, "예약 검색", "openSearch()", f && f.type === "search")}
+    ${reqN >= 0 ? it(ICON.inbox, "홈페이지 예약", "openRequests()", f && f.type === "reqs", reqN) : ""}
+    ${owner ? it(ICON.users, "손님 관리", "openGuestsPage()", page === "guests") : ""}
+    ${owner || mgr ? it(ICON.cal, "근무표", "openStaffPage()", page === "staff") : mine ? it(ICON.mywork, "내 근무", "openMyWork()", false) : ""}
     ${owner ? it(ICON.staff, "사장님", "openOwnerPage()", page === "owner") : ""}
+    </div>
+    <div class="rail-ft">
+    ${it(ICON.clock, "영업시간", "openHours()", f && f.type === "hours")}
+    ${it(ICON.search, "화면 보정", "openZoomAdj()", f && f.type === "zoomadj")}
+    ${it(ICON.exit, "로그아웃", "lockNow()", false)}
+    </div>
   </nav>`;
 }
 /* 고를 수 있는 시각(분). 오늘은 맨 앞이 '지금'(null) */
@@ -8073,12 +8105,18 @@ function fmNextGuests(d, T){
   return store().reservations.filter(r=>r.date===d && (today ? r.status==="확정" && toMin(r.time) >= now - 30 : holdsSeat(r) && toMin(r.time) + stayOf(r) > T))
     .sort((a,b)=>a.time.localeCompare(b.time)).slice(0, 6);
 }
+/* DineONE 목록 줄(.li): 시간 · 이름 크게, 아래 작은 설명, 오른쪽 끝에 '지금 할 일' 단추 하나.
+   '오셨어요' = 예약 상세의 '방문' 단추와 같은 함수(markRes) — 새 저장 길 없음. 예약을 고칠 수 있는 사람(canEditRes)만, 오늘 확정만 */
 function fmGuestRow(r){
   const c = custStat(r), memo = (c.memo || r.memo || r.request || "").split("\n")[0];
-  return `<button class="fm-row" onclick="openMark('${jsq(r.id)}')">
-    <span class="fm-r1"><b>${esc(r.time)}</b> ${tierTag(r)}<span class="fm-nm">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span></span>
-    <span class="fm-r2">${esc(seatPlace(r))}${c.visit ? ` · 방문 ${c.visit}회` : ""}</span>
-    ${memo ? `<span class="fm-r3">${esc(memo)}</span>` : ""}</button>`;
+  const act = canEditRes() && r.status === "확정" && r.date === todayStr()
+    ? `<button class="btn primary fm-go" onclick="event.stopPropagation(); markRes('${jsq(r.id)}','방문')">오셨어요</button>`
+    : r.status === "방문" ? `<span class="fm-done">오심</span>` : "";
+  return `<div class="fm-li" role="button" tabindex="0" onclick="openMark('${jsq(r.id)}')">
+    <b class="fm-tm">${esc(r.time)}</b>
+    <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span></div>
+      <div class="fm-r2">${esc(seatPlace(r))}${c.visit ? ` · 방문 ${c.visit}회` : ""}${memo ? ` · ${esc(memo)}` : ""}</div></div>
+    ${act}</div>`;
 }
 function renderFloorHome(d){
   const s = store(), dayRes = s.reservations.filter(r=>r.date===d && holdsSeat(r));
