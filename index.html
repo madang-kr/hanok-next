@@ -2825,19 +2825,21 @@ textarea.gs-memo{width:100%; min-height:84px; resize:vertical}
 .shell.has-rail .topbar-in{display:flex}
 .shell.has-rail .topbar .bar-mid{flex:1; justify-content:flex-start; order:2; min-width:0}
 .shell.has-rail .topbar .bar-right{flex:none; order:3}   /* 좁은 태블릿(11-media)은 순서를 바꿔 날짜를 잘랐음 — 메뉴가 있으면 [날짜 | 단추] 순서 고정 */
-.shell.has-rail .topbar .bnav.mo{display:none}   /* 한 달씩 넘기기(« »)는 달력에 있음 — 좁은 띠에서 날짜 자리를 먹었음 *//* 큰 제목(DineONE 처럼 화면마다 굵은 제목 하나) */
-/* ---- 윗부분 진홍 면(11-28 재아: 레드 · 화이트 · 블랙, DineONE 처럼 화면 위쪽을 포인트 색으로) ----
-   .content 여백(태블릿 24)만큼 밖으로 넓혀 위 띠와 한 면으로 잇고, 아래 지도 카드가 40px 겹쳐 올라옴.
-   오늘 아닌 날은 바탕이 이미 검정(04-layout body.notoday)이라 면을 칠하지 않음 → '빨강 = 오늘, 검정 = 다른 날' */
-.fm-hero{margin:calc(-1 * var(--s24)) calc(-1 * var(--s24)) 0; padding:var(--s16) var(--s24) 52px}
+.shell.has-rail .topbar .bnav.mo{display:none}   /* 한 달씩 넘기기(« »)는 달력에 있음 — 좁은 띠에서 날짜 자리를 먹었음 */
+/* 위 진홍 띠(fmHero) — 큰 단추 셋(예약 받기 · 예약 찾기 · 출퇴근).
+   11-28 재아: 화면 폭을 꽉 채우고 맨 위에 붙어 답답함 → 위아래 여백을 넉넉히, 단추는 글자에 맞는 폭으로 왼쪽부터(남는 오른쪽은 비워 둠).
+   오늘 = 진홍 면, 다른 날 = 검정 면(위 띠가 없어진 뒤 '오늘이 아님' 을 이 면 색으로 알림) */
+.fm-hero{margin:calc(-1 * var(--s24)) calc(-1 * var(--s24)) 0; padding:var(--s32, 32px) var(--s24) var(--s32, 32px)}
 body:not(.notoday) .fm-hero{background:var(--brand-red, #B3202A)}
-.fm-hero .fm-top{margin:0}
-.fm-hero .fm-sw{margin:0}
-.fm-main{position:relative; margin:-40px 0 0}
-.fm-hero .fm-big{background:rgba(255,255,255,.14); border-color:transparent; color:#fff; box-shadow:none}
-body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.primary:hover{background:#fff; border-color:#fff; color:var(--brand-red, #B3202A)}   /* body.theme-hanok 까지 — 09-theme 의 body.theme-hanok .btn.primary(검정)가 이겼음. :hover 도 — 12e .btn.primary:hover, 태블릿은 누른 뒤 hover 가 남음 */
+body.notoday .fm-hero{background:var(--text)}
+.fm-hero .fm-top{display:flex; margin:0}
+.fm-hero .fm-acts{display:flex; flex-wrap:nowrap; gap:var(--s12); margin:0; justify-content:flex-start}
+.fm-hero .fm-big{min-width:168px; min-height:var(--t-btn-h); padding:0 var(--s24); font-size:var(--t-body); font-weight:800; border-radius:var(--t-radius); background:rgba(255,255,255,.14); border-color:transparent; color:#fff; box-shadow:none}
+.fm-hero .fm-big svg{width:20px; height:20px}
 .fm-hero .fm-big:hover{background:rgba(255,255,255,.24)}
+body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.primary:hover{background:#fff; border-color:#fff; color:var(--brand-red, #B3202A)}   /* 예약 받기 = 흰 단추. body.theme-hanok 까지 — 09-theme 의 .btn.primary(검정)가 이겼음 · 태블릿은 누른 뒤 hover 가 남음 */
 body.theme-hanok.notoday .fm-hero .fm-big.primary{color:var(--text)}
+.fm-main{position:relative; margin:-40px 0 0}
 /* 시각 막대(11-28 재아: 끌어서 옮기는 동그라미) — 위에 고른 시각, 막대(눈금 숫자 · 지금 단추 없음). 손가락이 닿기 쉽게 막대 둘레를 넉넉히(touch-action:none = 끄는 동안 화면이 안 밀림) */
 .fm-slw{display:flex; align-items:center; gap:var(--s16); margin:0 0 var(--s16)}
 .fm-sl{position:relative; flex:1; min-width:0; height:48px; touch-action:none; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none}
@@ -2903,14 +2905,6 @@ button.fm-t:active{filter:brightness(.92)}
 
 /* ---- 11-28 2차(재아: 어르신도 만지는 카운터 — 할 일 중심) ----
    위 진홍 띠는 큰 글자 단추 한 줄 + 할 일 있을 때만 알림 한 줄. 제목 · 요약 문장은 뺌(화면 위쪽을 덜 차지하게) */
-.fm-hero{padding:var(--s12) var(--s24) 40px}
-.fm-main{margin-top:-28px}
-.fm-hero .fm-top{flex-direction:column; align-items:stretch; gap:10px}
-.fm-hero .fm-acts{display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:10px; margin:0}
-.fm-hero .fm-big{min-height:var(--t-btn-h); padding:0 6px; font-size:var(--t-body); font-weight:800; border-radius:var(--t-radius)}
-.fm-hero .fm-big svg{width:20px; height:20px}
-body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.primary:hover{background:#fff; border-color:#fff; color:var(--brand-red, #B3202A)}   /* 예약 받기 = 흰 단추(가장 눈에 띄게) */
-body.notoday .fm-hero .fm-big.primary{color:var(--text)}
 /* 위 띠에 있던 같은 단추(검색 · 등록 · 홈페이지 예약)는 진홍 띠 · 왼쪽 메뉴에 있으므로 숨김 — 같은 단추는 한 곳에만 */
 .shell.has-rail .topbar .b-search, .shell.has-rail .topbar .b-add, .shell.has-rail .topbar .b-reqs,
 .shell.has-rail .topbar .b-refresh, .shell.has-rail .topbar .more-wrap, .shell.has-rail .topbar .more-veil{display:none}
@@ -2932,8 +2926,6 @@ body.notoday .fm-hero .fm-big.primary{color:var(--text)}
 /* ---- 11-28 3차(재아: 흰 바탕 위에 상자가 또 있는 게 보기 불편) — 첫 화면을 한 장으로 평평하게 ----
    바탕을 흰색으로, 지도 · 목록 · 타임라인 카드는 테두리 · 그림자 · 둥근 모서리 · 겹침을 없애 화면 끝까지. 구분은 선과 여백으로만 */
 .shell.has-rail{background:var(--surface); min-height:100vh}
-.fm-hero{padding-bottom:var(--s16)}
-body.notoday .fm-hero{background:var(--text)}
 .fm-main, .fm-main.card{margin:0 calc(-1 * var(--s24)); border:none; border-radius:0; box-shadow:none; background:transparent}
 .fm-main > .card-b{padding:var(--s16) var(--s24)}
 .fm-glist{margin:0}
