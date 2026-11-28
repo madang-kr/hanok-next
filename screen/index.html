@@ -2764,7 +2764,7 @@ textarea.gs-memo{width:100%; min-height:84px; resize:vertical}
 .mw-rc{display:flex; justify-content:center; padding:4px 0 12px} .mw-rc .receipt{width:100%; max-width:360px}   /* 내 기록 — 끝난 기간 명세서(10-19) */
 .mw-nav .btn.sm{height:44px!important; min-height:44px!important; padding-top:0!important; padding-bottom:0!important} .mw-nt{height:44px; min-height:44px; display:flex; flex-direction:column; justify-content:center}   /* 날짜 이동 줄 높이 맞춤(10-19 배포 전 검사) */
 /* 매장 지도 첫 화면(07b-floormap.js, 11-28 시험 — design 브랜치 · next 에서만)
-   칸 위치는 예약 등록 좌석표(.smap · .smap-t, 06-res)를 그대로 쓰고 색 · 글자만 여기서. 구형 TV 금지 문법 없음 */
+   칸은 모두 같은 크기(11-28 재아) — 층마다 격자(.fm-grid), 위치는 JS 의 FM_GRID. 구형 TV 금지 문법 없음 */
 .fm-sw{margin:0 0 var(--s12); flex-wrap:nowrap; flex:none}
 .fm-top{display:flex; align-items:flex-start; gap:var(--s12); flex-wrap:wrap; margin:0 0 var(--s12)}
 .fm-top .fm-sw{margin:0}
@@ -2775,31 +2775,27 @@ body.notoday .fm-acts .btn.primary{background:#fff; border-color:#fff; color:var
 .fm-guests{margin-top:var(--s16)}
 .fm-times{margin:0 0 var(--s12); flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px}
 .fm-times button{flex:none; min-width:64px; font-size:var(--fs-body)}
-.fm-maps{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--s24); align-items:start}
-.fm-floor .smap{max-width:none; margin:0; padding-top:var(--fm-h)!important}   /* 층 높이는 JS 가 --fm-h 로(긴 층만 눌러 담음) */
+.fm-maps{display:grid; gap:var(--s24); align-items:start}
 .fm-fl{font-size:var(--fs-sub); font-weight:700; color:var(--text-3); margin:0 0 var(--s8)}
-/* 칸 */
-.smap .fm-t{display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; padding:4px 7px; border-radius:10px; text-align:left; overflow:hidden; font:inherit; color:var(--text); border:1px solid var(--border-strong); background:var(--surface)}
-/* 줄은 줄어들지 않게(flex:none) — 칸이 낮으면 아래 줄이 잘릴 뿐 겹치지 않음(11-28: 저층 낮은 칸에서 글자가 겹쳤음) */
+.fm-grid{display:grid; grid-auto-rows:58px; gap:var(--s8)}
+/* 칸 — 같은 크기. 줄은 줄어들지 않게(flex:none): 칸이 낮으면 아래 줄이 잘릴 뿐 겹치지 않음 */
+.fm-t{display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; min-width:0; padding:5px 9px; border-radius:10px; text-align:left; overflow:hidden; font:inherit; color:var(--text); border:1px solid var(--border-strong); background:var(--surface)}
 .fm-t > span{flex:none}
 .fm-t .fm-n{font-size:14px; font-weight:700; line-height:1.25; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .fm-t .fm-g{font-size:12px; font-weight:600; line-height:1.3; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .fm-t .fm-e{font-size:11px; line-height:1.3; color:var(--text-2); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .fm-t .fm-e em{font-style:normal; font-weight:700; color:var(--amber)}
-.smap .fm-t.busy{background:var(--text); border-color:var(--text); color:#fff}
+.fm-t.busy{background:var(--text); border-color:var(--text); color:#fff}
 .fm-t.busy .fm-e{color:rgba(255,255,255,.75)}
 .fm-t.busy .fm-e em{color:#F2C94C}
-.smap .fm-t.soon{background:var(--sel-bg, #E8EFFD); border:2px solid var(--sel-line, #2563EB); color:var(--sel-ink, #1D4ED8)}
+.fm-t.soon{background:var(--sel-bg, #E8EFFD); border:2px solid var(--sel-line, #2563EB); color:var(--sel-ink, #1D4ED8)}
 .fm-t.soon .fm-e{color:var(--sel-ink, #1D4ED8)}
-.smap .fm-t.tent{border-style:dashed}
-.smap .fm-t.busy.tent{border-color:rgba(255,255,255,.6)}
-.smap .fm-t.off{background:var(--surface-2); color:var(--text-3); border-color:var(--border); opacity:1}
-.smap button.fm-t:active{filter:brightness(.92)}
-/* 그림에 없는 좌석 · 자리 정하기 전 */
-.fm-rest{display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:var(--s8); margin-top:var(--s16)}
-.fm-rest .fm-t{position:static; min-height:64px; display:flex; flex-direction:column; align-items:flex-start; padding:6px 8px; border-radius:12px; border:1px solid var(--border-strong); background:var(--surface); font:inherit; text-align:left}
-.fm-rest .fm-t.busy{background:var(--text); color:#fff; border-color:var(--text)}
-.fm-rest .fm-t.soon{background:var(--sel-bg, #E8EFFD); border:2px solid var(--sel-line, #2563EB)}
+.fm-t.tent{border-style:dashed}
+.fm-t.busy.tent{border-color:rgba(255,255,255,.6)}
+.fm-t.off{background:var(--surface-2); color:var(--text-3); border-color:var(--border)}
+button.fm-t:active{filter:brightness(.92)}
+/* 배치에 없는 좌석 · 자리 정하기 전 */
+.fm-rest{display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); grid-auto-rows:58px; gap:var(--s8); margin-top:var(--s16)}
 .fm-float{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s8); margin-top:var(--s16); padding-top:var(--s12); border-top:1px solid var(--border)}
 .fm-float > span{font-size:var(--fs-sub); font-weight:700; color:var(--text-3)}
 .fm-float button{border:1px dashed var(--border-strong); background:var(--surface); border-radius:10px; padding:6px 10px; font:inherit; font-size:var(--fs-sub); font-weight:600; color:var(--text)}
@@ -7976,22 +7972,29 @@ function fmSeatState(x, d, T, dayRes){
   const blk = blockedAt(x, d, minToHM(T));
   return { cur, next, blk };
 }
+/* 이 화면 전용 배치(11-28 재아: 칸 크기는 모두 같게 · 인원수는 빼고 · 동탁은 초선 · 주유 · 공명 아래).
+   예약 등록 좌석표(SEAT_MAP, 비례 배치)는 그대로 두고 여기서만 [열, 줄] 로 줄 맞춰 놓음. 여기 없는 새 좌석은 지도 아래 칸으로 */
+const FM_GRID = {
+  "1층":{ cols:4, at:{ t23a:[0,0], t22:[0,1], t21:[0,2], t23b:[1,0], t24:[1,1], t25:[1,2], r2:[2,0], r3:[2,1], r4:[2,2], r1:[3,0] } },
+  "저층":{ cols:2, at:{ tyb:[0,0], thd:[0,1], ths1:[0,2], ths2:[0,3], thy:[0,4], the:[0,5], r7:[1,0], r6:[1,1], r5:[1,2], r8:[1,3] } }
+};
+function fmFloors(d){ const all = roomsAt(d); return Object.keys(FM_GRID).filter(fl=>all.some(x=>FM_GRID[fl].at[x.id])); }
 function fmTile(x, pos, d, T, dayRes, isNow){
   const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`;
   if(st.cur){
     const r = st.cur, end = minToHM(toMin(r.time) + stayOf(r));
     const notYet = isNow && r.status === "확정" && toMin(nowHM()) > toMin(r.time) + 10;   /* 시작 10분이 지났는데 '방문' 이 아직 */
-    return `<button class="smap-t fm-t busy ${r.roomId?"":"tent"}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}
-      <span class="fm-g">${esc(r.name)} ${pplOf(r)}명</span><span class="fm-e">~${esc(end)}${notYet ? ` · <em>도착 전</em>` : ""}</span></button>`;
+    return `<button class="fm-t busy ${r.roomId?"":"tent"}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}
+      <span class="fm-g">${esc(r.name)}</span><span class="fm-e">~${esc(end)}${notYet ? ` · <em>도착 전</em>` : ""}</span></button>`;
   }
-  if(st.blk) return `<div class="smap-t fm-t off" style="${pos}">${name}<span class="fm-e">사용 중지</span></div>`;
+  if(st.blk) return `<div class="fm-t off" style="${pos}">${name}<span class="fm-e">사용 중지</span></div>`;
   const r = st.next;
-  if(r && toMin(r.time) - T <= 60) return `<button class="smap-t fm-t soon ${r.roomId?"":"tent"}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}
-    <span class="fm-g">${esc(r.time)} ${esc(r.name)}</span><span class="fm-e">${pplOf(r)}명</span></button>`;
-  const later = r ? `<span class="fm-e">다음 ${esc(r.time)}</span>` : `<span class="fm-e">${esc(seatMapSub(x, d))}</span>`;
+  if(r && toMin(r.time) - T <= 60) return `<button class="fm-t soon ${r.roomId?"":"tent"}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}
+    <span class="fm-g">${esc(r.name)}</span><span class="fm-e">${esc(r.time)} 오심</span></button>`;
+  const later = r ? `<span class="fm-e">다음 ${esc(r.time)}</span>` : "";
   return canEditRes()
-    ? `<button class="smap-t fm-t free" style="${pos}" onclick="openWizard('${jsq(d)}')">${name}${later}</button>`
-    : `<div class="smap-t fm-t free" style="${pos}">${name}${later}</div>`;
+    ? `<button class="fm-t free" style="${pos}" onclick="openWizard('${jsq(d)}')">${name}${later}</button>`
+    : `<div class="fm-t free" style="${pos}">${name}${later}</div>`;
 }
 /* 자리를 아직 안 정한 예약(층만 고른 홀 예약 등) — 그 시각에 앉아 있거나 1시간 안에 오는 것 */
 function fmFloating(dayRes, T){
@@ -8016,16 +8019,17 @@ function renderFloorHome(d){
   const ts = fmTimes(d), T = fmCurT(d), isNow = d === todayStr() && (view.fmT == null || ts.indexOf(view.fmT) < 0) && ts[0] === null;
   const dh = hoursFor(d);
   const chips = ts.map(m=>{ const on = m === null ? isNow : (!isNow && m === T); return `<button class="${on?"on":""}" onclick="view.fmT=${m===null?"null":m}; render()">${m===null ? "지금" : esc(minToHM(m))}</button>`; }).join("");
-  const floors = seatMapFloors(d);
-  const rest = roomsAt(d).filter(x=>!floors.some(f=>SEAT_MAP[f].at[x.id]));
-  /* 두 층을 한 화면에: 이 화면에서만 층 높이를 폭의 62% 이하로 눌러 담음(예약 등록 좌석표는 그대로).
-     1280 태블릿 + 앱 확대 1.35 에서 화면 높이가 CSS 600px 남짓이라, 저층(504/384)을 그대로 두면 아래가 잘렸음(11-28 확인) */
-  const ratio = fl => SEAT_MAP[fl].h / SEAT_MAP_W * 100;
-  const cols = floors.map(()=>"minmax(0,1fr)").join(" ");
-  const maps = floors.map(fl=>`<div class="fm-floor" style="--fm-h:${Math.min(ratio(fl), 62).toFixed(2)}%"><div class="fm-fl">${esc(fl)}</div>${seatMapTiles(d, fl, (x, pos)=>fmTile(x, pos, d, T, dayRes, isNow))}</div>`).join("");
-  const restHtml = rest.length ? `<div class="fm-rest">${rest.map(x=>fmTile(x, "", d, T, dayRes, isNow).replace("smap-t ", "")).join("")}</div>` : "";
+  const floors = fmFloors(d);
+  const rest = roomsAt(d).filter(x=>!floors.some(f=>FM_GRID[f].at[x.id]));
+  /* 층마다 같은 크기 칸의 격자 — 층 폭은 열 수에 비례(1층 4열 : 저층 2열)라 두 층의 칸 크기가 같음 */
+  const cols = floors.map(f=>`minmax(0,${FM_GRID[f].cols}fr)`).join(" ");
+  const maps = floors.map(f=>{
+    const g = FM_GRID[f], tiles = roomsAt(d).filter(x=>g.at[x.id]).map(x=>{ const p = g.at[x.id]; return fmTile(x, `grid-column:${p[0] + 1};grid-row:${p[1] + 1}`, d, T, dayRes, isNow); }).join("");
+    return `<div class="fm-floor"><div class="fm-fl">${esc(f)}</div><div class="fm-grid" style="grid-template-columns:repeat(${g.cols},minmax(0,1fr))">${tiles}</div></div>`;
+  }).join("");
+  const restHtml = rest.length ? `<div class="fm-rest">${rest.map(x=>fmTile(x, "", d, T, dayRes, isNow)).join("")}</div>` : "";
   const fl = fmFloating(dayRes, T);
-  const flHtml = fl.length ? `<div class="fm-float"><span>자리 정하기 전</span>${fl.map(r=>`<button onclick="openMark('${jsq(r.id)}')">${esc(r.time)} ${esc(r.name)} ${pplOf(r)}명 · ${esc(seatPlace(r))}</button>`).join("")}</div>` : "";
+  const flHtml = fl.length ? `<div class="fm-float"><span>자리 정하기 전</span>${fl.map(r=>`<button onclick="openMark('${jsq(r.id)}')">${esc(r.time)} ${esc(r.name)} · ${esc(seatPlace(r))}</button>`).join("")}</div>` : "";
   const guests = fmNextGuests(d, T);
   const reqN = typeof canSeeReqs === "function" && canSeeReqs() ? reqPending().length : -1;
   const chk = checkItems(d).length;
