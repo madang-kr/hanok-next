@@ -4266,7 +4266,7 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .st-5 input{height:56px; font-size:var(--t-head)}
   /* 4차(11-28 재아): 위 띠 대신 홈처럼 왼쪽 먹색 판(.wzs) — 단계 이름 + 고른 값을 세로로, 누르면 그 단계. 오른쪽(.wz-main)은 질문 · 칸 · [이전 · 다음] */
   .wz.wz-split{flex-direction:row}
-  .wzs{flex:none; width:200px; display:flex; flex-direction:column; background:var(--brand, #23272E); color:#fff; padding:var(--s8) var(--s8) 0; box-sizing:border-box; overflow:hidden}
+  .wzs{flex:none; width:var(--rail-w, 176px);   /* 홈 왼쪽 메뉴와 같은 폭(11-28 재아: 통일) */  display:flex; flex-direction:column; background:var(--brand, #23272E); color:#fff; padding:var(--s8) var(--s8) 0; box-sizing:border-box; overflow:hidden}
   .wzs-top{display:flex; align-items:center; gap:var(--s4); height:48px; margin:0 0 var(--s8)}
   .wzs-top .wz-back{border:none; background:none; color:#fff; font-size:24px; line-height:1; width:44px; height:44px; padding:0}
   .wzs-top span{font-size:var(--t-note); color:rgba(255,255,255,.6)}
