@@ -2979,8 +2979,8 @@ button.fm-t:active{filter:brightness(.92)}
 .rail-menu button b{font-weight:800; color:var(--brand-red, #B3202A); margin-left:4px}
 
 /* 왼쪽 메뉴 날짜(railDate) — 로고 아래 ‹ 날짜 › . 다른 날이면 날짜를 진홍으로 + '오늘로' */
-.rail-date{display:flex; align-items:center; margin:-4px 0 var(--s8)}   /* 로고와 같은 왼쪽 선(12px 안) */
-.rail-date button{height:40px; border:none; background:none; color:#E4E8EE; font:inherit; -webkit-tap-highlight-color:transparent}
+.rail-date{display:flex; align-items:center; height:48px; margin:0 0 var(--s8)}   /* 로고를 뺀 뒤 맨 위 — 본문 첫 줄과 같은 높이(위 12 · 높이 48) */   /* 로고와 같은 왼쪽 선(12px 안) */
+.rail-date button{height:48px; border:none; background:none; color:#E4E8EE; font:inherit; -webkit-tap-highlight-color:transparent}
 .rail-date .rd-t{flex:1; min-width:0; padding:0 var(--s12); text-align:left; font-size:16px; font-weight:700; white-space:nowrap; letter-spacing:-.02em}
 .rail-date.other .rd-t{color:#F07A72}
 .rail-today{display:block; width:100%; height:32px; margin:-4px 0 var(--s8); border:1px solid rgba(255,255,255,.18); border-radius:8px; background:none; color:#fff; font:inherit; font-size:14px; font-weight:700}
@@ -3007,6 +3007,10 @@ button.fm-t:active{filter:brightness(.92)}
 .pg-search .sq-mode{width:var(--t-btn-h); height:var(--t-btn-h)}
 .pg-search .card.searchbox{border:none; border-radius:0; box-shadow:none; background:transparent; padding:0}
 .pg-search .searchbox .rowitem{background:transparent; border-radius:0; border:none; border-bottom:1px solid var(--border)}   /* 결과 줄도 회색 띠 대신 선 */
+/* 칸 · 줄의 아기의자 · 거동불편 표시(specialIcons) — 이름 옆 작게 */
+.fm-n .sp-ic, .fm-r1 .sp-ic{display:inline-flex; align-items:center; margin-left:4px; font-size:11px; font-weight:700; vertical-align:-1px}
+.fm-n .sp-ic svg, .fm-r1 .sp-ic svg{width:13px; height:13px; stroke:currentColor; fill:none}
+.fm-r1 .sp-ic svg{width:16px; height:16px}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8228,8 +8232,7 @@ function railHtml(){
   const it = (label, fn, on, badge) => `<button class="rail-it ${on ? "on" : ""}" onclick="${fn}"><span>${label}</span>${badge ? `<i class="rail-b">${badge}</i>` : ""}</button>`;
   const h = fmHome();
   return `<nav class="rail" aria-label="메뉴">
-    <button class="rail-logo" onclick="fmGo('map')" title="홈">한옥반점<small>분당</small></button>
-    ${railDate()}
+    ${railDate()}   <!-- 11-28 재아: '한옥반점 분당' 로고 뺌 — 맨 위는 날짜 -->
     <div class="rail-nav">
     ${it("홈", "fmGo('map')", home && h === "map")}
     ${it("타임라인", "fmGo('time')", home && h === "time")}
@@ -8241,10 +8244,9 @@ function railHtml(){
     ${canEditRes() && view.adminOpen ? `<div class="rail-sub">
       ${reqN >= 0 ? it("홈페이지 예약", "openRequests()", f && f.type === "reqs", reqN).replace('class="rail-it ', reqN ? 'class="rail-it hot ' : 'class="rail-it ') : ""}
       ${owner ? it("손님 관리", "openGuestsPage()", page === "guests") : ""}
-      ${owner ? it("사장님", "openOwnerPage()", page === "owner") : ""}
     </div>` : ""}
     </div>
-    <div class="rail-ft">${it("더보기", "toggleMore()", !!view.moreOpen)}${it("로그아웃", "lockNow()", false)}</div>
+    <div class="rail-ft">${it("더보기", "toggleMore()", !!view.moreOpen || page === "owner")}</div>   <!-- 11-28 재아: 사장님 · 로그아웃도 더보기 안으로 -->
     ${view.moreOpen ? railMore() : ""}
   </nav>`;
 }
@@ -8256,7 +8258,7 @@ function railDate(){
       <button class="rd-t" onclick="openCal()" aria-label="달력 열기">${esc(dateLabel(view.date))}</button>
     </div>${today ? "" : `<button class="rail-today" onclick="goToday()">오늘로</button>`}`;
 }
-/* 더보기(11-28 재아: 위 띠의 ⋮ 를 왼쪽 메뉴로) — 위 ⋮ 메뉴에서 왼쪽 메뉴에 이미 있는 것(사장님 · 로그아웃)을 뺀 나머지.
+/* 더보기(11-28 재아: 위 띠의 ⋮ 를 왼쪽 메뉴로) — 확인할 것 · 영업시간 · 화면 보정 · 근무표/내 근무 · 사장님(사장) · 로그아웃.
    권한 조건은 ⋮ 메뉴(06-modal)와 같음: 근무표 = 매니저, 내 근무 = 개인 PIN 직원 */
 function railMore(){
   const mgr = typeof myRole === "function" && myRole() === "manager";
@@ -8267,6 +8269,8 @@ function railMore(){
       ${chk ? `<button onclick="closeMore(); openCheck()">확인할 것 <b>${chk}</b></button>` : ""}
       ${b("영업시간", "openHours()")}${b("화면 보정", "openZoomAdj()")}
       ${mgr ? b("근무표", "openStaffPage()") : ""}${mine ? b("내 근무", "openMyWork()") : ""}
+      ${typeof canSeeOwnerMenu === "function" && canSeeOwnerMenu() ? b("사장님", "openOwnerPage()") : ""}
+      ${b("로그아웃", "lockNow()")}
     </div>`;
 }
 /* ---------- 오늘 손님(첫 화면) ----------
@@ -8392,7 +8396,7 @@ function fmFloors(d){ const all = roomsAt(d); return Object.keys(FM_GRID).filter
 /* 확정 자리 = 고정핀(11-28 재아: 잠정 · 확정을 점선으로 가르지 말고, 사장 · 매니저가 확정한 자리만 핀). roomId 가 있으면 확정, 자동 배정은 tentativeRoomId */
 const FM_PIN = `<svg class="fm-pin" viewBox="0 0 24 24" aria-label="확정"><path d="M15 3l6 6-3 1-4 4 1 4-2 2-4-4-5 5-1-1 5-5-4-4 2-2 4 1 4-4z"/></svg>`;
 function fmTile(x, pos, d, T, dayRes, isNow){
-  const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`, pinned = r => `<span class="fm-n">${esc(x.name)}${r.roomId ? FM_PIN : ""}</span>`;
+  const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`, pinned = r => `<span class="fm-n">${esc(x.name)}${r.roomId ? FM_PIN : ""}${specialIcons(r)}</span>`;   /* 11-28 재아: 핀 옆에 아기의자 · 거동불편(손님 오기 전에 챙길 것만 — 등급 등은 눌러서 상세) */
   if(st.cur){
     const r = st.cur, end = minToHM(toMin(r.time) + stayOf(r));
     const notYet = isNow && r.status === "확정" && toMin(nowHM()) > toMin(r.time) + 10;   /* 시작 10분이 지났는데 '방문' 이 아직 */
@@ -8404,10 +8408,10 @@ function fmTile(x, pos, d, T, dayRes, isNow){
   const r = st.next;
   if(r && toMin(r.time) - T <= 60) return `<button class="fm-t soon" style="${pos}" onclick="openMark('${jsq(r.id)}')">${pinned(r)}
     <span class="fm-g">${esc(r.name)} <span class="fm-x">${esc(r.time)}</span></span></button>`;
-  const later = r ? `<span class="fm-e">다음 ${esc(r.time)}</span>` : "";
-  return canEditRes()
-    ? `<button class="fm-t free" style="${pos}" onclick="openWizard('${jsq(d)}')">${name}${later}</button>`
-    : `<div class="fm-t free" style="${pos}">${name}${later}</div>`;
+  /* 11-28 재아: 빈 칸을 눌러도 그 자리의 예약이 보이게 — 다음 예약이 있으면 그 상세, 그날 더 없으면 아무 일도 안 함(전엔 예약 등록이 열림) */
+  return r
+    ? `<button class="fm-t free" style="${pos}" onclick="openMark('${jsq(r.id)}')">${name}<span class="fm-e">다음 ${esc(r.time)}</span></button>`
+    : `<div class="fm-t free" style="${pos}">${name}</div>`;
 }
 /* 자리를 아직 안 정한 예약(층만 고른 홀 예약 등) — 그 시각에 앉아 있거나 1시간 안에 오는 것 */
 function fmFloating(dayRes, T){
@@ -8434,7 +8438,7 @@ function fmGuestRow(r){
     ? `<button class="btn primary fm-go" onclick="event.stopPropagation(); fmArrive('${jsq(r.id)}')">오셨어요</button>`
     : r.status === "방문" ? `<span class="fm-done">오심</span>` : r.status === "노쇼" || r.status === "취소" ? `<span class="fm-done bad">${esc(r.status)}</span>` : "";
   return `<div class="fm-li ${r.status === "취소" || r.status === "노쇼" ? "gone" : ""}" role="button" tabindex="0" onclick="openMark('${jsq(r.id)}')">
-    <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span>${fmTags(r)}</div>
+    <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span>${specialIcons(r)}${fmTags(r)}</div>
       <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}${r.phone ? `, ${esc(phoneShow(r.phone))}` : ""}</div></div>
     ${act}</div>`;
 }
