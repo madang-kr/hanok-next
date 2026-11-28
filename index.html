@@ -6185,7 +6185,7 @@ const ICON = {
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   chart:'<svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><rect x="7.5" y="12" width="3" height="7" rx="1"/><rect x="13" y="8" width="3" height="11" rx="1"/><path d="M6 10l4-4 4 3 5-5"/></svg>',
   tv:'<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/></svg>',
-  refresh:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.34-5.66"/><path d="M4 4v5h5"/></svg>',   /* 11-28 재아: 시계 반대 방향(전엔 시계 방향 — 좌우를 뒤집은 모양) */
   exit:'<svg viewBox="0 0 24 24"><path d="M14 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
   sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',   /* 타임라인 점심만(09-20) */
   moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',   /* 저녁만 */
@@ -6724,7 +6724,7 @@ function renderLock(){
   const dots = [0,1,2,3,4,5].map(i=>
     `<span class="pdot f${i+1} ${i<PIN_BUF.length?'on':''}">${i<PIN_BUF.length?marks[i]:""}</span>`).join("");
   const keys = [1,2,3,4,5,6,7,8,9,"clear",0,"back"].map(k=>{
-    if(k==="clear") return `<button class="pkey sub" onclick="pinClear()" title="다시 입력">↻</button>`;
+    if(k==="clear") return `<button class="pkey sub" onclick="pinClear()" title="다시 입력">↺</button>`;
     if(k==="back")  return `<button class="pkey sub" onclick="pinBack()">←</button>`;
     return `<button class="pkey" onclick="pinPush('${k}')">${k}</button>`;
   }).join("");
@@ -7033,7 +7033,7 @@ function renderModal(){
         <div class="md-b">${lines}${m.mode==="pin"?`
           <div class="pdots md">${Array.apply(null, Array(m.digits)).map((_, i)=>`<span class="pdot sm ${i<m.buf.length?'on':''}">${i<m.buf.length?'●':''}</span>`).join("")}</div>
           ${m.check?`<div class="pin-err${m.err?' on':''}" role="alert">${m.busy?'확인 중…':esc(m.err||'')}</div>`:""}
-          <div class="pkeys md">${[1,2,3,4,5,6,7,8,9,"clear",0,"back"].map(k=>k==="clear"?`<button class="pkey sub" onclick="pinModalPush('clear')" title="다시 입력">↻</button>`:k==="back"?`<button class="pkey sub" onclick="pinModalPush('back')">←</button>`:`<button class="pkey" onclick="pinModalPush(${k})">${k}</button>`).join("")}</div>
+          <div class="pkeys md">${[1,2,3,4,5,6,7,8,9,"clear",0,"back"].map(k=>k==="clear"?`<button class="pkey sub" onclick="pinModalPush('clear')" title="다시 입력">↺</button>`:k==="back"?`<button class="pkey sub" onclick="pinModalPush('back')">←</button>`:`<button class="pkey" onclick="pinModalPush(${k})">${k}</button>`).join("")}</div>
           ${m.keepLabel?`<label class="chk pin-keep"><input type="checkbox" ${m.keep?"checked":""} onchange="MODAL.keep=this.checked"> ${esc(m.keepLabel)}</label>`:""}`:""}${m.mode==="prompt"&&m.money?`<div class="md-money"><input id="md-input" type="text" inputmode="numeric" autocomplete="off" value="${esc(m.value?Number(m.value).toLocaleString("ko-KR"):"")}" autofocus oninput="modalMoney(this)" onkeydown="if(event.key==='Enter') modalPromptAnswer()"><span>원</span></div><div class="md-kor" id="md-kor">${esc(m.value?wonKor(m.value):"")}</div>`:""}${m.mode==="prompt"&&!m.money?`<input id="md-input" type="${m.password?"password":"text"}"${m.password?' autocomplete="new-password"':""} value="${esc(m.value||"")}" autofocus style="margin-top:8px; width:100%${m.numeric?"; font-size:24px; letter-spacing:.3em; text-align:center":""}"${m.numeric?' inputmode="numeric" pattern="[0-9]*"':""}${m.maxlen?` maxlength="${m.maxlen}"`:""} onkeydown="if(event.key==='Enter') modalPromptAnswer()">`:""}</div>
         <div class="md-f${m.mode==="choice"&&(m.choices||[]).length>3?" many":""}${m.mode==="choice"&&(m.choices||[]).some(function(c){ return c[2]; })?" grp":""}">
           ${(m.mode==="confirm"&&!m.x)||m.mode==="prompt"||m.mode==="choice"||m.mode==="pin"?`<button class="btn" onclick="modalAnswer(${m.mode==="confirm"?"false":"null"})">${esc(m.cancel)}</button>`:""}
@@ -7486,12 +7486,12 @@ function pkRender(m){
   if(m.mode === "num"){
     body = '<div class="pk-num"><span class="pk-v">' + (m.buf === "" ? '<i>&nbsp;</i>' : esc(m.dec ? m.buf : pkFmtNum(m.buf))) + '</span>' + (m.unit ? '<small>' + esc(m.unit) + '</small>' : '') + '</div>' +
       '<div class="pk-err">' + esc(m.err || "") + '</div>' +
-      '<div class="pkeys md">' + [1,2,3,4,5,6,7,8,9,m.dec ? "." : "clear",0,"back"].map(function(k){ return k === "." ? '<button class="pkey" onclick="pkNumPush(\'.\')">.</button>' : k === "clear" ? '<button class="pkey sub" onclick="pkNumPush(\'clear\')" title="지우기">↻</button>' : k === "back" ? '<button class="pkey sub" onclick="pkNumPush(\'back\')" aria-label="한 글자 지우기">←</button>' : '<button class="pkey" onclick="pkNumPush(' + k + ')">' + k + '</button>'; }).join("") + '</div>';
+      '<div class="pkeys md">' + [1,2,3,4,5,6,7,8,9,m.dec ? "." : "clear",0,"back"].map(function(k){ return k === "." ? '<button class="pkey" onclick="pkNumPush(\'.\')">.</button>' : k === "clear" ? '<button class="pkey sub" onclick="pkNumPush(\'clear\')" title="지우기">↺</button>' : k === "back" ? '<button class="pkey sub" onclick="pkNumPush(\'back\')" aria-label="한 글자 지우기">←</button>' : '<button class="pkey" onclick="pkNumPush(' + k + ')">' + k + '</button>'; }).join("") + '</div>';
     foot += '<button class="btn primary" onclick="pkNumOk()">확인</button>';
   }else if(m.mode === "time"){
     /* 10-06 재아: 아래 예시 시각(10:00 · 10:30 …) 줄은 뺌 — 키패드만 */
     body = '<div class="pk-num"><span class="pk-v">' + esc(pkTimeFmt(m.buf)) + '</span></div><div class="pk-err">' + esc(m.err || "") + '</div>' +
-      '<div class="pkeys md">' + [1,2,3,4,5,6,7,8,9,"clear",0,"back"].map(function(k){ return k === "clear" ? '<button class="pkey sub" onclick="pkNumPush(\'clear\')" title="지우기">↻</button>' : k === "back" ? '<button class="pkey sub" onclick="pkNumPush(\'back\')" aria-label="한 글자 지우기">←</button>' : '<button class="pkey" onclick="pkNumPush(' + k + ')">' + k + '</button>'; }).join("") + '</div>' +
+      '<div class="pkeys md">' + [1,2,3,4,5,6,7,8,9,"clear",0,"back"].map(function(k){ return k === "clear" ? '<button class="pkey sub" onclick="pkNumPush(\'clear\')" title="지우기">↺</button>' : k === "back" ? '<button class="pkey sub" onclick="pkNumPush(\'back\')" aria-label="한 글자 지우기">←</button>' : '<button class="pkey" onclick="pkNumPush(' + k + ')">' + k + '</button>'; }).join("") + '</div>' +
       '';
     foot += '<button class="btn primary" onclick="pkTimeOk()">확인</button>';
   }else if(m.mode === "date"){
