@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>태블릿 미리 보기 · next</title>
 <!-- PC 에서 태블릿 화면을 정확한 크기로 보기(11-28 재아: F12 로 보면 개발자 도구 창이 폭을 먹어 휴대폰판 ↔ 태블릿판을 오가며 깨져 보였음).
-     앱(같은 주소의 /)을 고른 크기의 iframe 으로 띄우고 창에 맞게 통째로 줄여 보여 줌 — 앱 안에서는 진짜 그 크기 화면.
+     매장 태블릿 주소(/tablet/ — 11-29 부터 화면 키보드가 켜진 판)를 고른 크기의 iframe 으로 띄우고 창에 맞게 통째로 줄여 보여 줌 — 앱 안에서는 진짜 그 크기 화면.
      publish_next.py 가 next 에만 tablet.html 로 올림. 실서비스 · test 에는 없음. 로그인은 같은 주소라 그대로 이어짐 -->
 <style>
   html,body{margin:0; height:100%; background:#1B1E24; color:#E4E8EE; font:14px/1.4 -apple-system,"Malgun Gothic",sans-serif}
@@ -29,7 +29,7 @@
   <small id="info"></small>
   <button onclick="document.getElementById('f').contentWindow.location.reload()">새로고침</button>
 </div>
-<div class="stage" id="stage"><div class="dev" id="dev"><iframe id="f" src="/"></iframe></div></div>
+<div class="stage" id="stage"><div class="dev" id="dev"><iframe id="f" src="/tablet/"></iframe></div></div>
 <script>
   /* 레드미 패드 2 9.7(2048×1280): 11-28 재아가 /size.html 로 잼 — 배율 1.75, 크롬 1170×587(주소창 · 막대 빼고), 화면 전체 1171×732.
      한옥반점 앱은 막대를 숨겨 전체를 쓰므로 1170×731. '크롬' 은 앱 대신 크롬으로 열 때 */

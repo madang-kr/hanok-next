@@ -7089,6 +7089,293 @@ function qrSvg(text){
   for(var y = 0; y < n; y++) for(var x = 0; x < n; x++) if(M[y][x]) d += "M" + (x + q) + " " + (y + q) + "h1v1h-1z";
   return '<svg class="qr" viewBox="0 0 ' + (n + q * 2) + ' ' + (n + q * 2) + '" shape-rendering="crispEdges" role="img" aria-label="QR 코드"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
 }
+/* ---------- 매장 태블릿 화면 키보드 (11-29 재아 — design 브랜치 · next 의 /tablet/ 에서만 시험) ----------
+   DineONE kb.js 11-28 판에서 가져옴(C:\GitHub\dineone\public\shared\kb.js — 그쪽은 고치지 않음). 한글 조합 · 자판 배치 · 생김새는 같고,
+   한옥반점에 맞게 다음을 바꿈(11-29 재아 결정):
+   · 매장 공용 태블릿 주소(/tablet/ — APK 가 여는 주소)에서만 켬. 사장님 폰 · 같은 앱의 / 주소 · 손님 TV 에는 안 뜸
+   · data-kb 를 일일이 붙이지 않고 글자 칸 전부에 자동으로(메모 · 요청사항 포함). 날짜 · 시각 · 체크 칸은 기기 그대로.
+     키보드 종류: tel → 숫자(+010) · number → 숫자 · 나머지 → 글자(맨 위 숫자 줄이 있는 한글/영문). data-kb 로 바꿀 수 있고 data-kb="off" 는 기기 키보드
+   · '완료' 를 눌러야 들어가는 방식이 아니라 누르는 대로 칸에 바로 들어감 — 치는 대로 손님 카드 · 찾기 목록이 바뀌고(oninput 그대로),
+     칸 가운데를 눌러 커서를 옮겨 고칠 수 있음(키보드 단추는 초점을 뺏지 않음). 그래서 맨 위 '입력 중인 값' 줄은 뺌
+   · 닫기 = [완료] · 키보드 밖을 누름 · Esc. 뒤 화면을 어둡게 덮지 않음(바로 다른 칸을 누를 수 있게)
+   · 칸이 키보드에 가려지면 그 칸이 든 스크롤 영역을 밀어 올림
+   · 구형 TV 금지 문법(inset · ?. 등)은 쓰지 않음 — 같은 빌드가 TV 에도 들어가므로(TV 에선 꺼져 있음) */
+var KB_ON = (function(){
+  var p = (location.pathname || "").replace(/\/index\.html?$/i, "").replace(/\/+$/, "");
+  return /\/tablet$/i.test(p);
+})();
+(function(){
+  if(!KB_ON) return;
+  /* ---------- 한글 조합(DineONE 그대로) ---------- */
+  var CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+  var JONG = ["", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+  var VV = { "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ", "ㅜㅓ": "ㅝ", "ㅜㅔ": "ㅞ", "ㅜㅣ": "ㅟ", "ㅡㅣ": "ㅢ" };
+  var CC = { "ㄱㅅ": "ㄳ", "ㄴㅈ": "ㄵ", "ㄴㅎ": "ㄶ", "ㄹㄱ": "ㄺ", "ㄹㅁ": "ㄻ", "ㄹㅂ": "ㄼ", "ㄹㅅ": "ㄽ", "ㄹㅌ": "ㄾ", "ㄹㅍ": "ㄿ", "ㄹㅎ": "ㅀ", "ㅂㅅ": "ㅄ" };
+  var CS = {}; Object.keys(CC).forEach(function(k){ CS[CC[k]] = k; });
+  var isV = function(c){ return JUNG.indexOf(c) >= 0; };
+  function assemble(arr){
+    var out = "", cho = "", jung = "", jong = "";
+    var flush = function(){ if(cho && jung) out += String.fromCharCode(0xAC00 + (CHO.indexOf(cho) * 21 + JUNG.indexOf(jung)) * 28 + JONG.indexOf(jong)); else out += cho + jung + jong; cho = jung = jong = ""; };
+    arr.forEach(function(c){
+      if(CHO.indexOf(c) >= 0){
+        if(!cho && !jung) cho = c;
+        else if(cho && !jung){ flush(); cho = c; }
+        else if(jung && !jong){ if(cho && JONG.indexOf(c) > 0) jong = c; else { flush(); cho = c; } }
+        else { var cc = CC[jong + c]; if(cc) jong = cc; else { flush(); cho = c; } }
+      } else if(isV(c)){
+        if(!jung && !jong) jung = c;
+        else if(jung && !jong){ var vv = VV[jung + c]; if(vv) jung = vv; else { flush(); jung = c; } }
+        else { var mv; if(CS[jong]){ mv = CS[jong][1]; jong = CS[jong][0]; } else { mv = jong; jong = ""; } flush(); cho = mv; jung = c; }
+      } else { flush(); out += c; }
+    });
+    flush(); return out;
+  }
+
+  /* ---------- 배치 ---------- */
+  var KO = ["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"], KO_S = { "ㅂ": "ㅃ", "ㅈ": "ㅉ", "ㄷ": "ㄸ", "ㄱ": "ㄲ", "ㅅ": "ㅆ", "ㅐ": "ㅒ", "ㅔ": "ㅖ" };
+  var EN = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+  var SV = function(d, w){ return '<svg viewBox="0 0 24 24" width="' + (w || 26) + '" height="' + (w || 26) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var BK = SV('<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>');
+  var SH = function(on, lock){ return SV('<path d="M12 4 4 12.5h4.5V20h7v-7.5H20z"' + (on ? ' fill="currentColor"' : "") + '/>' + (lock ? '<path d="M7 22.5h10"/>' : "")); };
+  var GLOBE = SV('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z"/>', 24);
+  var ENTER = SV('<path d="M19 6v5a3 3 0 0 1-3 3H6"/><path d="M10 10l-4 4 4 4"/>');
+  var NAMES = { bk: "지우기", shift: "시프트", lang: "한글 영어 바꾸기", " ": "띄어쓰기", nl: "줄 바꾸기" };
+  var key = function(k, label, cls){ return '<button type="button" class="kb-k' + (cls ? " " + cls : "") + '" data-k="' + k + '"' + (NAMES[k] ? ' aria-label="' + NAMES[k] + '"' : "") + '>' + (label == null ? k : label) + '</button>'; };
+
+  var css = document.createElement("style");
+  /* 생김새는 DineONE 그대로(떠 있는 판 · 모서리 24 · 흰 키 · 진한 회색 기능 키). 대표 색만 한옥반점 먹색(11-29 재아) */
+  css.textContent = ".kb-wrap{position:fixed; left:0; right:0; bottom:0; z-index:9000; display:flex; justify-content:center; padding:0 16px calc(16px + env(safe-area-inset-bottom)); pointer-events:none}" +
+    ".kb{--kb-bg:#E9EDF3; --kb-key:#fff; --kb-ink:#111; --kb-sub:#5B6676; --kb-fn:#D3DAE4; --kb-pri:#23272E;" +
+    " pointer-events:auto; position:relative; flex:none; width:100%; max-width:1040px; box-sizing:border-box; padding:12px; background:var(--kb-bg); border-radius:24px; box-shadow:0 18px 50px rgba(15,17,21,.28), 0 2px 8px rgba(15,17,21,.12);" +
+    " user-select:none; -webkit-user-select:none; touch-action:manipulation; animation:kbUp .22s cubic-bezier(.2,.8,.3,1)}" +
+    ".kb.dark{--kb-bg:#14181F; --kb-key:#262D38; --kb-ink:#F2F4F7; --kb-sub:#9AA4B2; --kb-fn:#1C222C; --kb-pri:#4A5260}" +
+    "@keyframes kbUp{from{transform:translateY(24px); opacity:0} to{transform:none; opacity:1}}" +
+    ".kb-k{height:54px; min-width:0; border:0; border-radius:10px; background:var(--kb-key); color:var(--kb-ink); font:inherit; font-size:22px; font-weight:600; box-shadow:0 1px 0 rgba(0,0,0,.18); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0}" +
+    ".kb-k:active{filter:brightness(.88)}" +
+    ".kb-k.fn{background:var(--kb-fn); font-size:16px; color:var(--kb-ink)} .kb-k.on{background:var(--kb-pri); color:#fff}" +
+    ".kb-k.ok{background:var(--kb-pri); color:#fff; font-size:18px}" +
+    ".kb-num{display:grid; grid-template-columns:repeat(3, 1fr) 1.1fr; gap:8px; max-width:520px; margin:0 auto}" +
+    ".kb-num .kb-k{height:58px; font-size:26px} .kb-num .kb-k.fn{font-size:18px}" +
+    ".kb-num .bk{grid-column:4; grid-row:1 / span 2; height:auto} .kb-num .ok{grid-column:4; grid-row:3 / span 2; height:auto; font-size:19px}" +
+    ".kb-rows{display:grid; gap:8px} .kb-row{display:flex; gap:6px; justify-content:center} .kb-row .kb-k{flex:1; max-width:64px}" +
+    ".kb-row .kb-k.fn{flex:1.5; max-width:none} .kb-row .kb-k.sp{flex:5; max-width:none}" +
+    ".kb-row.kb-digits .kb-k{height:46px; font-size:20px}" +
+    ".kb-name{max-width:760px; margin:0 auto}";
+  document.head.appendChild(css);
+
+  /* el = 지금 고치는 칸. comp = 조합 중인 한글 {at:시작 위치, raw:낱자, s:지금 글자} — 커서가 그 끝에 그대로 있을 때만 이어서 조합 */
+  var el = null, wrap = null, box = null, kind = "", mode = "ko", shift = false, caps = false, comp = null, padEl = null, padWas = "";
+  var SKIP = /^(date|time|datetime-local|month|week|checkbox|radio|file|range|color|hidden|button|submit|reset|image)$/i;
+  function kindOf(t){
+    if(!t || !t.tagName) return "";
+    var tag = t.tagName.toLowerCase();
+    if(tag !== "input" && tag !== "textarea") return "";
+    var d = t.getAttribute("data-kb");
+    if(d === "off" || t.disabled || t.readOnly) return "";
+    if(d) return d;
+    if(tag === "textarea") return "text";
+    var ty = (t.getAttribute("type") || "text").toLowerCase();
+    if(SKIP.test(ty)) return "";
+    if(ty === "tel") return "num";
+    if(ty === "number" || t.getAttribute("inputmode") === "numeric") return "num";
+    return "text";
+  }
+  /* 기기 키보드가 안 뜨게 — 칸이 화면에 생길 때마다 inputmode="none"(누르는 순간 바꾸면 늦을 때가 있음) */
+  function mark(root){
+    var list = root.querySelectorAll ? Array.prototype.slice.call(root.querySelectorAll("input, textarea")) : [];
+    if(root.tagName && /^(INPUT|TEXTAREA)$/.test(root.tagName)) list.push(root);   /* 칸 하나만 새로 붙은 경우 */
+    for(var i = 0; i < list.length; i++){
+      var t = list[i], k = kindOf(t);
+      if(!k) continue;
+      if(t.getAttribute("spellcheck") == null) t.setAttribute("spellcheck", "false");   /* 이름 밑 빨간 물결줄 — 맞춤법 고침은 기기 키보드 것이라 우리 키보드에선 쓸모없음 */
+      if(t.getAttribute("inputmode") !== "none"){
+        if(t.getAttribute("inputmode") === "numeric") t.setAttribute("data-kb", t.getAttribute("data-kb") || "num");
+        t.setAttribute("inputmode", "none");
+      }
+    }
+  }
+  var STARTED = false;
+  function start(){
+    STARTED = true;
+    mark(document);
+    new MutationObserver(function(ms){
+      for(var i = 0; i < ms.length; i++) for(var j = 0; j < ms[i].addedNodes.length; j++){ var n = ms[i].addedNodes[j]; if(n.nodeType === 1) mark(n); }
+    }).observe(document.body, { childList:true, subtree:true });
+  }
+  if(document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+
+  function html(){
+    if(kind === "num"){
+      var x = el.getAttribute("data-kbx") || (el.type === "tel" ? "010" : "");
+      return '<div class="kb-num">' + ["1","2","3","4","5","6","7","8","9"].map(function(k){ return key(k); }).join("") +
+        (x ? key("+" + x, x, "fn") : "<span></span>") + key("0") + "<span></span>" + key("bk", BK, "fn bk") + key("ok", "완료", "ok") + "</div>";
+    }
+    var rows = mode === "ko" ? KO : EN;
+    var map = function(c){ return mode === "ko" ? (shift && KO_S[c] ? KO_S[c] : c) : (shift || caps ? c.toUpperCase() : c); };
+    var row = function(s){ return s.split("").map(function(c){ return key(map(c)); }).join(""); };
+    var multi = el.tagName.toLowerCase() === "textarea";
+    return '<div class="kb-name kb-rows">' +
+      '<div class="kb-row kb-digits">' + "1234567890".split("").map(function(c){ return key(c); }).join("") + "</div>" +   /* 11-29 재아: 글자 키보드도 맨 위에 숫자 줄(휴대폰 키보드처럼) */
+      '<div class="kb-row">' + row(rows[0]) + "</div>" +
+      '<div class="kb-row">' + row(rows[1]) + "</div>" +
+      '<div class="kb-row">' + key("shift", SH(shift || caps, caps), "fn" + (shift || caps ? " on" : "")) + row(rows[2]) + key("bk", BK, "fn") + "</div>" +
+      '<div class="kb-row">' + key("lang", GLOBE, "fn") + key(" ", "", "fn sp") + (multi ? key("nl", ENTER, "fn") : "") + key("ok", "완료", "ok") + "</div></div>";
+  }
+  var paint = function(){ if(box) box.innerHTML = html(); };
+  var dark = function(node){ var c = getComputedStyle(node).backgroundColor.match(/\d+/g); return c && c.length >= 3 && (Number(c[0]) + Number(c[1]) + Number(c[2])) / 3 < 80 && !(c.length > 3 && Number(c[3]) === 0); };
+  function show(t){
+    var k = kindOf(t); if(!k) return;
+    if(t === el && wrap){ return; }
+    el = t; kind = k; comp = null;
+    if(k === "text"){ var v = t.value || ""; mode = /[a-zA-Z]$/.test(v) ? "en" : "ko"; }   /* 빈 칸 · 숫자로 끝나면 한글부터(전엔 앞 칸의 영문이 남았음) */
+    shift = false; caps = false;
+    if(!wrap){
+      wrap = document.createElement("div"); wrap.className = "kb-wrap";
+      box = document.createElement("div"); box.className = "kb"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "키보드");
+      wrap.appendChild(box); document.body.appendChild(wrap);
+      document.body.classList.add("kb-on");
+    }
+    box.className = "kb kb-t-" + kind + (dark(t.closest("[data-kb-host]") || document.body) ? " dark" : "");
+    paint();
+    setTimeout(reveal, 0);
+  }
+  function unpad(){ if(padEl){ padEl.style.paddingBottom = padWas; padEl = null; } }
+  function hide(){
+    unpad();
+    if(wrap){ wrap.parentNode && wrap.parentNode.removeChild(wrap); wrap = box = null; document.body.classList.remove("kb-on"); }
+    el = null; comp = null;
+  }
+  /* 칸이 키보드에 가려지면: 칸을 품은 스크롤 영역 아래에 키보드만큼 여백을 주고 그만큼 올림. 스크롤 영역이 없으면 창을 */
+  function reveal(){
+    if(!el || !box) return;
+    var kt = box.getBoundingClientRect().top - 12, r = el.getBoundingClientRect();
+    if(r.bottom <= kt) return;
+    var need = r.bottom - kt, p = el.parentElement;
+    while(p && p !== document.body){
+      var cs = getComputedStyle(p);
+      if(/(auto|scroll)/.test(cs.overflowY)) break;
+      p = p.parentElement;
+    }
+    if(p && p !== document.body){
+      if(padEl !== p){ unpad(); padEl = p; padWas = p.style.paddingBottom; }
+      p.style.paddingBottom = (box.offsetHeight + 24) + "px";
+      p.scrollTop += need;
+    } else {
+      window.scrollBy(0, need);
+    }
+  }
+  /* 화면이 다시 그려져 칸이 바뀌었으면 같은 id 의 새 칸으로 옮겨 감 */
+  function alive(){
+    if(!el) return null;
+    if(document.contains(el)) return el;
+    var n = el.id ? document.getElementById(el.id) : null;
+    if(n && kindOf(n)){ el = n; return n; }
+    return null;
+  }
+  var canSel = function(t){ try{ return typeof t.selectionStart === "number"; }catch(e){ return false; } };
+  function emit(t, type, data){
+    var ev;
+    try{ ev = new InputEvent("input", { bubbles:true, inputType:type, data:data == null ? null : data }); }
+    catch(e){ ev = document.createEvent("Event"); ev.initEvent("input", true, false); }
+    t.dispatchEvent(ev);
+  }
+  /* 칸에 바로 넣기 — 커서(또는 고른 글자) 자리에 s 를 넣고 커서를 그 뒤로 */
+  function insert(s, a, b){
+    var t = el, v = t.value || "";
+    var max = Number(t.getAttribute("maxlength")) || 0;
+    var nv = v.slice(0, a) + s + v.slice(b);
+    if(max > 0 && nv.length > max && nv.length > v.length) return false;
+    t.value = nv;
+    if(canSel(t)){ try{ t.setSelectionRange(a + s.length, a + s.length); }catch(e){} }
+    return true;
+  }
+  function after(type, data, pos){
+    var t = el;
+    emit(t, type, data);
+    var n = alive();
+    if(!n){ hide(); return; }
+    if(n !== t){
+      /* oninput 이 화면을 다시 그렸음 — 새 칸에 초점 · 커서를 되돌림 */
+      try{ n.focus({ preventScroll:true }); }catch(e){ n.focus(); }
+      if(canSel(n) && pos != null){ try{ n.setSelectionRange(Math.min(pos, n.value.length), Math.min(pos, n.value.length)); }catch(e){} }
+      comp = null;
+    }
+  }
+  function caret(){ var t = el; if(canSel(t) && t.selectionStart != null) return [t.selectionStart, t.selectionEnd]; var L = (t.value || "").length; return [L, L]; }
+  function press(v){
+    var t = alive(); if(!t){ hide(); return; }
+    if(v === "ok" || v === "esc"){ var c0 = t; hide(); try{ c0.blur(); }catch(e){} try{ c0.dispatchEvent(new CustomEvent("kbdone", { bubbles:true })); }catch(e){} return; }
+    if(v === "shift"){ if(caps){ caps = false; shift = false; } else if(shift && mode === "en"){ caps = true; shift = false; } else shift = !shift; paint(); return; }
+    if(v === "lang"){ mode = mode === "ko" ? "en" : "ko"; shift = false; caps = false; comp = null; paint(); return; }
+    var cr = caret(), a = cr[0], b = cr[1], val = t.value || "";
+    /* 조합이 이어지는지: 고른 글자가 없고, 커서가 조합 글자 바로 뒤이고, 그 자리 글자가 그대로일 때만 */
+    if(comp && !(a === b && a === comp.at + comp.s.length && val.slice(comp.at, a) === comp.s)) comp = null;
+    if(v === "bk"){
+      if(comp){
+        var r0 = comp.raw.slice(0, -1), s0 = assemble(r0);
+        insert(s0, comp.at, comp.at + comp.s.length);
+        comp = r0.length ? { at:comp.at, raw:r0, s:s0 } : null;
+        after("deleteContentBackward", null, comp ? comp.at + s0.length : null); return;
+      }
+      if(a !== b){ insert("", a, b); after("deleteContentBackward", null, a); return; }
+      if(a > 0){ insert("", a - 1, a); after("deleteContentBackward", null, a - 1); }
+      return;
+    }
+    var ch = v === "nl" ? "\n" : v.charAt(0) === "+" ? v.slice(1) : v;
+    var jamo = kind === "text" && (CHO.indexOf(ch) >= 0 || isV(ch));
+    if(jamo){
+      var raw = comp ? comp.raw.concat([ch]) : [ch], at = comp ? comp.at : a, end = comp ? comp.at + comp.s.length : b;
+      var s = assemble(raw);
+      if(!insert(s, at, end)) return;
+      /* 앞 글자가 끝났으면(두 글자 이상이 됨) 앞은 굳히고 마지막 글자만 조합 중으로 */
+      if(s.length > 1){ var last = s.charAt(s.length - 1); var keep = []; for(var i = raw.length - 1; i >= 0; i--){ keep.unshift(raw[i]); if(assemble(keep) === last) break; } comp = { at:at + s.length - 1, raw:keep, s:last }; }
+      else comp = { at:at, raw:raw, s:s };
+      after("insertCompositionText", ch, at + s.length);
+    } else {
+      comp = null;
+      if(!insert(ch, a, b)) return;
+      after(ch === "\n" ? "insertLineBreak" : "insertText", ch, a + ch.length);
+    }
+    if(shift && v !== "bk"){ shift = false; paint(); }
+  }
+  /* 키보드 단추는 초점을 뺏지 않음(칸의 커서가 그대로 보이고, 칸 가운데를 눌러 옮길 수 있게) */
+  document.addEventListener("pointerdown", function(e){
+    if(!wrap) return;
+    var k = e.target.closest && e.target.closest(".kb-wrap [data-k]");
+    if(k){ e.preventDefault(); press(k.getAttribute("data-k")); return; }
+    if(e.target.closest && e.target.closest(".kb-wrap")) e.preventDefault();
+  }, true);
+  /* 손가락 · 마우스로 누를 때 초점이 키 단추로 옮겨 가지 않게(pointerdown 만 막으면 기기에 따라 칸이 초점을 잃음) */
+  ["mousedown", "touchstart"].forEach(function(n){
+    document.addEventListener(n, function(e){ if(wrap && e.target.closest && e.target.closest(".kb-wrap .kb")) e.preventDefault(); }, { capture:true, passive:false });
+  });
+  /* 다른 칸을 누르면 그 칸으로, 칸 밖을 누르면 닫힘 */
+  document.addEventListener("focusin", function(e){ if(kindOf(e.target)) show(e.target); });
+  document.addEventListener("focusout", function(){
+    setTimeout(function(){ var a = document.activeElement; if(wrap && !(a && kindOf(a))) hide(); }, 0);
+  });
+  document.addEventListener("click", function(e){ var t = e.target; if(kindOf(t) && (t !== el || !wrap)) show(t); });
+  /* PC 실제 키보드: 한글은 자판 자리 그대로 두벌식으로 조합(이 PC 에서 확인할 때) */
+  var PCROW = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+  document.addEventListener("keydown", function(e){
+    if(!wrap || !el || e.ctrlKey || e.metaKey || e.altKey) return;
+    var v = null;
+    if(e.key === "Escape") v = "esc"; else if(e.key === "Backspace") v = "bk";
+    else if(e.key === "Enter") v = el.tagName.toLowerCase() === "textarea" ? "nl" : "ok";
+    else if(kind === "num"){ if(/^[0-9]$/.test(e.key)) v = e.key; }
+    else {
+      var c = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : "";
+      if(e.code === "Space") v = " ";
+      else if(c && mode === "ko"){ var r = -1; for(var i = 0; i < PCROW.length; i++) if(PCROW[i].indexOf(c) >= 0) r = i; var ch = KO[r].charAt(PCROW[r].indexOf(c)); v = e.shiftKey && KO_S[ch] ? KO_S[ch] : ch; }
+      else if(c) v = e.shiftKey ? c.toUpperCase() : c;
+      else if(/^Digit[0-9]$/.test(e.code)) v = e.code.slice(5);
+      else if(e.key && e.key.length === 1) v = e.key;
+    }
+    if(v == null) return;
+    e.preventDefault(); e.stopPropagation(); press(v);
+  }, true);
+  window.HKB = { started:function(){ return STARTED; }, assemble:assemble, hide:hide, press:press, kindOf:kindOf, el:function(){ return el; } };
+})();
 /* ============================================================
    렌더링
    ============================================================ */
@@ -20376,7 +20663,9 @@ function wzPhoneNone(v){
   WZ.phoneNone = next;
   /* 11-29 재아: 번호가 들어 있는데 '번호 없음' 을 누르면 그 번호를 지움. 전엔 WZ.phone 만 비우고 입력 칸은 그대로 둬서,
      다시 그릴 때 wzSyncInputs 가 칸에 남은 번호를 도로 읽어 와 '번호 없음' 과 번호가 함께 저장됐음 */
-  if(next){ WZ.phone = ""; const el = document.getElementById("wz-phone"); if(el){ el.value = ""; el.dataset.prev = ""; } }
+  if(next){ WZ.phoneBefore = WZ.phone || ""; WZ.phone = ""; const el = document.getElementById("wz-phone"); if(el){ el.value = ""; el.dataset.prev = ""; } }
+  else if(v !== false && WZ.phoneBefore && !WZ.phone){ WZ.phone = WZ.phoneBefore; const el = document.getElementById("wz-phone"); if(el) el.value = WZ.phone; }   /* 11-29 재아: 단추로 다시 풀면 지웠던 번호를 되살림(칸을 눌러 풀 때는 새로 치려는 것이라 그대로 빈 칸) */
+  if(!next) WZ.phoneBefore = "";
   render();
 }
 /* ---------- 6단계: 추가사항 ----------
