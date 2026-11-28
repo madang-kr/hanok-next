@@ -8099,8 +8099,6 @@ function railOn(){ return !isMobile() && view.tab !== "settings" && !view.displa
 function railHtml(){
   const f = view.form, page = f && f.page ? f.type : null, home = view.tab === "dash" && !f;
   const owner = typeof canSeeOwnerMenu === "function" && canSeeOwnerMenu();
-  const mgr = typeof myRole === "function" && myRole() === "manager";
-  const mine = !(typeof isSharedLogin === "function" && (isSharedLogin() || (typeof accountRole === "function" && accountRole() === "owner")));
   const reqN = typeof canSeeReqs === "function" && canSeeReqs() ? reqPending().length : -1;
   const it = (label, fn, on, badge) => `<button class="rail-it ${on ? "on" : ""}" onclick="${fn}"><span>${label}</span>${badge ? `<i class="rail-b">${badge}</i>` : ""}</button>`;
   const h = fmHome();
@@ -8113,7 +8111,7 @@ function railHtml(){
     ${it("예약 찾기", "openSearch()", f && f.type === "search")}
     ${reqN >= 0 ? it("홈페이지 예약", "openRequests()", f && f.type === "reqs", reqN) : ""}
     ${owner ? it("손님 관리", "openGuestsPage()", page === "guests") : ""}
-    ${owner || mgr ? it("근무표", "openStaffPage()", page === "staff") : mine ? it("내 근무", "openMyWork()", false) : ""}
+    <!-- 11-28 재아: 근무표 · 내 근무는 모두가 보는 게 아니라 탭에서 뺌 — 사장 = 사장님 → 워크시프트, 매니저 · 직원 = 위 ⋮ 메뉴 -->
     ${owner ? it("사장님", "openOwnerPage()", page === "owner") : ""}
     </div>
     <div class="rail-ft">${it("로그아웃", "lockNow()", false)}</div>
