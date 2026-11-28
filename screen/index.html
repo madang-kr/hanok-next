@@ -4346,6 +4346,15 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   /* 높이 맞추기 — 큰 고르기 칸(경로 · 룸/홀 · 메뉴 · 인원)은 80, 작은 칸(날짜 · 시각 · 자리)은 40~44 */
   .wz-body .srccell{min-height:80px}
   .st-2 .ptile{height:80px; padding:0; justify-content:center}
+  /* 8차(11-28 재아: 위 영역도 다른 색으로 감싸 구분) — 홈처럼 오른쪽 위에 먹색 띠: 흰 질문 글씨 + 흰 아이콘 */
+  .wz-split .wz-q{background:var(--brand, #23272E); color:#fff; padding:var(--s16) 220px var(--s16) var(--s24); min-height:72px; box-sizing:border-box; display:flex; align-items:center}
+  .wz-split .wz-q h2{color:#fff; margin:0}
+  .wz-split .wz-body{padding-top:var(--s12)}
+  .wzs-tools{top:12px}
+  .wzs-tools .wzs-sched{background:transparent; color:#fff}
+  .wzs-tools .wzs-sched:active{background:rgba(255,255,255,.12)}
+  .wz-split .st-2 > .pgrid{gap:8px}
+  .wz-split .st-2 > .pmore, .wz-split .st-2 > .bigstep{margin-top:8px}
 }
 /* 예약 등록 위에 뜬 찾기 · 예약 상세 창(16-wizard wzFind) — 예약 등록(z 60) 위로 */
 .overlay.over-wz{z-index:62}
@@ -19593,7 +19602,7 @@ function wzStepSource(){
         <button class="scell" onclick="WZ=null; openNaver()"><span class="sn">Excel 등록</span></button>
       </div>
     </div>
-    ${isMobile() ? "" : `<div class="f big wz-ph0"><div class="lb">전화번호</div>
+    ${isMobile() ? "" : `<div class="f big wz-ph0"><div class="lb">전화번호 미리 입력</div>
       <div class="inrow"><input id="wz-phone" type="tel" inputmode="tel" value="${esc(WZ.phone)}" onfocus="wzPhoneNone(false); phonePre(this)" onblur="phoneBlur(this)"></div>
       <div class="ns-slot">${noshowHint()}</div></div>`}   <!-- 11-28 재아: 번호를 먼저 — 아는 손님이면 정보 창이 바로 뜸(wzCustAuto) · 예약자 단계에 그대로 이어짐 -->
     <label class="f big src-detail ${WZ.source==="기타"?"":"hold"}"><div class="lb">경로</div>
