@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>출퇴근 · 한옥반점</title>
+<style>
+/* 출퇴근 휴대폰 장(11-28) — 직원이 가게 태블릿의 QR 을 찍으면 열림. 큰 글자 · 큰 단추, 한 화면에 할 일 하나 */
+:root{--red:#B3202A; --ink:#0F1115; --ink2:#5B6472; --line:#E3E7ED; --bg:#fff; --soft:#F3F5F8; --green:#0B6B3A}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-text-size-adjust:100%}
+header{background:var(--red); color:#fff; padding:18px 20px; font-size:20px; font-weight:800; letter-spacing:-.02em}
+header small{font-size:15px; font-weight:600; opacity:.8; margin-left:6px}
+main{padding:24px 20px 40px; max-width:480px; margin:0 auto}
+h1{font-size:26px; line-height:1.3; margin:0 0 8px; letter-spacing:-.03em}
+p{font-size:17px; line-height:1.5; color:var(--ink2); margin:0 0 20px}
+.big{display:block; width:100%; height:72px; margin:0 0 12px; border:none; border-radius:16px; font:inherit; font-size:24px; font-weight:800; background:var(--soft); color:var(--ink)}
+.big.on{background:var(--red); color:#fff}
+.big.dark{background:var(--ink); color:#fff}
+.big:disabled{opacity:.5}
+.link{display:block; width:100%; margin:20px 0 0; padding:12px; border:none; background:none; font:inherit; font-size:17px; color:var(--ink2); text-decoration:underline}
+.dots{display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin:0 0 16px}
+.dots span{height:52px; border:2px solid var(--line); border-radius:12px; font-size:28px; line-height:48px; text-align:center}
+.dots span.on{border-color:var(--ink)}
+.keys{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px}
+.keys button{height:64px; border:1px solid var(--line); border-radius:14px; background:#fff; font:inherit; font-size:28px; font-weight:700; color:var(--ink)}
+.keys button.fn{font-size:17px; color:var(--ink2)}
+.keys button:active, .big:active{filter:brightness(.92)}
+.names button{display:block; width:100%; height:64px; margin:0 0 10px; border:1px solid var(--line); border-radius:14px; background:#fff; font:inherit; font-size:22px; font-weight:700; text-align:left; padding:0 20px; color:var(--ink)}
+input{width:100%; height:64px; border:2px solid var(--line); border-radius:14px; padding:0 16px; font:inherit; font-size:22px; margin:0 0 12px}
+.done{text-align:center; padding-top:24px}
+.done .ok{width:88px; height:88px; border-radius:50%; background:var(--green); color:#fff; font-size:48px; line-height:88px; margin:0 auto 20px}
+.done .ok.warn{background:#C98A00}
+.done b{display:block; font-size:30px; margin:0 0 6px}
+.err{color:var(--red); font-weight:700}
+.spin{color:var(--ink2); font-size:18px; text-align:center; padding:40px 0}
+</style>
+</head>
+<body>
+<header>한옥반점<small>출퇴근</small></header>
+<main id="app"><div class="spin">확인하는 중…</div></main>
+<script>
+var SUPA_CFG = {"url": "https://bmarjrjasgyxgxejdtvv.supabase.co", "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtYXJqcmphc2d5eGd4ZWpkdHZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwNTUxMDgsImV4cCI6MjEwNzYzMTEwOH0.wfgsKWYb9V6XsPdW_LyqAIpYE_9WD4pA3q2ojYTQKcI", "staffEmail": "hanok-staff@hanokbanjeom.com", "adminEmail": "hanok-admin@hanokbanjeom.com", "demo": true, "mode": "dev"};
+/* 흐름(서버 83차):
+   ① 주소의 c(태블릿 QR 코드)로 hanok_clock_open → 3분짜리 입장권(ticket). 여기까지만 빨리 되면 그 뒤 PIN 누르는 시간은 상관없음
+   ② 이 휴대폰에 '출퇴근 열쇠' 가 있으면 hanok_clock_who → 이름 + [출근]/[퇴근]
+   ③ 없으면 본인 PIN 6자리 → 로그인 → hanok_clock_register(열쇠 받기) → 로그인은 바로 끝냄. 열쇠는 출퇴근만 됨
+   ④ 'PIN을 가지고 있지 않아요' → 이름 고르기(또는 직접 쓰기) → '확인 필요' 로 기록
+   GPS 없음(11-28 재아). 시각은 서버가 정함 */
+var KEY_NAME = "hanok_clock_key_" + (SUPA_CFG && SUPA_CFG.mode || "x");
+var S = { step:"load", ticket:"", pin:"", name:"", last:"", names:null, pick:null, typed:"", busy:false, msg:"" };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+function getKey(){ try{ return localStorage.getItem(KEY_NAME) || ""; }catch(e){ return ""; } }
+function setKey(k){ try{ if(k) localStorage.setItem(KEY_NAME, k); else localStorage.removeItem(KEY_NAME); }catch(e){} }
+async function rpc(name, body, token){
+  var r = await fetch(SUPA_CFG.url + "/rest/v1/rpc/" + name, { method:"POST", headers:{ apikey:SUPA_CFG.anonKey, Authorization:"Bearer " + (token || SUPA_CFG.anonKey), "Content-Type":"application/json" }, body:JSON.stringify(body || {}) });
+  var t = await r.text(), j = null; try{ j = t ? JSON.parse(t) : null; }catch(e){}
+  if(!r.ok){ var e2 = new Error((j && (j.message || j.msg)) || t || ("오류 " + r.status)); e2.status = r.status; throw e2; }
+  return j;
+}
+function why(e){
+  var m = String(e && e.message || e);
+  if(/expired/.test(m)) return "QR 시간이 지났습니다. 태블릿의 QR 을 다시 찍어 주세요.";
+  if(/not_linked/.test(m)) return "이 PIN 은 직원 본인 PIN 이 아닙니다. 사장님께 본인 PIN 을 받아 주세요.";
+  if(/Failed to fetch|NetworkError|Load failed/.test(m)) return "인터넷 연결을 확인해 주세요.";
+  return "기록하지 못했습니다 (" + m.slice(0, 60) + ")";
+}
+/* 직원 PIN → 서버 로그인 이메일(앱 02-supabase.js pinEmail 과 같은 계산) */
+async function pinEmail(pin){
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("madang-pin:" + pin));
+  var hex = Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0" + b.toString(16)).slice(-2); }).join("").slice(0, 12);
+  return SUPA_CFG.staffEmail.replace("@", "-" + hex + "@");
+}
+function go(step, msg){ S.step = step; S.msg = msg || ""; S.busy = false; draw(); }
+function kindBtns(fn){
+  /* 오늘 마지막이 출근이면 퇴근을, 아니면 출근을 빨갛게(눌러야 할 것). 둘 다 늘 누를 수 있음 */
+  var inOn = S.last !== "in";
+  return '<button class="big ' + (inOn ? "on" : "") + '" onclick="' + fn + '(\'in\')" ' + (S.busy ? "disabled" : "") + '>출근</button>' +
+         '<button class="big ' + (!inOn ? "on" : "") + '" onclick="' + fn + '(\'out\')" ' + (S.busy ? "disabled" : "") + '>퇴근</button>';
+}
+function draw(){
+  var h = "", a = document.getElementById("app");
+  if(S.step === "load") h = '<div class="spin">확인하는 중…</div>';
+  else if(S.step === "err") h = '<h1>다시 찍어 주세요</h1><p class="err">' + esc(S.msg) + '</p>';
+  else if(S.step === "who") h = '<h1>' + esc(S.name) + '님</h1><p>' + (S.last === "in" ? "오늘 출근이 기록되어 있습니다." : "눌러 주세요.") + '</p>' + kindBtns("punchKey") +
+    (S.msg ? '<p class="err">' + esc(S.msg) + '</p>' : "") + '<button class="link" onclick="forget()">제가 아닙니다 (이 휴대폰 기억 지우기)</button>';
+  else if(S.step === "pin"){
+    var dots = ""; for(var i = 0; i < 6; i++) dots += '<span class="' + (S.pin[i] ? "on" : "") + '">' + (S.pin[i] ? "●" : "") + '</span>';
+    var keys = ["1","2","3","4","5","6","7","8","9","clr","0","del"].map(function(k){ return '<button class="' + (k.length > 1 ? "fn" : "") + '" onclick="pinKey(\'' + k + '\')" ' + (S.busy ? "disabled" : "") + '>' + (k === "del" ? "지우기" : k === "clr" ? "처음부터" : k) + '</button>'; }).join("");
+    h = '<h1>본인 PIN 6자리</h1><p>처음 한 번만 넣으면 다음부터는 찍고 바로 누르면 됩니다.</p><div class="dots">' + dots + '</div><div class="keys">' + keys + '</div>' +
+      (S.msg ? '<p class="err" style="margin-top:16px">' + esc(S.msg) + '</p>' : "") +
+      '<button class="big" style="margin-top:24px" onclick="noPin()">PIN을 가지고 있지 않아요</button>';
+  }
+  else if(S.step === "names"){
+    h = '<h1>이름을 골라 주세요</h1><p>사장님이나 매니저가 한 번 확인합니다.</p>';
+    if(!S.names) h += '<div class="spin">불러오는 중…</div>';
+    else h += '<div class="names">' + S.names.map(function(n, i){ return '<button onclick="pickName(' + i + ')">' + esc(n.name) + '</button>'; }).join("") + '</div>' +
+      '<p style="margin-top:20px">목록에 없으면 이름을 써 주세요</p><input id="nm" maxlength="20" placeholder="이름" value="' + esc(S.typed) + '"><button class="big dark" onclick="typedName()">이 이름으로</button>';
+    h += '<button class="link" onclick="go(\'pin\')">PIN 넣기로 돌아가기</button>';
+  }
+  else if(S.step === "nopin") h = '<h1>' + esc(S.pick ? S.pick.name : S.typed) + '님</h1><p>사장님이나 매니저가 한 번 확인합니다.</p>' + kindBtns("punchNoPin") +
+    (S.msg ? '<p class="err">' + esc(S.msg) + '</p>' : "") + '<button class="link" onclick="go(\'names\')">이름 다시 고르기</button>';
+  else if(S.step === "done") h = '<div class="done"><div class="ok ' + (S.check ? "warn" : "") + '">✓</div><b>' + esc(S.name) + ' ' + (S.kind === "in" ? "출근" : "퇴근") + '</b><p>' + esc(S.at) + ' 기록됐습니다' + (S.check ? "<br>사장님이나 매니저가 확인합니다" : "") + '</p></div>';
+  a.innerHTML = h;
+}
+function hm(iso){ var t = new Date(iso); return ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2); }
+async function start(){
+  if(!SUPA_CFG){ go("err", "서버 설정이 없는 빌드입니다."); return; }
+  var c = (location.search.match(/[?&]c=([^&#]+)/) || [])[1];
+  if(!c){ go("err", "가게 태블릿에서 '출퇴근' 을 눌러 나온 QR 을 휴대폰 카메라로 찍어 주세요."); return; }
+  try{ var o = await rpc("hanok_clock_open", { p_code:decodeURIComponent(c) }); S.ticket = o.ticket; }
+  catch(e){ go("err", why(e)); return; }
+  try{ history.replaceState(null, "", location.pathname); }catch(e){}   /* 새로고침해도 같은 코드를 다시 쓰지 않게(어차피 40초 뒤 무효) */
+  await whoOrPin();
+}
+async function whoOrPin(){
+  var k = getKey();
+  if(!k){ go("pin"); return; }
+  try{ var w = await rpc("hanok_clock_who", { p_ticket:S.ticket, p_key:k }); S.name = w.name; S.last = w.last || ""; go("who"); }
+  catch(e){ if(/nokey/.test(e.message)){ setKey(""); go("pin"); } else go("err", why(e)); }
+}
+async function pinKey(k){
+  if(S.busy) return;
+  if(k === "del") S.pin = S.pin.slice(0, -1); else if(k === "clr") S.pin = ""; else if(S.pin.length < 6) S.pin += k;
+  S.msg = ""; draw();
+  if(S.pin.length < 6) return;
+  S.busy = true; draw();
+  var tok = null;
+  try{
+    var r = await fetch(SUPA_CFG.url + "/auth/v1/token?grant_type=password", { method:"POST", headers:{ apikey:SUPA_CFG.anonKey, "Content-Type":"application/json" }, body:JSON.stringify({ email:await pinEmail(S.pin), password:S.pin + "00" }) });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok || !j.access_token){ S.pin = ""; go("pin", r.status === 429 ? "너무 여러 번 틀렸습니다. 잠시 뒤 다시 해 주세요." : "PIN 이 다릅니다."); return; }
+    tok = j.access_token;
+    var g = await rpc("hanok_clock_register", { p_ticket:S.ticket }, tok);
+    setKey(g.key); S.pin = "";
+  }catch(e){ S.pin = ""; go(/expired/.test(e.message) ? "err" : "pin", why(e)); return; }
+  finally{ if(tok) fetch(SUPA_CFG.url + "/auth/v1/logout", { method:"POST", headers:{ apikey:SUPA_CFG.anonKey, Authorization:"Bearer " + tok } }).catch(function(){}); }   /* 로그인은 열쇠만 받고 끝냄 */
+  await whoOrPin();
+}
+async function punchKey(kind){
+  if(S.busy) return; S.busy = true; draw();
+  try{ var r = await rpc("hanok_clock_punch", { p_ticket:S.ticket, p_key:getKey(), p_kind:kind }); S.name = r.name; S.kind = r.kind; S.at = hm(r.at); S.check = false; go("done"); }
+  catch(e){ if(/expired/.test(e.message)) go("err", why(e)); else { S.busy = false; S.msg = why(e); draw(); } }
+}
+function forget(){ setKey(""); S.last = ""; go("pin"); }
+async function noPin(){
+  S.names = null; S.pick = null; go("names");
+  try{ S.names = await rpc("hanok_clock_names", { p_ticket:S.ticket }) || []; draw(); }
+  catch(e){ go("err", why(e)); }
+}
+function pickName(i){ S.pick = S.names[i]; S.typed = ""; S.last = ""; go("nopin"); }
+function typedName(){ var v = (document.getElementById("nm").value || "").trim(); if(!v) return; S.typed = v.slice(0, 20); S.pick = null; S.last = ""; go("nopin"); }
+async function punchNoPin(kind){
+  if(S.busy) return; S.busy = true; draw();
+  try{ var r = await rpc("hanok_clock_punch_nopin", { p_ticket:S.ticket, p_staff:S.pick ? S.pick.id : "", p_name:S.pick ? "" : S.typed, p_kind:kind }); S.name = r.name; S.kind = r.kind; S.at = hm(r.at); S.check = true; go("done"); }
+  catch(e){ if(/expired/.test(e.message)) go("err", why(e)); else { S.busy = false; S.msg = why(e); draw(); } }
+}
+start();
+</script>
+</body>
+</html>
