@@ -4335,6 +4335,17 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .st-2 .infant .bigstep button, .st-2 .infant button{border:none; background:#F2F3F5}
   .wz-cal .mo-h .nav, .wz-time .mfine button{border:none; background:#F2F3F5; box-shadow:none}
   .wz-time .mfine button:disabled{background:transparent}
+  /* 7차(11-28 재아) — 경로 화면: 왼쪽 경로 칸 · 오른쪽 전화번호(먼저 넣으면 손님 정보). 네이버 갈래 · 기타 경로 칸은 왼쪽 아래 같은 자리 */
+  .wz-split .st-0{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:var(--s24); align-items:start}
+  .wz-split .st-0 > .srcgrid{grid-column:1; grid-row:1}
+  .wz-split .st-0 > .naver-how, .wz-split .st-0 > .src-detail{grid-column:1; grid-row:2; height:auto; margin-top:var(--s12)}
+  .wz-split .st-0 > .wz-ph0{grid-column:2; grid-row:1 / span 2; margin:0}
+  .wz-split .st-0 .wz-ph0 input{height:56px; font-size:var(--t-head)}
+  /* 영업시간 줄은 오른쪽 위 시계 단추로 옮김 */
+  .wz-split .wz-time .hours-line{display:none}
+  /* 높이 맞추기 — 큰 고르기 칸(경로 · 룸/홀 · 메뉴 · 인원)은 80, 작은 칸(날짜 · 시각 · 자리)은 40~44 */
+  .wz-body .srccell{min-height:80px}
+  .st-2 .ptile{height:80px; padding:0; justify-content:center}
 }
 /* 예약 등록 위에 뜬 찾기 · 예약 상세 창(16-wizard wzFind) — 예약 등록(z 60) 위로 */
 .overlay.over-wz{z-index:62}
@@ -19313,7 +19324,9 @@ function renderWizard(){
       <div class="wzs-steps">${WZ_LABELS.map((l,i)=>{ const v = wzSideVal(i);
         return `<button class="wzs-it ${i===WZ.step?'on':''} ${i<WZ.step?'past':''}" onclick="wzGo(${i})" ${i > (WZ.maxStep||0) + 1 ? "disabled" : ""}>
           <span class="k">${esc(l)}</span><span class="v">${i===WZ.step && !v ? "입력 중" : esc(v || "")}</span></button>`; }).join("")}</div>
-      <div class="wzs-tools">   <!-- 11-28 재아: 오른쪽 위 아이콘 둘 — 책 = 그날 예약 현황, 돋보기 = 예약 · 손님 찾기(입력 중인 값은 그대로 두고 위에 띄움) -->
+      <div class="wzs-tools">
+        ${wzKnownCust() ? `<button class="wzs-sched" onclick="wzSyncInputs(); openCustPop('${jsq(wzKnownCust())}')" title="손님 정보" aria-label="손님 정보">${ICON.person}</button>` : ""}
+        ${WZ.date ? `<button class="wzs-sched" onclick="wzHoursPop()" title="그날 영업시간" aria-label="그날 영업시간">${ICON.clock}</button>` : ""}   <!-- 11-28 재아: 오른쪽 위 아이콘 둘 — 책 = 그날 예약 현황, 돋보기 = 예약 · 손님 찾기(입력 중인 값은 그대로 두고 위에 띄움) -->
         <button class="wzs-sched" onclick="wzSchedOpen()" title="그날 예약 현황" aria-label="그날 예약 현황">${ICON.book}</button>
         <button class="wzs-sched" onclick="wzFind()" title="예약 · 손님 찾기" aria-label="예약 · 손님 찾기">${ICON.search}</button>
       </div>
@@ -19489,6 +19502,21 @@ function wzSummary(){
 function wzSchedBtn(){ return isMobile() ? `<button class="wz-sched" onclick="wzSchedOpen()">예약 현황</button>`
   : `<button class="wz-sched ic" onclick="wzSchedOpen()" title="예약 현황" aria-label="예약 현황">${ICON.cal}</button>`; }   /* 11-28 재아: 태블릿은 글자 대신 달력 아이콘 */
 /* 예약 등록 중 그날 예약 보기(10-31 미팅: 전화 받으며 자리를 봐야 함). 입력 중인 값은 그대로 두고 위에 띄움 */
+/* 아는 손님 번호를 다 치면(10자리 이상) 손님 정보 창을 한 번 자동으로(11-28 재아 — 선호 · VIP · 메모를 먼저). 같은 번호는 다시 안 띄움 — 다시 보려면 오른쪽 위 사람 단추 */
+function wzKnownCust(){ const d = String(WZ && WZ.phone || "").replace(/\D/g, ""); if(d.length < 10 || typeof gsBuild !== "function") return ""; const root = custRoot(d); return gsBuild()[root] ? root : ""; }
+function wzCustAuto(){
+  if(isMobile()) return;
+  const root = wzKnownCust(); if(!root || WZ.custShown === root) return;
+  WZ.custShown = root; wzSyncInputs(); openCustPop(root);
+}
+/* 그날 영업시간 창(시계 단추) — 날짜를 고른 뒤에만 단추가 보임 */
+function wzHoursPop(){
+  if(!WZ || !WZ.date) return;
+  const h = hoursFor(WZ.date), L = [];
+  if(h.closed) L.push("휴무" + (h.note ? " · " + h.note : ""));
+  else{ L.push("영업 " + h.open + " ~ " + h.close); if(h.bs && h.be) L.push("브레이크 " + h.bs + " ~ " + h.be); if(h.lo) L.push("라스트오더 " + h.lo); if(h.note) L.push(h.note); }
+  uiAlert(dateLabel(WZ.date) + " 영업시간", L.join("\n"), "info");   /* 경고가 아닌 안내 — 빨간 모양 아님 */
+}
 /* 예약 등록 중 찾기(11-28) — 예약 찾기 창(손님 찾기는 창 안 사람 단추)을 팝업으로, 예약 등록 화면 위에. 닫으면 입력하던 곳 그대로 */
 function wzFind(){ view.form = { type:"search" }; view.searchGuest = false; view.searchOpen = null; view.searchQ = ""; render(); setTimeout(function(){ var el = document.getElementById("search-q"); if(el) el.focus(); }, 30); }
 function wzSchedOpen(){ WZ.sched = { date:WZ.date || view.date, graph:false }; render(); }
@@ -19565,6 +19593,9 @@ function wzStepSource(){
         <button class="scell" onclick="WZ=null; openNaver()"><span class="sn">Excel 등록</span></button>
       </div>
     </div>
+    ${isMobile() ? "" : `<div class="f big wz-ph0"><div class="lb">전화번호</div>
+      <div class="inrow"><input id="wz-phone" type="tel" inputmode="tel" value="${esc(WZ.phone)}" onfocus="wzPhoneNone(false); phonePre(this)" onblur="phoneBlur(this)"></div>
+      <div class="ns-slot">${noshowHint()}</div></div>`}   <!-- 11-28 재아: 번호를 먼저 — 아는 손님이면 정보 창이 바로 뜸(wzCustAuto) · 예약자 단계에 그대로 이어짐 -->
     <label class="f big src-detail ${WZ.source==="기타"?"":"hold"}"><div class="lb">경로</div>
         <input id="wz-src-detail" value="${esc(WZ.sourceDetail)}" ${WZ.source==="기타"?"autofocus":"tabindex=\"-1\""}>
       </label>
@@ -19583,6 +19614,8 @@ function wzSource(v){
   if(el) WZ.sourceDetail = el.value;
   WZ.source = v;
   /* 전화·방문은 더 물을 것이 없으니 바로 넘어갑니다. 기타는 경로를 적어야 하고, 네이버는 직접/Excel 을 고르므로 이 화면에 머뭅니다 */
+  /* 11-28 재아: 태블릿 · PC 는 경로를 고른 뒤 같은 화면에서 전화번호를 먼저(손님 정보를 바로 보려고) — 넘어가지 않고 번호 칸으로 */
+  if(!isMobile()){ render(); setTimeout(function(){ var el = document.getElementById("wz-phone"); if(el && !el.value) el.focus(); }, 40); return; }
   if(v !== "기타" && !/네이버/.test(v)){ wzAutoNext(); return; }
   render();
 }
@@ -19846,7 +19879,7 @@ function afterRender(){
     }, 60);
   }
   if(phoneEl){
-    phoneEl.oninput = (ev)=>{ fmtPhone(phoneEl, ev); wzRefreshNext(); const slot = document.querySelector(".ns-slot"); if(slot) slot.innerHTML = noshowHint(); };   /* 손님 정보는 번호를 치는 대로 */
+    phoneEl.oninput = (ev)=>{ fmtPhone(phoneEl, ev); WZ.phone = phoneEl.value; wzRefreshNext(); const slot = document.querySelector(".ns-slot"); if(slot) slot.innerHTML = noshowHint(); wzCustAuto(); };   /* 손님 정보는 번호를 치는 대로 */
   }
 
   const rail = document.getElementById("mrail");
