@@ -20374,7 +20374,9 @@ function wzPhoneNone(v){
   const next = (v === false) ? false : !WZ.phoneNone;
   if(next === WZ.phoneNone) return;
   WZ.phoneNone = next;
-  if(next) WZ.phone = "";
+  /* 11-29 재아: 번호가 들어 있는데 '번호 없음' 을 누르면 그 번호를 지움. 전엔 WZ.phone 만 비우고 입력 칸은 그대로 둬서,
+     다시 그릴 때 wzSyncInputs 가 칸에 남은 번호를 도로 읽어 와 '번호 없음' 과 번호가 함께 저장됐음 */
+  if(next){ WZ.phone = ""; const el = document.getElementById("wz-phone"); if(el){ el.value = ""; el.dataset.prev = ""; } }
   render();
 }
 /* ---------- 6단계: 추가사항 ----------
