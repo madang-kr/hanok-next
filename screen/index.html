@@ -2838,10 +2838,21 @@ body:not(.notoday) .fm-hero{background:var(--brand-red, #B3202A)}
 body.theme-hanok .fm-hero .fm-big.primary, body.theme-hanok .fm-hero .fm-big.primary:hover{background:#fff; border-color:#fff; color:var(--brand-red, #B3202A)}   /* body.theme-hanok 까지 — 09-theme 의 body.theme-hanok .btn.primary(검정)가 이겼음. :hover 도 — 12e .btn.primary:hover, 태블릿은 누른 뒤 hover 가 남음 */
 .fm-hero .fm-big:hover{background:rgba(255,255,255,.24)}
 body.theme-hanok.notoday .fm-hero .fm-big.primary{color:var(--text)}
-/* 시간 고르기(지도 머리) — 글자 탭(01b .t-tabs), 옆으로 밀림. '지금' 은 진홍 점 하나 */
-.fm-times{flex:1; min-width:0; gap:var(--s16); border-bottom:none; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch}
-.fm-times button{flex:none}
-.fm-times button.now::before{content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--brand-red, #B3202A); margin-right:7px; vertical-align:1px}
+/* 시각 막대(11-28 재아: 끌어서 옮기는 동그라미) — 위에 고른 시각, 막대, 아래 정시 눈금. 손가락이 닿기 쉽게 막대 둘레를 넉넉히(touch-action:none = 끄는 동안 화면이 안 밀림) */
+.fm-slw{display:flex; align-items:center; gap:var(--s16); margin:0 0 var(--s16)}
+.fm-sl{position:relative; flex:1; min-width:0; height:76px; touch-action:none; cursor:pointer; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none}
+.fm-sl-tr{position:absolute; left:14px; right:14px; top:40px; height:6px; border-radius:3px; background:var(--border)}
+.fm-sl-fill{position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--brand-red, #B3202A)}
+.fm-sl-now{position:absolute; top:-6px; width:2px; height:18px; margin-left:-1px; background:var(--text)}   /* 지금 시각 */
+/* 동그라미 + 그 위 고른 시각 — 막대와 같은 안쪽 상자(.fm-sl-in, 좌우 14px 안) 기준 % 라 양 끝에서도 막대 끝과 맞음 */
+.fm-sl-in{position:absolute; left:14px; right:14px; top:0; bottom:0; pointer-events:none}
+.fm-sl-th{position:absolute; top:0; width:0; height:76px}
+.fm-sl-th b{position:absolute; left:0; top:0; transform:translateX(-50%); font-size:var(--t-head); font-weight:800; line-height:24px; white-space:nowrap; font-variant-numeric:tabular-nums}
+.fm-sl-th i{position:absolute; left:-14px; top:29px; width:28px; height:28px; border-radius:50%; background:#fff; border:3px solid var(--brand-red, #B3202A); box-sizing:border-box}
+.fm-sl-ticks{position:absolute; left:14px; right:14px; top:54px; height:18px}
+.fm-sl-ticks span{position:absolute; transform:translateX(-50%); font-size:var(--t-small); color:var(--text-3)}
+.fm-sl-go{flex:none; height:var(--t-btn2-h); padding:0 var(--s16); font-size:var(--t-body); font-weight:700}
+.fm-sl-go.hide{visibility:hidden}   /* 자리는 잡아 두고 보이기만(지금이면 숨김) */
 .fm-maps{display:grid; gap:var(--s24); align-items:start}
 .fm-fl{font-size:var(--fs-sub); font-weight:700; color:var(--text-3); margin:0 0 var(--s8)}
 .fm-grid{display:grid; grid-auto-rows:46px; gap:var(--s8)}   /* 칸은 두 줄 — 저층 5줄이 레드미 패드 2(앱 1170×731) 한 화면에(11-28) */
@@ -2920,8 +2931,6 @@ body.notoday .fm-hero .fm-big.primary{color:var(--text)}
 .fm-done.bad{color:var(--brand-red, #B3202A)}
 .fm-none.big{padding:var(--s32) 0; text-align:center; font-size:var(--t-body)}
 /* 자리 지도 — 시간 단추는 카드 머리(흰 바탕)로 */
-.fm-mhead{display:flex; align-items:center; gap:var(--s12); margin:0 0 var(--s12)}
-.fm-mhead .fm-h{margin:0; flex:none}
 
 
 /* ---- 11-28 3차(재아: 흰 바탕 위에 상자가 또 있는 게 보기 불편) — 첫 화면을 한 장으로 평평하게 ----
@@ -8262,21 +8271,64 @@ async function fmArrive(id){
     showToast(`${r.name} 손님 오심으로 바꿨습니다`, "되돌리기", function(){ markRes(id, before || "확정"); });
   }
 }
-/* 고를 수 있는 시각(분). 오늘은 맨 앞이 '지금'(null) */
-function fmTimes(d){
-  const dh = hoursFor(d); if(dh.closed) return [];
-  const open = toMin(dh.open), close = toMin(dh.close), out = [];
-  const today = d === todayStr(), now = toMin(nowHM());
-  if(today && now < close) out.push(null);
-  for(let m = Math.ceil(open / 60) * 60; m < close; m += 60) if(!today || m > now) out.push(m);
-  return out;
-}
-/* 지금 보는 시각(분) — 고른 게 없거나 목록에 없으면 첫 칸(오늘이면 지금) */
+/* 시각 고르기 = 끌어서 옮기는 막대(11-28 재아: 시간 칸 대신 '스크롤 포인터' — 동그라미를 끌면 그 시각의 자리로 지도가 바로 바뀜).
+   막대 = 그날 영업 시작 ~ 끝, 10분 단위. view.fmT = 고른 시각(분), null = 지금(오늘) · 영업 시작(다른 날) */
+function fmRange(d){ const dh = hoursFor(d); if(dh.closed) return null; const a = toMin(dh.open), b = toMin(dh.close); return b > a ? { a, b } : null; }
 function fmCurT(d){
-  const ts = fmTimes(d);
-  if(view.fmT != null && ts.indexOf(view.fmT) >= 0) return view.fmT;
-  if(ts[0] === null) return toMin(nowHM());
-  return ts.length ? ts[0] : toMin(hoursFor(d).open || "11:00");
+  const g = fmRange(d);
+  if(!g) return toMin(hoursFor(d).open || "11:00");
+  if(view.fmT != null && view.fmT >= g.a && view.fmT <= g.b) return view.fmT;
+  if(d === todayStr()) return Math.min(Math.max(toMin(nowHM()), g.a), g.b);
+  return g.a;
+}
+function fmIsNow(d){ return d === todayStr() && view.fmT == null; }
+function fmPct(g, T){ return Math.round((T - g.a) / (g.b - g.a) * 1000) / 10; }
+function fmSlider(d){
+  const g = fmRange(d); if(!g) return "";
+  const T = fmCurT(d), p = fmPct(g, T), today = d === todayStr(), nowM = toMin(nowHM());
+  let ticks = "";
+  for(let m = Math.ceil(g.a / 60) * 60; m <= g.b; m += 60) ticks += `<span style="left:${fmPct(g, m)}%">${m / 60 % 24}</span>`;
+  const nowMark = today && nowM >= g.a && nowM <= g.b ? `<i class="fm-sl-now" style="left:${fmPct(g, nowM)}%"></i>` : "";
+  return `<div class="fm-slw">
+      <div class="fm-sl" id="fm-sl" onpointerdown="fmDrag(event)">
+        <div class="fm-sl-tr"><i class="fm-sl-fill" id="fm-sl-fill" style="width:${p}%"></i>${nowMark}</div>
+        <div class="fm-sl-in"><div class="fm-sl-th" id="fm-sl-th" style="left:${p}%"><b id="fm-sl-t">${esc(minToHM(T))}</b><i></i></div></div>
+        <div class="fm-sl-ticks">${ticks}</div>
+      </div>
+      ${today ? `<button class="btn fm-sl-go ${fmIsNow(d) ? "hide" : ""}" id="fm-sl-go" onclick="view.fmT=null; render()">지금</button>` : ""}
+    </div>`;
+}
+/* 끌기 — 누른 곳으로 바로 가고, 손가락을 따라 10분씩. 지도만 다시 그림(막대는 그대로 두어 끌기가 끊기지 않게) */
+var FM_DRAG = null;
+function fmDrag(e){
+  const el = document.getElementById("fm-sl"); if(!el) return;
+  if(e && e.preventDefault) e.preventDefault();
+  FM_DRAG = { el:el, d:view.date };
+  try{ el.setPointerCapture(e.pointerId); }catch(x){}
+  fmDragX(e.clientX);
+  el.onpointermove = function(ev){ if(FM_DRAG) fmDragX(ev.clientX); };
+  el.onpointerup = el.onpointercancel = function(){ FM_DRAG = null; el.onpointermove = null; };
+}
+function fmDragX(x){
+  const tr = FM_DRAG.el.querySelector(".fm-sl-tr").getBoundingClientRect();
+  fmSlideP((x - tr.left) / tr.width);
+}
+/* 막대의 비율(0~1) → 시각. 점검(check_floormap)도 이것으로 */
+function fmSlideP(p){
+  const d = view.date, g = fmRange(d); if(!g) return;
+  p = Math.min(1, Math.max(0, p));
+  const T = Math.min(g.b, Math.max(g.a, Math.round((g.a + p * (g.b - g.a)) / 10) * 10));
+  if(T === fmCurT(d) && view.fmT != null) return;
+  view.fmT = T; fmRedraw();
+}
+function fmRedraw(){
+  const d = view.date, g = fmRange(d), body = document.getElementById("fm-mapbody");
+  if(!g || !body){ render(); return; }
+  const T = fmCurT(d), p = fmPct(g, T) + "%";
+  body.innerHTML = fmMapBody(d, T, fmIsNow(d));
+  const th = document.getElementById("fm-sl-th"), fill = document.getElementById("fm-sl-fill"), t = document.getElementById("fm-sl-t"), go = document.getElementById("fm-sl-go");
+  if(th) th.style.left = p; if(fill) fill.style.width = p; if(t) t.textContent = minToHM(T);
+  if(go) go.className = "btn fm-sl-go" + (fmIsNow(d) ? " hide" : "");
 }
 /* 칸 하나의 그 시각 상태 */
 function fmSeatState(x, d, T, dayRes){
@@ -8329,13 +8381,10 @@ function fmGuestRow(r){
       <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}</div></div>
     ${act}</div>`;
 }
-function renderFloorHome(d){
-  const s = store(), dayRes = s.reservations.filter(r=>r.date===d && holdsSeat(r));
-  const ts = fmTimes(d), T = fmCurT(d), isNow = d === todayStr() && (view.fmT == null || ts.indexOf(view.fmT) < 0) && ts[0] === null;
-  const dh = hoursFor(d);
-  const chips = ts.map(m=>{ const on = m === null ? isNow : (!isNow && m === T); return `<button class="${on?"on":""} ${m===null?"now":""}" onclick="view.fmT=${m===null?"null":m}; render()">${m===null ? "지금" : esc(minToHM(m))}</button>`; }).join("");
-  const floors = fmFloors(d);
-  const rest = roomsAt(d).filter(x=>!floors.some(f=>FM_GRID[f].at[x.id]));
+/* 지도 본문(층 · 칸 · 자리 정하기 전 · 뜻) — 끌 때는 이것만 다시 그림 */
+function fmMapBody(d, T, isNow){
+  const dayRes = store().reservations.filter(r=>r.date===d && holdsSeat(r));
+  const floors = fmFloors(d), rest = roomsAt(d).filter(x=>!floors.some(f=>FM_GRID[f].at[x.id]));
   /* 층마다 같은 크기 칸의 격자 — 층 폭은 열 수에 비례(1층 4열 : 저층 2열)라 두 층의 칸 크기가 같음 */
   const cols = floors.map(f=>`minmax(0,${FM_GRID[f].cols}fr)`).join(" ");
   const maps = floors.map(f=>{
@@ -8344,14 +8393,17 @@ function renderFloorHome(d){
   }).join("");
   const restHtml = rest.length ? `<div class="fm-rest">${rest.map(x=>fmTile(x, "", d, T, dayRes, isNow)).join("")}</div>` : "";
   const fl = fmFloating(dayRes, T);
-  const flHtml = fl.length ? `<div class="fm-float"><span>자리 정하기 전</span>${fl.map(r=>`<button onclick="openMark('${jsq(r.id)}')">${esc(r.time)} ${esc(r.name)} · ${esc(seatPlace(r))}</button>`).join("")}</div>` : "";
-  const ok = !dh.closed && floors.length;
-  const body = dh.closed ? `<div class="fm-closed">휴무입니다${dh.note ? ` · ${esc(dh.note)}` : ""}</div>`
-    : !floors.length ? `<div class="fm-closed">좌석 배치가 없습니다 — 타임라인으로 보세요</div>`
-    : `<div class="fm-maps" style="grid-template-columns:${cols}">${maps}</div>${restHtml}${flHtml}
+  const flHtml = fl.length ? `<div class="fm-float"><span>자리 정하기 전</span>${fl.map(r=>`<button onclick="openMark('${jsq(r.id)}')">${esc(r.time)} ${esc(r.name)}, ${esc(seatPlace(r))}</button>`).join("")}</div>` : "";
+  return `<div class="fm-maps" style="grid-template-columns:${cols}">${maps}</div>${restHtml}${flHtml}
        <div class="fm-lg"><span><i class="free"></i>빈 자리</span><span><i class="busy"></i>식사 중</span><span><i class="soon"></i>1시간 안에 오심</span><span><i class="tent"></i>잠정 자리</span></div>`;
-  /* 위 진홍 띠(fmHero)는 renderDash 가 세 화면 공통으로 붙임. 시간 단추는 지도 카드 머리에(이 화면에서만 쓰므로) */
-  return `<section class="card fm-main"><div class="card-b">${ok ? `<div class="fm-mhead"><span class="fm-h">이 시각 자리</span><div class="t-tabs fm-times">${chips}</div></div>` : ""}${body}</div></section>`;
+}
+function renderFloorHome(d){
+  const dh = hoursFor(d), floors = fmFloors(d), ok = !dh.closed && floors.length && fmRange(d);
+  const body = dh.closed ? `<div class="fm-closed">휴무입니다${dh.note ? `, ${esc(dh.note)}` : ""}</div>`
+    : !floors.length ? `<div class="fm-closed">좌석 배치가 없습니다 — 타임라인으로 보세요</div>`
+    : `<div id="fm-mapbody">${fmMapBody(d, fmCurT(d), fmIsNow(d))}</div>`;
+  /* 위 진홍 띠(fmHero)는 renderDash 가 세 화면 공통으로 붙임. 시각 막대는 지도 위(이 화면에서만 쓰므로) */
+  return `<section class="card fm-main"><div class="card-b">${ok ? fmSlider(d) : ""}${body}</div></section>`;
 }
 /* ============================================================
    변동 이력 — 사장님의 '파란 글씨' 습관을 옮긴 것
