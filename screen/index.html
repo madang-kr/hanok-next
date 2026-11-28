@@ -2857,7 +2857,9 @@ body.theme-hanok.notoday .fm-hero .fm-big.primary{color:var(--text)}
 .fm-t{display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; min-width:0; padding:5px 9px; border-radius:10px; text-align:left; overflow:hidden; font:inherit; color:var(--text); border:1px solid var(--border-strong); background:var(--surface)}
 .fm-t > span{flex:none}
 .fm-t .fm-n{font-size:14px; font-weight:700; line-height:1.25; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.fm-t .fm-g{font-size:12px; font-weight:600; line-height:1.3; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.fm-t .fm-g{display:flex; gap:4px; font-size:12px; font-weight:600; line-height:1.3; max-width:100%; white-space:nowrap}
+.fm-t .fm-gn{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis}   /* 이름만 줄어듦 */
+.fm-t .fm-g > .fm-x, .fm-t .fm-g > em{flex:none}
 .fm-t .fm-e{font-size:11px; line-height:1.3; color:var(--text-2); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .fm-t .fm-e em, .fm-t .fm-g em{font-style:normal; font-weight:700; color:var(--amber)}
 .fm-t .fm-x{font-weight:500; opacity:.75}
@@ -3010,6 +3012,9 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-t .fm-e.chg{color:var(--blue); font-weight:700}
 .clk-sum{margin:0 0 var(--s8); font-size:var(--t-body); color:var(--text-2)}
 .clk-sum b{color:var(--amber)}
+/* 예약 찾기 화면 — 위 큰 단추 줄(fmHero)이 있으니 화면 제목 띠는 숨김(나가기는 왼쪽 메뉴) */
+.shell.has-rail .topbar.page.pt-search{display:none}
+.shell.has-rail .fm-hero + .page-wrap{margin-top:var(--s16)}   /* 예약 찾기 — 단추 줄 아래 숨 쉴 자리 */
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -6332,7 +6337,7 @@ const ICON = {
   /* 10-17 누님: 아기의자·거동불편 표시 */
   /* 아기의자 = 아기 얼굴(누님 요청 예시가 👶1 — 의자 모양은 글자 크기에서 알아보기 어려웠음, 10-17 재아) */
   babychair:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 5c0-1.6 1.7-2.5 3-1.5"/><circle cx="9.2" cy="12.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="12.6" r="1.1" fill="currentColor" stroke="none"/><path d="M9.6 16.1c1.4 1.1 3.4 1.1 4.8 0"/></svg>',
-  wheel:'<svg viewBox="0 0 24 24"><circle cx="10" cy="4" r="1.6"/><path d="M10 7v6h6l2 5"/><path d="M10 10h5"/><path d="M7.5 11.5a5.5 5.5 0 1 0 8 6"/></svg>',
+  wheel:'<svg viewBox="0 0 24 24"><path d="M2 21h5v-4h4v-4h4v-4h4"/><path d="M15 2l6 6M21 2l-6 6"/></svg>',   /* 거동불편 = 계단에 ×(11-28 재아: 휠체어보다 '계단 안 됨' 이 바로 읽힘 — 1층 배치). 이름은 예전 그대로 wheel */
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
   copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
@@ -7491,12 +7496,12 @@ function renderStoreCore(){
   /* 8차-O(재아): 네이버 가져오기·빠른 입력은 팝업 시트가 아니라 화면 전체로 (view.form.page) */
   const pageForm = !!(view.form && view.form.page);
   const pageTitle = pageForm ? ({naver:"네이버 예약 가져오기", site:(view.form.only === "posts" ? "소식 올리기" : view.form.only === "notices" ? "팝업 올리기" : "홈페이지 관리"), staff:"워크시프트", guests:"손님 관리", owner:(DEV_EMBED ? "설정" : "사장님"), messages:"문자 관리", thanks:"감사 문자", smslog:"문자 기록", smsfree:"문자 보내기", search:"예약 찾기", noshow:"노쇼 관리", rate:"예약률 추이", devreq:(typeof DQ !== "undefined" && DQ && DQ.sec && DQ_SECS[DQ.sec]) || "개발자에게", closeday:"퇴근하기", export:"예약 내보내기", menus:"메뉴판", menu:"메뉴판 편집"}[view.form.type] || "빠른 입력") : "";
-  const body = pageForm ? `<div class="page-wrap${view.form.wide ? " wide" : ""}">${renderSheet()}</div>` : (view.tab==="settings" ? renderSettings : renderDash)();
+  const body = pageForm ? `${view.form.type === "search" && typeof railOn === "function" && railOn() ? fmHero(view.date) : ""}<div class="page-wrap${view.form.wide ? " wide" : ""}">${renderSheet()}</div>`   /* 11-28 재아: 예약 찾기 화면에서도 위 큰 단추 줄이 그대로 */ : (view.tab==="settings" ? renderSettings : renderDash)();
 
   return `
     <div class="shell ${typeof railOn === "function" && railOn() ? "has-rail" : ""}">
       ${typeof railOn === "function" && railOn() ? railHtml() : ""}   <!-- 11-28 왼쪽 메뉴(07b-floormap, DineONE 처럼 화면 높이 전체) — design 브랜치 시험 -->
-      ${pageForm ? `<header class="topbar page ${notodayView()?'notoday':''}"><div class="topbar-in">
+      ${pageForm ? `<header class="topbar page pt-${view.form.type} ${notodayView()?'notoday':''}"><div class="topbar-in">
         <button class="storename" onclick="goHomeScreen()" title="홈으로"><span class="sn-brand">HANOK</span></button>
         <div class="bar-mid"><span class="bdate static">${pageTitle}</span></div>
         <div class="bar-right">${view.form.type === "devreq" && typeof DQ !== "undefined" && DQ && DQ.sec ? `<button class="tvbtn icon b-pageback" onclick="DQ.sec=''; DQ.open=null; render()" title="개발자에게로" aria-label="개발자에게로 돌아가기">${ICON.back}</button>` : view.form.back ? `<button class="tvbtn icon b-pageback" onclick="closeSheet()" title="${view.form.back==="owner"?"사장님":view.form.back==="messages"?"문자":"손님 관리"}으로" aria-label="${view.form.back==="owner"?"사장님":view.form.back==="messages"?"문자":"손님 관리"}으로 돌아가기">${ICON.back}</button>` : (DEV_EMBED && view.form.type === "owner") ? "" : `<button class="tvbtn icon b-exit" onclick="closeSheet()" title="닫기" aria-label="닫기">✕</button>`}</div>
@@ -8205,7 +8210,7 @@ function fmClockFn(){ return "openClock()"; }
 /* 큰 단추 — 아이콘보다 글자로, 크게. 권한은 원래 단추와 같음(예약 받기 · 오셨어요 = 예약 고칠 수 있는 사람) */
 function fmActs(d){
   /* 11-28 재아: 다른 날을 볼 때는 단추 넷 대신 '오늘로' 하나(그 단추들은 오늘 쓰는 것) — 왼쪽 메뉴의 '오늘로' 는 뺌 */
-  if(d !== todayStr()) return `<div class="fm-acts"><button class="btn primary fm-big" onclick="goToday()">오늘로</button></div>`;
+  if(d !== todayStr()) return `<div class="fm-acts"><button class="btn primary fm-big" onclick="goToday()">오늘로 돌아가기</button></div>`;
   const clk = fmClockFn();
   return `<div class="fm-acts">
       ${canEditRes() ? `<button class="btn primary fm-big" onclick="openWizard('${jsq(d)}')">예약 등록</button>` : ""}
@@ -8238,7 +8243,8 @@ function railHtml(){
     ${it("홈", "fmGo('map')", home && h === "map")}
     ${it("타임라인", "fmGo('time')", home && h === "time")}
     ${it("예약 목록", "fmGo('list')", home && h === "list")}
-    ${it("예약 찾기", "openSearch()", f && f.type === "search")}
+    ${it("예약 찾기", "openSearch()", f && f.type === "search" && !view.searchGuest)}
+    ${it("손님 찾기", "openSearch(true)", f && f.type === "search" && !!view.searchGuest)}   <!-- 11-28 재아: 예약 찾기 · 손님 찾기를 다른 탭으로 -->
     <!-- 11-28 재아(4차): 홈페이지 예약 · 손님 관리 · 사장님은 '관리자'(매니저 이상) 아래로 접어 둠. 누르면 아래로 펼침.
          안에 든 것은 원래 권한 그대로(홈페이지 예약 = canSeeReqs · 손님 관리 · 사장님 = 사장). 근무표 · 내 근무는 더보기 -->
     </div>
@@ -8408,7 +8414,7 @@ function fmTile(x, pos, d, T, dayRes, isNow){
     const notYet = isNow && r.status === "확정" && toMin(nowHM()) > toMin(r.time) + 10;   /* 시작 10분이 지났는데 '방문' 이 아직 */
     /* 칸은 두 줄(이름 / 손님 · 끝 시각) — 저층 5줄을 레드미 패드 2 한 화면에 넣으려고 칸을 낮춤(11-28) */
     return `<button class="fm-t busy ${fmMood(r)}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${pinned(r)}
-      <span class="fm-g">${esc(r.name)} ${notYet ? `<em>도착 전</em>` : `<span class="fm-x">~${esc(end)}</span>`}</span></button>`;   /* 좁은 칸 — 도착 전이면 끝 시각 대신 그것만 */
+      <span class="fm-g"><span class="fm-gn">${esc(r.name)}</span>${notYet ? `<em>도착 전</em>` : `<span class="fm-x">~${esc(end)}</span>`}</span></button>`;   /* 11-28 재아: 이름이 길면 이름만 … 으로, 시각 · 도착 전은 안 잘림 */   /* 좁은 칸 — 도착 전이면 끝 시각 대신 그것만 */
   }
   if(st.blk) return `<div class="fm-t off" style="${pos}">${name}<span class="fm-e">사용 중지</span></div>`;
   const r = st.next;
@@ -18673,7 +18679,7 @@ function copyLogs(){
 /* ---------- 예약 검색 · 노쇼 관리 ----------
    10-03 정리: 15-sheets.js 에서 옮김(내용은 그대로). */
 function openNoshow(back){ view.form={type:"noshow", page:!!back, back:back||""}; render(); window.scrollTo(0,0); }
-function openSearch(){ view.form={type:"search", page:(typeof railOn === "function" && railOn())};   /* 11-28 재아: 태블릿 · PC 는 팝업 말고 화면(왼쪽 메뉴 그대로) */ view.searchGuest=false; view.searchOpen=null; view.searchQ=""; render(); }   /* 열 때는 늘 예약 검색부터 · 지난 검색어는 비움(10-13 재아) */
+function openSearch(guest){ view.form={type:"search", page:(typeof railOn === "function" && railOn())};   /* 11-28 재아: 태블릿 · PC 는 팝업 말고 화면(왼쪽 메뉴 그대로) · guest = 손님 찾기 탭 */ view.searchGuest=guest === true; view.searchOpen=null; view.searchQ=""; render(); }   /* 열 때는 늘 예약 검색부터 · 지난 검색어는 비움(10-13 재아) */
 /* ---------- 예약 검색 ----------
    전화 응대 중 "지난주에 예약한 OOO인데요"를 찾기 위한 화면입니다. */
 /* ---------- 검색 (09-24 재아 개편) ----------
@@ -18758,7 +18764,7 @@ function sheetSearch(){
   var q = view.searchQ || "", guest = !!view.searchGuest;
   return sheetHead(guest ? "손님 검색" : "예약 검색") +
     '<div class="sq-row"><input id="search-q" value="' + esc(q) + '" placeholder="' + (guest ? "이름, 다른 이름, 전화번호, 손님 메모 중 검색" : "이름, 전화, 메모, 요청사항 중 검색") + '" autofocus oninput="setSearchQ(this.value)" autocomplete="off">' +
-    '<button class="sq-mode' + (guest ? ' on' : '') + '" onclick="toggleSearchGuest()" aria-pressed="' + guest + '" title="' + (guest ? "예약으로 찾기" : "손님으로 찾기") + '" aria-label="손님으로 찾기">' + ICON.person + '</button></div>' +
+    (view.form && view.form.page ? '' : '<button class="sq-mode' + (guest ? ' on' : '') + '" onclick="toggleSearchGuest()" aria-pressed="' + guest + '" title="' + (guest ? "예약으로 찾기" : "손님으로 찾기") + '" aria-label="손님으로 찾기">' + ICON.person + '</button>') + '</div>' +
     '<div class="card searchbox">' + searchResults() + '</div>';
 }
 function setSearchQ(v){
