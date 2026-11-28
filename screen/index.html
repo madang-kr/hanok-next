@@ -2996,8 +2996,8 @@ button.fm-t:active{filter:brightness(.92)}
 .pg-search .searchbox .rowitem{background:transparent; border-radius:0; border:none; border-bottom:1px solid var(--border)}   /* 결과 줄도 회색 띠 대신 선 */
 /* 칸 · 줄의 아기의자 · 거동불편 표시(specialIcons) — 이름 옆 작게 */
 .fm-n .sp-ic, .fm-r1 .sp-ic{display:inline-flex; align-items:center; margin-left:4px; font-size:11px; font-weight:700; vertical-align:-1px}
-.fm-n .sp-ic svg, .fm-r1 .sp-ic svg{width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2.2}   /* 거동불편 계단 — 작으면 안 읽혀 크게(11-28). 더 굵으면 선이 뭉침 */
-.fm-r1 .sp-ic svg{width:20px; height:20px}
+.fm-n .sp-ic svg, .fm-r1 .sp-ic svg{width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:2.6}   /* 거동불편 계단 — 고정 핀(13) · VIP 글씨와 같은 크기로(11-29 재아: 17은 너무 큼). 작아진 만큼 선을 조금 굵게 */
+.fm-r1 .sp-ic svg{width:15px; height:15px}
 /* 칸의 VIP · VVIP(fmTierMark) — 진홍 작은 글씨 */
 .fm-n .fm-v{margin-left:4px; font-size:10px; font-weight:800; letter-spacing:.02em; color:var(--brand-hi, #FFFFFF)}
 .fm-t:not(.busy) .fm-n .fm-v{color:var(--brand, #23272E)}
@@ -4403,7 +4403,7 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   /* 10차(11-29 재아) */
   /* 경로: 왼쪽 세로 한 줄(높이 68), 오른쪽 전화번호 · 그 아래 손님 카드 · 네이버 갈래 / 기타 경로 칸 */
   .wz-split .st-0 > .srcgrid{grid-template-columns:1fr!important; grid-row:1 / span 2; gap:8px}
-  .wz-split .st-0 .srccell{min-height:68px}
+  .wz-split .st-0 .srccell{min-height:68px; padding:0 var(--s16)}   /* 11-29: 원래 위아래 여백(32+32)이 남아 높이 68 안에 글자 자리가 4px — 글자가 잘렸음 */
   .wz-split .st-0 > .wz-ph0{grid-column:2; grid-row:1}
   .wz-split .st-0 > .naver-how, .wz-split .st-0 > .src-detail{grid-column:2; grid-row:2; margin-top:var(--s8)}
   .wz-cc{display:flex; flex-direction:column; gap:2px; padding:var(--s12) 0 0}
