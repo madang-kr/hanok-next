@@ -4430,7 +4430,27 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   /* 룸 · 홀 칸도 다른 고르기 칸과 같게(옅은 회색 면 · 고르면 검정 · 높이 80) */
   .st-3 .seat-main button{min-height:80px; border:none; background:#F2F3F5; box-shadow:none; border-radius:16px; font-size:var(--t-head); font-weight:800}
   .st-3 .seat-main button.on{background:var(--text); color:#fff}
+  /* 11차(11-29 재아) */
+  /* 시각 칸: 위아래 여백을 좌우 여백만큼(40 → 30). '접수 시간 외' 칸도 같은 규격(전엔 크고 두 줄) */
+  .wz-split .wz-time .hcell.big, .wz-split .wz-time .hmore .hcell{min-height:0; height:30px; padding:0 2px; justify-content:center; border-radius:10px}
+  .wz-split .wz-time .hcell .hn{display:none}   /* 칸 아래 작은 글(룸 N · 홀 가능 등) — 30 높이엔 안 들어감. 안 되는 시각은 글자색 · 누르면 경고 */
+  .wz-split .wz-time .hmore .hgrid{grid-template-columns:repeat(auto-fill, minmax(50px, 1fr)); gap:8px}
+  .wz-split .wz-time .hmore .hcell .hh{font-size:15px; font-weight:700; line-height:20px}
+  /* 인원: 직접 입력이면 단추 여섯 칸 자리에 −/＋ */
+  .st-2 > .pgrid.p-custom{display:flex; align-items:center; justify-content:center; background:#F2F3F5; border-radius:16px}
+  .st-2 > .pgrid.p-custom .bigstep{border:none; background:none; gap:var(--s24)}
+  .st-2 > .pgrid.p-custom .bigstep button{width:64px; height:64px; border:none; border-radius:50%; background:#fff; font-size:28px}
+  .st-2 > .pgrid.p-custom .bigstep .v span{font-size:40px; font-weight:800}
+  /* 코스: 미정은 왼쪽 작은 체크 칸, 합계는 오른쪽 */
+  .course-inline .ci-foot{justify-content:space-between}
+  .course-inline .ci-und{display:flex; align-items:center; gap:var(--s8); font-size:var(--t-note); color:var(--text-2); font-weight:600}
+  .course-inline .ci-und input{width:20px; height:20px; margin:0}
+  .course-inline .course-total{flex:none; text-align:right; font-size:var(--t-body)}
+  /* 시계 · 책 · 돋보기 아이콘: 선이 만나는 곳을 둥글게(각지면 시계 바늘 이음매가 끊겨 보였음) */
+  .wzs-tools svg{stroke-linecap:round; stroke-linejoin:round}
+  .st-2 > .pmore.on{background:var(--text); color:#fff}   /* 직접 입력 중 — 다시 누르면 단추로 */
 }
+
 /* 예약 등록 위에 뜬 찾기 · 예약 상세 창(16-wizard wzFind) — 예약 등록(z 60) 위로 */
 .overlay.over-wz{z-index:62}
 /* ============================================================
@@ -19893,7 +19913,7 @@ function weekHourRange(dateStr){
   if(open >= close){ open = 11*60; close = 22*60; }   /* 전부 휴무인 주 — 기본 범위 */
   return { open:open, close:close };
 }
-function wzPickDate(d){ WZ.date=d; render(); }
+function wzPickDate(d){ if(WZ.date !== d) WZ.showAllSlots = false; WZ.date=d; render(); }   /* 11-29 재아: '접수 시간 외' 를 펼쳐 둬도 다른 날짜를 누르면 다시 접힘 */
 function wzMonth(n){
   const [y,m]=WZ.calMonth.split("-").map(Number);
   const d=new Date(y,m-1+n,1);
@@ -19982,7 +20002,7 @@ function afterRender(){
     }, 60);
   }
   if(phoneEl){
-    phoneEl.oninput = (ev)=>{ fmtPhone(phoneEl, ev); WZ.phone = phoneEl.value; wzRefreshNext(); const slot = document.querySelector(".ns-slot"); if(slot) slot.innerHTML = document.querySelector(".wz-ph0") ? wzCustCard() : noshowHint(); wzCustAuto(); };   /* 손님 정보는 번호를 치는 대로 */
+    phoneEl.oninput = (ev)=>{ fmtPhone(phoneEl, ev); WZ.phone = phoneEl.value; wzRefreshNext(); const slot = document.querySelector(".ns-slot"); if(slot) slot.innerHTML = isMobile() ? noshowHint() : wzCustCard(); wzCustAuto(); };   /* 손님 정보는 번호를 치는 대로 */
   }
 
   const rail = document.getElementById("mrail");
@@ -20012,19 +20032,24 @@ function wzStepPeople(){
     `<button class="ptile ${WZ.people===n&&!WZ.customPeople?'on':''}" onclick="wzPeople(${n})">
       <span class="pn">${n}</span><span class="pu">명</span></button>`).join("");
   const cur = WZ.people||0;
+  /* 11-29 재아(태블릿): '직접 입력' 을 누르면 2~7 단추 여섯 칸 자리에 −/＋ 가 들어감(다시 누르면 단추로) */
+  const tab = !isMobile(), big = tab && WZ.customPeople;
   return `
-    <div class="pgrid">${tiles}</div>
-    <button class="pmore ${WZ.customPeople?'on':''}" onclick="wzCustom()">직접 입력</button>
-      <div class="bigstep ${WZ.customPeople?'':'hold'}">
+    ${big ? `<div class="pgrid p-custom"><div class="bigstep">
+        <button onclick="wzAdj('people',-1)" aria-label="총 인원 한 명 줄이기">−</button>
+        <div class="v"><span>${WZ.people||8}</span><small>명</small></div>
+        <button onclick="wzAdj('people',1)" aria-label="총 인원 한 명 늘리기">＋</button></div></div>` : `<div class="pgrid">${tiles}</div>`}
+    <button class="pmore ${WZ.customPeople?'on':''}" onclick="${tab && WZ.customPeople ? "wzCustomOff()" : "wzCustom()"}">직접 입력</button>
+      ${tab ? "" : `<div class="bigstep ${WZ.customPeople?'':'hold'}">
         <button onclick="wzAdj('people',-1)" aria-label="총 인원 한 명 줄이기" ${WZ.customPeople?'':'tabindex="-1"'}>−</button>
         <div class="v"><span>${WZ.people||8}</span><small>명</small></div>
         <button onclick="wzAdj('people',1)" aria-label="총 인원 한 명 늘리기" ${WZ.customPeople?'':'tabindex="-1"'}>＋</button>
-      </div>
+      </div>`}
     ${wzKidRow("kids", "어린이", kidsOf(WZ))}
     ${wzKidRow("babies", "영유아", babiesOf(WZ))}
     ${isMobile() ? "" : (WZ.chairsOn || (WZ.chairsSet && WZ.chairs) ? wzKidRow("chairs", "유아의자", wzChairs(), "개")
       : `<button class="chair-need" onclick="WZ.chairsOn=true; WZ.chairsSet=true; WZ.chairs=0; render()">유아의자가 필요해요</button>`)}   <!-- 11-29 재아: 유아의자는 인원 받을 때 — 누르면 0개부터 -->
-    <div class="ptotal">${cur ? `총 <b>${cur}명</b>${pplDetail({people:cur, infants:WZ.infants, babies:WZ.babies})}` : ""}</div>`;
+    <div class="ptotal">${cur ? `총&nbsp;<b>${cur}명</b>${pplDetail({people:cur, infants:WZ.infants, babies:WZ.babies})}` : ""}</div>`;
 }
 /* 아기의자 수 — 손대기 전에는 영유아 수를 따라감(10-17 재아: 기본 = 영유아 수, 요청사항 단계에서 고침) */
 function wzChairs(){ return WZ.chairsSet ? (WZ.chairs || 0) : babiesOf(WZ); }
@@ -20045,6 +20070,7 @@ function wzPeople(n){
   WZ.people=n; WZ.customPeople=false;
   render();
 }
+function wzCustomOff(){ WZ.customPeople=false; if(WZ.people > 7) WZ.people = 0; render(); }   /* 직접 입력을 다시 누르면 단추로 — 8명 이상이었으면 비움 */
 function wzCustom(){ WZ.customPeople=true; if(!WZ.people || WZ.people < 8) WZ.people=8; render(); }   /* 7명을 눌러 뒀어도 8부터 — 2~7명은 단추(09-25 재아) */
 function wzAdj(k,d){
   /* 막지 않습니다 — 이상한 값은 빨갛게 보여 주고 사장이 판단합니다 */
@@ -20339,7 +20365,7 @@ function wzStepGuest(){
                onfocus="wzPhoneNone(false); phonePre(this)" onblur="phoneBlur(this)">
         <button class="nonebtn sm warn ${WZ.phoneNone?'on':''}" onclick="wzPhoneNone()">번호 없음</button>
       </div>
-      <div class="ns-slot">${noshowHint()}</div>
+      <div class="ns-slot">${isMobile() ? noshowHint() : wzCustCard()}</div>   <!-- 11-29 재아: 경로 단계 카드와 같게 -->
     </div>
     `;
 }
@@ -20630,9 +20656,14 @@ function wzStepMenu(){
     ${WZ.courseOpen?renderCourse():""}`;
 }
 function wzMenu(v){
+  const was = WZ.menuType;
   WZ.menuType = v;
-  if(v==="코스"){ WZ.courseOpen = isMobile(); render(); return; }   /* 태블릿은 팝업 없이 이 화면 안에(renderCourse(true)) */
+  if(v==="코스"){
+    /* 11-29 재아(태블릿): 이미 고른 코스·세트를 다시 누르면 처음부터(초기화 단추 대신) */
+    if(!isMobile() && was==="코스"){ WZ.courses = {}; WZ.courseUndecided = false; }
+    WZ.courseOpen = isMobile(); render(); return; }   /* 태블릿은 팝업 없이 이 화면 안에(renderCourse(true)) */
   WZ.courses = {}; WZ.courseOpen = false;
+  if(!isMobile()){ render(); return; }   /* 11-29 재아(태블릿): 바로 넘어가지 않음 — '다음' 을 직접 */
   wzAutoNext();
 }
 /* 코스 팝업의 '완료' — 마법사에서는 코스 인원이 맞으면 바로 예약자 단계로 */
@@ -20722,9 +20753,8 @@ function renderCourse(inline){
   if(inline){
     const n = courseCount(), ad = adultCount(W.people, W.infants), short = n>0 && n<ad, over = n>ad;
     return `<div class="course-inline">${rows}
-      <div class="ci-foot"><button class="undecided ${W.courseUndecided?'on':''}" onclick="toggleUndecided()">코스·세트 미정</button>
-      <div class="course-total ${short||over||courseWarns().length?'bad':''}">선택 합계 <b>${n}</b>명${W.people?` / 성인 ${ad}명`:""}${short?` · 성인보다 ${ad-n}명 적음`:""}${over?` · 성인보다 ${n-ad}명 많음`:""}</div>
-      ${n || W.courseUndecided ? `<button class="linkbtn" onclick="resetCourse()">초기화</button>` : ""}</div></div>`;
+      <div class="ci-foot"><label class="ci-und"><input type="checkbox" ${W.courseUndecided?'checked':''} onchange="toggleUndecided()"> 코스·세트 미정</label>
+      <div class="course-total ${short||over||courseWarns().length?'bad':''}">합계 <b>${n}</b>개${W.people?` / ${ad}명 (${store().settings.minCountAdultsOnly===false?'총 인원':'성인'} 기준)`:""}</div></div></div>`;   /* 11-29 재아: 초기화 단추 뺌(코스·세트를 다시 누르면 처음부터) · 미정은 튀지 않게 체크 칸으로 */
   }
   return `
     <div class="overlay" onclick="closeCourse()">
