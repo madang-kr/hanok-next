@@ -7976,7 +7976,8 @@ function fmSeatState(x, d, T, dayRes){
    예약 등록 좌석표(SEAT_MAP, 비례 배치)는 그대로 두고 여기서만 [열, 줄] 로 줄 맞춰 놓음. 여기 없는 새 좌석은 지도 아래 칸으로 */
 const FM_GRID = {
   "1층":{ cols:4, at:{ t23a:[0,0], t22:[0,1], t21:[0,2], t23b:[1,0], t24:[1,1], t25:[1,2], r2:[2,0], r3:[2,1], r4:[2,2], r1:[3,0] } },
-  "저층":{ cols:2, at:{ tyb:[0,0], thd:[0,1], ths1:[0,2], ths2:[0,3], thy:[0,4], the:[0,5], r7:[1,0], r6:[1,1], r5:[1,2], r8:[1,3] } }
+  /* 저층 홀 6칸은 3칸씩 두 기둥 — 한 기둥 6줄이면 레드미 패드 2(앱 1170×731, 확대 1.35 → 높이 540 남짓)에서 아래 두 줄이 잘렸음(11-28) */
+  "저층":{ cols:3, at:{ tyb:[0,0], thd:[0,1], ths1:[0,2], ths2:[1,0], thy:[1,1], the:[1,2], r7:[2,0], r6:[2,1], r5:[2,2], r8:[2,3] } }
 };
 function fmFloors(d){ const all = roomsAt(d); return Object.keys(FM_GRID).filter(fl=>all.some(x=>FM_GRID[fl].at[x.id])); }
 function fmTile(x, pos, d, T, dayRes, isNow){
