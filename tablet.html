@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>태블릿 미리 보기 · next</title>
+<!-- PC 에서 태블릿 화면을 정확한 크기로 보기(11-28 재아: F12 로 보면 개발자 도구 창이 폭을 먹어 휴대폰판 ↔ 태블릿판을 오가며 깨져 보였음).
+     앱(같은 주소의 /)을 고른 크기의 iframe 으로 띄우고 창에 맞게 통째로 줄여 보여 줌 — 앱 안에서는 진짜 그 크기 화면.
+     publish_next.py 가 next 에만 tablet.html 로 올림. 실서비스 · test 에는 없음. 로그인은 같은 주소라 그대로 이어짐 -->
+<style>
+  html,body{margin:0; height:100%; background:#1B1E24; color:#E4E8EE; font:14px/1.4 -apple-system,"Malgun Gothic",sans-serif}
+  .bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 14px; background:#0F1115}
+  .bar b{margin-right:6px}
+  .bar button{border:1px solid #3A404B; background:#22262E; color:#E4E8EE; border-radius:8px; padding:7px 12px; font:inherit; cursor:pointer}
+  .bar button.on{background:#2563EB; border-color:#2563EB; color:#fff}
+  .bar .sp{flex:1}
+  .bar small{color:#9AA3B0}
+  .stage{position:relative; height:calc(100% - 56px); overflow:hidden}
+  .dev{position:absolute; left:50%; top:16px; transform-origin:top center; border-radius:18px; background:#000; padding:14px; box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  iframe{display:block; border:0; background:#fff; border-radius:6px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>태블릿 미리 보기</b>
+  <span id="sizes"></span>
+  <span class="sp"></span>
+  <small id="info"></small>
+  <button onclick="document.getElementById('f').contentWindow.location.reload()">새로고침</button>
+</div>
+<div class="stage" id="stage"><div class="dev" id="dev"><iframe id="f" src="/"></iframe></div></div>
+<script>
+  var SIZES = [["갤럭시탭 가로", 1280, 800], ["갤럭시탭 세로", 800, 1280], ["아이패드 가로", 1180, 820], ["휴대폰", 390, 844]];
+  var cur = 0; try{ cur = +localStorage.getItem("next_tablet_size") || 0; }catch(e){}
+  if(!SIZES[cur]) cur = 0;
+  function fit(){
+    var s = SIZES[cur], f = document.getElementById("f"), dev = document.getElementById("dev"), st = document.getElementById("stage");
+    f.style.width = s[1] + "px"; f.style.height = s[2] + "px";
+    var k = Math.min(1, (st.clientWidth - 40) / (s[1] + 28), (st.clientHeight - 32) / (s[2] + 28));
+    dev.style.transform = "translateX(-50%) scale(" + k + ")";
+    document.getElementById("info").textContent = s[1] + " × " + s[2] + " · " + Math.round(k * 100) + "% 로 줄여 보는 중";
+  }
+  function pick(i){ cur = i; try{ localStorage.setItem("next_tablet_size", i); }catch(e){} draw(); fit(); }
+  function draw(){ document.getElementById("sizes").innerHTML = SIZES.map(function(s, i){ return '<button class="' + (i === cur ? "on" : "") + '" onclick="pick(' + i + ')">' + s[0] + '</button>'; }).join(" "); }
+  window.addEventListener("resize", fit); draw(); fit();
+</script>
+</body>
+</html>
