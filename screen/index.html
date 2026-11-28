@@ -4206,6 +4206,25 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .st-2 .infant{background:transparent; border:none; border-bottom:1px solid var(--border); border-radius:0}
   .st-2 .pmore{background:var(--surface)}
   .st-6 > .wz-review{background:transparent; border:none; border-left:1px solid var(--border); border-radius:0; box-shadow:none}
+  /* 위 띠(11-28 재아): 먹색 띠 · ✕ 만(테두리 없음) · 단계는 번호 동그라미만(이름 글자 없음) · 고른 것은 알약 대신 #해시태그 글씨 · 예약 현황은 맨 오른쪽 */
+  .wz-top{background:var(--brand, #23272E); border-bottom:none; color:#fff; min-height:60px; padding:var(--s8) var(--s16) var(--s8) var(--s8); flex-wrap:nowrap}
+  .wz-back{border:none; background:none; color:#fff; font-size:26px; font-weight:400; line-height:1; width:48px; height:48px; padding:0}
+  .wz-steps{flex:none; gap:6px}
+  .wz-dot{padding:6px 4px}
+  .wz-dot .l{display:none}
+  .wz-dot .n{width:30px; height:30px; font-size:15px; font-weight:800; background:transparent; color:rgba(255,255,255,.55); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+  .wz-dot.past .n{background:rgba(255,255,255,.22); color:#fff; box-shadow:none}
+  .wz-dot.on .n{background:#fff; color:var(--brand, #23272E); box-shadow:none}
+  .wz-dot:disabled{opacity:1}
+  .wz-sum{flex:1; min-width:0; gap:var(--s12); align-items:center; justify-content:flex-end; overflow:hidden}
+  .wz-sum span{flex:none; background:none; border:none; border-radius:0; padding:0; color:#fff; font-size:var(--t-body); font-weight:700; white-space:nowrap}
+  .wz-sum span::before{content:"#"; opacity:.55; margin-right:1px}
+  .wz-sum .wz-sched{order:99; flex:none; margin-left:var(--s8); height:40px; padding:0 var(--s16); border:none; border-radius:var(--t-radius); background:#fff; color:var(--brand, #23272E); font-size:var(--t-body); font-weight:800}
+  /* 코스 · 세트 선택 창 — 묶음(저녁 · 평일 점심 · 주말 점심)을 두 칸으로, '완료' 까지 한 화면에 */
+  .sheet.sheet-course{max-width:860px; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:var(--s24); align-content:start}
+  .sheet-course > .sheet-h, .sheet-course > .undecided, .sheet-course > .course-total, .sheet-course > .sheet-actions{grid-column:1 / -1}
+  .sheet-course .citem{min-height:44px; padding-top:0; padding-bottom:0}
+  .sheet-course .undecided{min-height:44px; padding:0}
 }
 /* ============================================================
    12. 구형 브라우저 폴백 — 반드시 @supports 안에 둡니다
@@ -19164,7 +19183,7 @@ function renderWizard(){
         <span>${WZ.step+1} / ${WZ_LABELS.length}</span>
         <button id="wz-fwd" onclick="wzGo(${WZ.step+1})" ${canNext&&!last?"":"disabled"} aria-label="다음 단계">&rsaquo;</button>
       </div>
-      ${wzSchedBtn()}` : `<button class="wz-back" onclick="closeWizard()">✕ 닫기</button>   <!-- '이전' 은 단계 점으로(재아). 입력이 있으면 닫을 때 확인창 -->
+      ${wzSchedBtn()}` : `<button class="wz-back" onclick="closeWizard()" aria-label="닫기">${m ? "✕ 닫기" : "✕"}</button>   <!-- '이전' 은 단계 점으로(재아). 입력이 있으면 닫을 때 확인창 -->
       <div class="wz-steps">${dots}</div>`}
       <div class="wz-sum">${m ? "" : wzSchedBtn()}${wzSummary()}</div>
     </header>
@@ -20415,7 +20434,7 @@ function renderCourse(){
     </div>`).join("");
   return `
     <div class="overlay" onclick="closeCourse()">
-      <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet sheet-course" onclick="event.stopPropagation()">   <!-- sheet-course: 태블릿 새 디자인(12f)이 묶음을 두 칸으로 — 레드미에서 '완료' 가 화면 밖이었음(11-28) -->
         <div class="sheet-h"><h2>코스·세트 선택</h2>
           <button class="x" onclick="closeCourse()" aria-label="닫기">×</button></div>
                 ${rows}
