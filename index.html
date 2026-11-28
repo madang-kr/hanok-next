@@ -4264,6 +4264,40 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .st-3 .seat-detail-toggle{display:inline-block; width:auto; border:none; background:none; padding:var(--s8) 0; font-size:var(--t-body); font-weight:700; color:var(--text-2); text-decoration:underline; text-underline-offset:4px}
   /* 5 예약자: 입력 칸 크게(어르신이 누르고 읽기 쉽게) */
   .st-5 input{height:56px; font-size:var(--t-head)}
+  /* 4차(11-28 재아): 위 띠 대신 홈처럼 왼쪽 먹색 판(.wzs) — 단계 이름 + 고른 값을 세로로, 누르면 그 단계. 오른쪽(.wz-main)은 질문 · 칸 · [이전 · 다음] */
+  .wz.wz-split{flex-direction:row}
+  .wzs{flex:none; width:200px; display:flex; flex-direction:column; background:var(--brand, #23272E); color:#fff; padding:var(--s8) var(--s8) 0; box-sizing:border-box; overflow:hidden}
+  .wzs-top{display:flex; align-items:center; gap:var(--s4); height:48px; margin:0 0 var(--s8)}
+  .wzs-top .wz-back{border:none; background:none; color:#fff; font-size:24px; line-height:1; width:44px; height:44px; padding:0}
+  .wzs-top span{font-size:var(--t-note); color:rgba(255,255,255,.6)}
+  .wzs-steps{display:flex; flex-direction:column; gap:2px}
+  .wzs-it{position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-height:50px; padding:6px var(--s12); border:none; border-radius:8px; background:none; color:#fff; font:inherit; text-align:left; -webkit-tap-highlight-color:transparent}
+  .wzs-it .k{font-size:var(--t-small); color:rgba(255,255,255,.55)}
+  .wzs-it .v{font-size:var(--t-note); font-weight:700; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:20px}
+  .wzs-it.on{background:rgba(255,255,255,.12)}
+  .wzs-it.on::before{content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:0 2px 2px 0; background:#fff}
+  .wzs-it.on .v{color:rgba(255,255,255,.85); font-weight:400}
+  .wzs-it:disabled{opacity:.35}
+  .wzs-it:not(.on):not(.past) .v:empty{display:none}
+  .wzs-sched{margin-top:auto; display:flex; align-items:center; gap:var(--s8); height:56px; padding:0 var(--s12); border:none; border-top:1px solid rgba(255,255,255,.1); background:none; color:#fff; font:inherit; font-size:var(--t-note); font-weight:700}
+  .wzs-sched svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8}
+  .wz-main{flex:1; min-width:0; display:flex; flex-direction:column; background:var(--surface)}
+  .wz-main .wz-body{max-width:none}
+  .wz-split .wz-time .mhead{display:none}   /* 고른 시각은 왼쪽 판에 보임 — 오른쪽이 좁아져 넘쳤음 */
+  .wz-split .wz-step1{grid-template-columns:270px minmax(0, 1fr)}
+  .wz-split .wz-time .hours-line{display:flex; flex-wrap:wrap; gap:2px var(--s12); height:auto; font-size:var(--t-small); line-height:18px}
+  .wz-split .wz-time .hours-line .hl-c{overflow:visible; text-overflow:clip; border:none!important; text-align:left; font-weight:700}
+  .wz-split .wz-time .hours-line .hl-c i{margin-right:4px}
+  .wz-split .wz-q{padding-top:var(--s12)}
+  /* 요청사항 단계의 '확인' 요약은 왼쪽 판과 같은 내용이라 뺌 — 입력 칸만 한 줄로 넓게 */
+  .wz-split .st-6{display:block}
+  .wz-split .st-6 > .wz-review{display:none}
+  .wzs-it .v{white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:keep-all; overflow-wrap:anywhere}   /* 긴 값(이름 · 전화)은 두 줄까지 */
+  .wzs-it .v{white-space:pre-line}
+  .wzs-it{min-height:46px; padding-top:4px; padding-bottom:4px}
+  .wzs-it .v{-webkit-line-clamp:1}
+  .wzs-it:nth-child(6) .v{-webkit-line-clamp:2}   /* 예약자만 이름 / 전화 두 줄 */
+  .wzs-steps{flex:1 1 auto; min-height:0; overflow:hidden}
 }
 /* ============================================================
    12. 구형 브라우저 폴백 — 반드시 @supports 안에 둡니다
@@ -19212,20 +19246,9 @@ function renderWizard(){
   const last = WZ.step===LAST_STEP;
   const m = isMobile();
 
-  return `
-  <div class="wz" role="dialog" aria-modal="true" aria-labelledby="wz-title">
-    <header class="wz-top ${m?'m':''}">
-      ${m ? `<!-- 폰: 닫기는 글자, 단계는 화살표로 오감(11-05 재아) -->
-      <button class="wz-close" onclick="closeWizard()">닫기</button>
-      <div class="wz-nav">
-        <button onclick="wzGo(${WZ.step-1})" ${WZ.step===0?"disabled":""} aria-label="이전 단계">&lsaquo;</button>
-        <span>${WZ.step+1} / ${WZ_LABELS.length}</span>
-        <button id="wz-fwd" onclick="wzGo(${WZ.step+1})" ${canNext&&!last?"":"disabled"} aria-label="다음 단계">&rsaquo;</button>
-      </div>
-      ${wzSchedBtn()}` : `<button class="wz-back" onclick="closeWizard()" aria-label="닫기">${m ? "✕ 닫기" : "✕"}</button>   <!-- '이전' 은 단계 점으로(재아). 입력이 있으면 닫을 때 확인창 -->
-      <div class="wz-steps">${dots}</div>`}
-      <div class="wz-sum">${m ? "" : wzSchedBtn()}${wzSummary()}</div>
-    </header>
+  /* 11-28 재아(design 시험): 태블릿 · PC 는 홈처럼 왼쪽 먹색 판 — 단계 이름 + 고른 값을 세로로(누르면 그 단계로), 아래에 그날 예약 현황.
+     오른쪽은 질문 하나 + 고를 칸 + 아래 [이전 · 다음]. 휴대폰은 예전 위 띠 그대로 */
+  const mid = `
     <div class="wz-mid">
       <div class="wz-q">
         <button class="wz-side prev ${WZ.step===0?'off':''}" onclick="wzGo(${WZ.step-1})" ${WZ.step===0?"disabled":""} aria-label="이전">‹ 이전</button>
@@ -19242,7 +19265,34 @@ function renderWizard(){
         onclick="${last?'wzSubmit()':`wzGo(${WZ.step+1})`}" ${canNext?"":"disabled"}>
         ${last?"예약 등록":"다음"}
       </button>
-    </footer>
+    </footer>`;
+  if(!m) return `
+  <div class="wz wz-split" role="dialog" aria-modal="true" aria-labelledby="wz-title">
+    <aside class="wzs">
+      <div class="wzs-top"><button class="wz-back" onclick="closeWizard()" aria-label="닫기">✕</button><span>예약 등록</span></div>
+      <div class="wzs-steps">${WZ_LABELS.map((l,i)=>{ const v = wzSideVal(i);
+        return `<button class="wzs-it ${i===WZ.step?'on':''} ${i<WZ.step?'past':''}" onclick="wzGo(${i})" ${i > (WZ.maxStep||0) + 1 ? "disabled" : ""}>
+          <span class="k">${esc(l)}</span><span class="v">${i===WZ.step && !v ? "고르는 중" : esc(v || "")}</span></button>`; }).join("")}</div>
+      <button class="wzs-sched" onclick="wzSchedOpen()">${ICON.cal}<span>그날 예약 현황</span></button>
+    </aside>
+    <div class="wz-main">${mid}</div>
+    ${WZ.sched ? wzSchedHtml() : ""}
+  </div>`;
+  return `
+  <div class="wz" role="dialog" aria-modal="true" aria-labelledby="wz-title">
+    <header class="wz-top ${m?'m':''}">
+      ${m ? `<!-- 폰: 닫기는 글자, 단계는 화살표로 오감(11-05 재아) -->
+      <button class="wz-close" onclick="closeWizard()">닫기</button>
+      <div class="wz-nav">
+        <button onclick="wzGo(${WZ.step-1})" ${WZ.step===0?"disabled":""} aria-label="이전 단계">&lsaquo;</button>
+        <span>${WZ.step+1} / ${WZ_LABELS.length}</span>
+        <button id="wz-fwd" onclick="wzGo(${WZ.step+1})" ${canNext&&!last?"":"disabled"} aria-label="다음 단계">&rsaquo;</button>
+      </div>
+      ${wzSchedBtn()}` : `<button class="wz-back" onclick="closeWizard()" aria-label="닫기">${m ? "✕ 닫기" : "✕"}</button>   <!-- '이전' 은 단계 점으로(재아). 입력이 있으면 닫을 때 확인창 -->
+      <div class="wz-steps">${dots}</div>`}
+      <div class="wz-sum">${m ? "" : wzSchedBtn()}${wzSummary()}</div>
+    </header>
+    ${mid}
     ${WZ.sched ? wzSchedHtml() : ""}
   </div>`;
 }
@@ -19374,6 +19424,17 @@ function wzWarnReason(){
 /* 상단에 지금까지 고른 값 요약 */
 /* 11-28 재아: 태블릿 · PC 예약 등록은 24시간제(18:00) — 오전 · 오후 글자 없이. 휴대폰 · 다른 화면은 그대로(hm) */
 function wzT(t){ return isMobile() ? hm(t) : t; }
+/* 왼쪽 판(태블릿)의 단계별 고른 값 — 비었으면 "" */
+function wzSideVal(i){
+  if(i === 0) return WZ.source ? (WZ.source === "기타" && WZ.sourceDetail ? WZ.sourceDetail : WZ.source) : "";
+  if(i === 1) return WZ.date ? `${(+WZ.date.slice(5,7))}/${(+WZ.date.slice(8))}(${WD_KO[new Date(WZ.date + "T00:00:00").getDay()]})${WZ.time ? " " + WZ.time : ""}` : "";
+  if(i === 2) return WZ.people ? pplText({people:WZ.people, infants:WZ.infants, babies:WZ.babies}) : "";
+  if(i === 3) return WZ.seat ? (WZ.seatExtra && WZ.seatExtra.length ? seatLabelIds([WZ.seat].concat(WZ.seatExtra)) : seatLabel(WZ.seat)) : WZ.seatKind ? (WZ.seatKind === "room" ? "룸" : "홀") : "";
+  if(i === 4) return WZ.step > 4 || (WZ.maxStep || 0) > 4 ? (WZ.menuType === "코스" ? (WZ.courseUndecided ? "코스 미정" : (typeof courseSummary === "function" && courseSummary(WZ.courses)) || "코스") : (WZ.menuType || "")) : "";
+  if(i === 5) return WZ.name ? WZ.name + (WZ.phone ? "\n" + WZ.phone : "") : "";   /* 이름 / 전화 두 줄(번호 중간에서 끊기지 않게) */
+  if(i === 6) return (WZ.request || "").trim();
+  return "";
+}
 function wzSummary(){
   const p=[];
   if(WZ.source) p.push(WZ.source==="기타" && WZ.sourceDetail ? WZ.sourceDetail : WZ.source);
