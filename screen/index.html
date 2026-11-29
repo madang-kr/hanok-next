@@ -2857,13 +2857,13 @@ body.theme-hanok.notoday .fm-hero .fm-big.primary{color:var(--text)}
 .fm-t .fm-n{font-size:14px; font-weight:700; line-height:1.25; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .fm-t .fm-g{display:flex; gap:4px; font-size:12px; font-weight:600; line-height:1.3; max-width:100%; white-space:nowrap}
 .fm-t .fm-gn{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis}   /* 이름만 줄어듦 */
-.fm-t .fm-g > .fm-x, .fm-t .fm-g > em{flex:none}
+.fm-t .fm-g > .fm-x{flex:none}
 .fm-t .fm-e{font-size:11px; line-height:1.3; color:var(--text-2); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.fm-t .fm-e em, .fm-t .fm-g em{font-style:normal; font-weight:700; color:var(--amber)}
+.fm-t .fm-e em{font-style:normal; font-weight:700; color:var(--amber)}
 .fm-t .fm-x{font-weight:500; opacity:.75}
 .fm-t.busy{background:var(--text); border-color:var(--text); color:#fff}
 .fm-t.busy .fm-e{color:rgba(255,255,255,.75)}
-.fm-t.busy .fm-e em, .fm-t.busy .fm-g em{color:#F2C94C}
+.fm-t.busy .fm-e em{color:#F2C94C}
 .fm-t.off{background:var(--surface-2); color:var(--text-3); border-color:var(--border)}
 button.fm-t:active{filter:brightness(.92)}
 /* 배치에 없는 좌석 · 자리 정하기 전 */
@@ -5895,7 +5895,7 @@ function saveAsk(){
 /* 판 번호(11-29 재아) — 왼쪽 메뉴 관리자 위에 작게. 배포 전까지 0.0.0 부터.
    아주 작은 수정 = 셋째 자리 +1(0.0.1), 꽤 큰 수정 = 둘째 자리 +1(0.1.0, 셋째는 0), 아주 큰 수정 = 첫째 자리 +1(1.0.0) — 첫째 자리는 재아 허락을 받고만 올림.
    자리마다 두 자리 수도 됨(0.0.10). 고칠 때마다 여기 한 곳만 바꿈 */
-var APP_VER = "0.0.1";
+var APP_VER = "0.0.2";
 /* ============================================================
    유틸
    ============================================================ */
@@ -9195,10 +9195,9 @@ function fmTile(x, pos, d, T, dayRes, isNow){
   const st = fmSeatState(x, d, T, dayRes), name = `<span class="fm-n">${esc(x.name)}</span>`, pinned = r => `<span class="fm-l1"><span class="fm-n">${esc(x.name)}${r.roomId ? FM_PIN : ""}${fmTierMark(r)}${r.mobility ? `<span class="sp-ic mob" title="거동이 불편한 손님">${ICON.wheel}</span>` : ""}</span><span class="fm-c">${pplOf(r)}명${(parseInt(r.infants) || 0) > 0 ? `<sup title="어린이 · 유아 포함">*</sup>` : ""}</span></span>`;   /* 11-28 재아: 인원수는 첫 줄 오른쪽 끝(자리 이름이 길면 이름 쪽이 줄어듦) */   /* 11-28 재아: 핀 옆에 VIP · VVIP · 거동불편만(아기의자 등은 눌러서 상세) */
   if(st.cur){
     const r = st.cur, end = minToHM(toMin(r.time) + stayOf(r));
-    const notYet = isNow && r.status === "확정" && toMin(nowHM()) > toMin(r.time) + 10;   /* 시작 10분이 지났는데 '방문' 이 아직 */
     /* 칸은 두 줄(이름 / 손님 · 끝 시각) — 저층 5줄을 레드미 패드 2 한 화면에 넣으려고 칸을 낮춤(11-28) */
     return `<button class="fm-t busy ${fmMood(r)}" style="${pos}" onclick="openMark('${jsq(r.id)}')">${pinned(r)}
-      <span class="fm-g"><span class="fm-gn">${esc(r.name)}</span>${notYet ? `<em>도착 전</em>` : `<span class="fm-x">~${esc(end)}</span>`}</span></button>`;   /* 11-28 재아: 이름이 길면 이름만 … 으로, 시각 · 도착 전은 안 잘림 */   /* 좁은 칸 — 도착 전이면 끝 시각 대신 그것만 */
+      <span class="fm-g"><span class="fm-gn">${esc(r.name)}</span><span class="fm-x">~${esc(end)}</span></span></button>`;   /* 11-28 재아: 이름이 길면 이름만 … 으로, 끝 시각은 안 잘림 */   /* 11-29 재아: '도착 전' 표시 뺌 — 방문을 안 눌러도 칸마다 다르게 보이면 헷갈림, 늘 끝 시각 */
   }
   if(st.blk) return `<div class="fm-t off" style="${pos}">${name}<span class="fm-e">사용 중지</span></div>`;
   const r = st.next;
@@ -9233,6 +9232,7 @@ function fmTags(r){
 }
 /* DineONE 목록 줄(.li): 시간 · 이름 크게, 아래 작은 설명, 오른쪽 끝에 '지금 할 일' 단추 하나.
    '오셨어요' = 예약 상세의 '방문' 단추와 같은 함수(markRes) — 새 저장 길 없음. 예약을 고칠 수 있는 사람(canEditRes)만, 오늘 확정만 */
+/* 11-29 재아: 둘째 줄에서 방문 횟수 · 전화번호 뺌 — 중요한 것(자리 · 메모)이 먼저 보이게, 그 둘은 눌러서 상세에서 */
 function fmGuestRow(r, note){
   const c = custStat(r), memo = note ? "" : (c.memo || r.memo || r.request || "").split("\n")[0];   /* 칸 내용(note)을 따로 보이면 둘째 줄 메모는 빼서 두 번 안 씀 */
   const act = canEditRes() && r.status === "확정" && r.date === todayStr()
@@ -9240,7 +9240,7 @@ function fmGuestRow(r, note){
     : r.status === "방문" ? `<span class="fm-done">방문함</span>` : r.status === "노쇼" || r.status === "취소" ? `<span class="fm-done bad">${esc(r.status)}</span>` : "";
   return `<div class="fm-li ${r.status === "취소" || r.status === "노쇼" ? "gone" : ""}" role="button" tabindex="0" onclick="openMark('${jsq(r.id)}')">
     <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm ${fmMood(r)}">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span>${specialIcons(r)}${fmTags(r)}</div>
-      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}${r.phone ? `, ${esc(phoneShow(r.phone))}` : ""}</div>${note || ""}</div>
+      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${memo ? `, ${esc(memo)}` : ""}</div>${note || ""}</div>
     ${act}</div>`;
 }
 /* 지도 본문(층 · 칸 · 자리 정하기 전 · 뜻) — 끌 때는 이것만 다시 그림 */
