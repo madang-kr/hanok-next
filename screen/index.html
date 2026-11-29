@@ -3025,6 +3025,30 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-fab:active{filter:brightness(1.2)}
 .fm-fab.now{left:calc(var(--rail-w, 176px) + var(--s24) + 76px); background:#fff; color:var(--text); border:2px solid var(--text)}   /* 메뉴 오른쪽 '지금' */
 .fm-fab.hide{visibility:hidden}
+
+/* ---------- 손님 정보 창(11-29 재아 — 디자인 규칙으로 다시: 흰 판 한 장 · 칸 상자 없음 · 대응할 것 먼저) ---------- */
+.sheet.cp{background:var(--surface); max-width:560px}
+.sheet.cp .sheet-h h2{display:flex; align-items:baseline; gap:var(--s8); font-size:var(--t-title); font-weight:800}
+.cp-tier{font-size:var(--t-note); font-weight:800; color:var(--text)} .cp-tier.bad{color:var(--rust)}
+/* 대응할 것 — 맨 위. 왼쪽 이름(날짜 · 요청/메모) 고정 폭, 오른쪽 내용은 굵게 */
+.cp-top{display:flex; flex-direction:column; gap:var(--s8); margin:0 0 var(--s16); padding:0 0 var(--s16); border-bottom:1px solid var(--border)}
+.cp-todo{display:flex; gap:var(--s12); align-items:baseline}
+.cp-todo .cp-k{flex:none; width:96px; font-size:var(--t-note); color:var(--text-2)}
+.cp-todo .cp-v{flex:1; min-width:0; font-size:var(--t-body); font-weight:700; color:var(--text); word-break:keep-all}
+.cp-todo.bad .cp-v{color:var(--rust)}
+/* 숫자 한 줄 — 상자 없이 */
+.cp-stats{display:flex; gap:var(--s32, 32px); margin:0 0 var(--s12)}
+.cp-st{display:flex; flex-direction:column; align-items:flex-start}
+.cp-st b{font-size:var(--t-num); font-weight:800; line-height:1.2; font-variant-numeric:tabular-nums}
+.cp-st span{font-size:var(--t-small); color:var(--text-2)}
+.cp-st.bad b{color:var(--rust)}
+.cp-h{margin:var(--s16) 0 var(--s4); font-size:var(--t-note); font-weight:700; color:var(--text-2)}
+.cp-list{display:flex; flex-direction:column}
+.cp-r{display:flex; align-items:center; gap:var(--s12); width:100%; min-height:52px; padding:var(--s8) 0; border:none; border-top:1px solid var(--border); background:none; font:inherit; text-align:left; color:var(--text)}
+.cp-r .cp-d{flex:none; width:72px; font-weight:800}
+.cp-r .cp-m{flex:1; min-width:0; display:flex; flex-direction:column}
+.cp-r .cp-l1{font-size:var(--t-body)} .cp-r .cp-l2{font-size:var(--t-note); color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cp-r .cp-s{flex:none; font-size:var(--t-note); color:var(--text-2)} .cp-r .cp-s.bad{color:var(--rust); font-weight:700}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -4518,6 +4542,16 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .st-3 .chk-line.seat-mob{display:flex; align-items:center; gap:var(--s8); margin-top:var(--s12); font-size:var(--t-note); font-weight:600; color:var(--text-2)}
   .st-3 .chk-line.seat-mob input{width:20px; height:20px; margin:0}
   .st-3 .chk-line.seat-mob .sp-ic{margin:0; display:inline-flex} .st-3 .chk-line.seat-mob .sp-ic svg{width:18px; height:18px; vertical-align:0}
+  /* 15차(11-29 재아) */
+  .wz-when{font-size:var(--t-body); font-weight:700}   /* 너무 부각됐음 — 본문 크기 */
+  /* 어린이: '초등학생 미만 총 인원에 포함' 은 이름 줄 오른쪽 끝에 */
+  .st-2 > .infant.k-infants > div:first-child{display:flex; align-items:baseline; justify-content:space-between; gap:var(--s8)}
+  .st-2 > .infant.k-infants .s{display:flex; gap:6px; margin:0}
+  .st-2 > .infant.k-infants .s span{display:inline}
+  /* 코스: 미정 체크 줄과 합계 줄 높이 맞춤 */
+  .course-inline .ci-foot{align-items:center; min-height:40px}
+  .course-inline .ci-und{display:flex; align-items:center; height:40px}
+  .course-inline .course-total{display:block; height:40px; line-height:40px; white-space:nowrap}   /* flex 로 하면 글자 사이 띄어쓰기가 사라짐('합계0개') */
 }
 
 /* 예약 등록 위에 뜬 찾기 · 예약 상세 창(16-wizard wzFind) — 예약 등록(z 60) 위로 */
@@ -7168,7 +7202,7 @@ function qrSvg(text){
      칸 가운데를 눌러 커서를 옮겨 고칠 수 있음(키보드 단추는 초점을 뺏지 않음). 그래서 맨 위 '입력 중인 값' 줄은 뺌
    · 닫기 = [완료] · 키보드 밖을 누름 · Esc. 뒤 화면을 어둡게 덮지 않음(바로 다른 칸을 누를 수 있게)
    · 칸이 키보드에 가려지면 그 칸이 든 스크롤 영역을 밀어 올림
-   · 구형 TV 금지 문법(inset · ?. 등)은 쓰지 않음 — 같은 빌드가 TV 에도 들어가므로(TV 에선 꺼져 있음) */
+   · 구형 TV 금지 문법(inset, 옵셔널 체이닝 등)은 쓰지 않음 — 같은 빌드가 TV 에도 들어가므로(TV 에선 꺼져 있음) */
 var KB_ON = (function(){
   var p = (location.pathname || "").replace(/\/index\.html?$/i, "").replace(/\/+$/, "");
   return /\/tablet$/i.test(p);
@@ -7229,11 +7263,17 @@ var KB_ON = (function(){
     ".kb-rows{display:grid; gap:8px} .kb-row{display:flex; gap:6px; justify-content:center} .kb-row .kb-k{flex:1; max-width:64px}" +
     ".kb-row .kb-k.fn{flex:1.5; max-width:none} .kb-row .kb-k.sp{flex:5; max-width:none}" +
     ".kb-row.kb-digits .kb-k{height:46px; font-size:20px}" +
-    ".kb-name{max-width:760px; margin:0 auto}";
+    ".kb-name{max-width:760px; margin:0 auto}" +
+    ".kb-top{max-width:760px; margin:0 auto 12px; padding:2px 6px 12px; border-bottom:1px solid rgba(0,0,0,.08)}" +
+    ".kb.dark .kb-top{border-color:rgba(255,255,255,.1)} .kb.kb-t-num .kb-top{max-width:520px}" +
+    ".kb-top b{display:flex; align-items:center; height:38px; font-size:28px; font-weight:700; color:var(--kb-ink); white-space:pre; overflow:hidden; font-variant-numeric:tabular-nums}" +
+    ".kb-top b em{font-style:normal; font-weight:400; color:var(--kb-sub)}" +
+    ".kb-top b i{flex:none; width:2px; height:28px; margin:0 1px; background:var(--kb-pri); animation:kbBlink 1s steps(1) infinite}" +
+    "@keyframes kbBlink{50%{opacity:0}}";
   document.head.appendChild(css);
 
   /* el = 지금 고치는 칸. comp = 조합 중인 한글 {at:시작 위치, raw:낱자, s:지금 글자} — 커서가 그 끝에 그대로 있을 때만 이어서 조합 */
-  var el = null, wrap = null, box = null, kind = "", mode = "ko", shift = false, caps = false, comp = null, padEl = null, padWas = "";
+  var el = null, wrap = null, box = null, kind = "", mode = "ko", shift = false, caps = false, comp = null, preview = false;
   var SKIP = /^(date|time|datetime-local|month|week|checkbox|radio|file|range|color|hidden|button|submit|reset|image)$/i;
   function kindOf(t){
     if(!t || !t.tagName) return "";
@@ -7290,7 +7330,29 @@ var KB_ON = (function(){
       '<div class="kb-row">' + key("shift", SH(shift || caps, caps), "fn" + (shift || caps ? " on" : "")) + row(rows[2]) + key("bk", BK, "fn") + "</div>" +
       '<div class="kb-row">' + key("lang", GLOBE, "fn") + key(" ", "", "fn sp") + (multi ? key("nl", ENTER, "fn") : "") + key("ok", "완료", "ok") + "</div></div>";
   }
-  var paint = function(){ if(box) box.innerHTML = html(); };
+  /* 11-29 재아: 칸이 키보드에 가려지면 화면을 밀어 올리지 않고(위치가 바뀌어 불편) 키보드 맨 위에 그 칸의 글을 보여 줌.
+     완료를 눌러야 들어가는 게 아니라 칸에는 계속 들어가고, 여기는 보여 주기만 — 그 칸이 가려졌을 때만 */
+  function topHtml(){
+    if(!preview || !el) return "";
+    var v = el.value || "", c = caret(), pw = (el.type || "") === "password";
+    var b = v.slice(0, c[0]), a = v.slice(c[1]);
+    if(pw){ b = b.replace(/./g, "●"); a = a.replace(/./g, "●"); }
+    if(b.length > 36) b = "…" + b.slice(-36);
+    var ph = !v ? (el.getAttribute("placeholder") || "") : "";
+    return '<div class="kb-top"><b><span>' + escK(b) + '</span><i></i><span>' + escK(a) + '</span>' + (ph ? '<em>' + escK(ph) + '</em>' : '') + '</b></div>';
+  }
+  var escK = function(x){ return String(x).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); };
+  var paint = function(){ if(box) box.innerHTML = topHtml() + html(); };
+  var repaintTop = function(){ if(!box || !preview) return; var t = box.querySelector(".kb-top"); if(t) t.outerHTML = topHtml(); else paint(); };
+  /* 칸이 키보드에 가려지는지 — 가려지면 맨 위 줄을 켬 */
+  function checkCover(){
+    if(!el || !box) return;
+    var was = preview; preview = false;
+    if(was) paint();
+    var r = el.getBoundingClientRect(), kt = box.getBoundingClientRect().top - 8;
+    preview = r.bottom > kt || r.bottom <= 0;
+    if(preview) paint();
+  }
   var dark = function(node){ var c = getComputedStyle(node).backgroundColor.match(/\d+/g); return c && c.length >= 3 && (Number(c[0]) + Number(c[1]) + Number(c[2])) / 3 < 80 && !(c.length > 3 && Number(c[3]) === 0); };
   function show(t){
     var k = kindOf(t); if(!k) return;
@@ -7305,33 +7367,13 @@ var KB_ON = (function(){
       document.body.classList.add("kb-on");
     }
     box.className = "kb kb-t-" + kind + (dark(t.closest("[data-kb-host]") || document.body) ? " dark" : "");
+    preview = false;
     paint();
-    setTimeout(reveal, 0);
+    checkCover();
   }
-  function unpad(){ if(padEl){ padEl.style.paddingBottom = padWas; padEl = null; } }
   function hide(){
-    unpad();
     if(wrap){ wrap.parentNode && wrap.parentNode.removeChild(wrap); wrap = box = null; document.body.classList.remove("kb-on"); }
-    el = null; comp = null;
-  }
-  /* 칸이 키보드에 가려지면: 칸을 품은 스크롤 영역 아래에 키보드만큼 여백을 주고 그만큼 올림. 스크롤 영역이 없으면 창을 */
-  function reveal(){
-    if(!el || !box) return;
-    var kt = box.getBoundingClientRect().top - 12, r = el.getBoundingClientRect();
-    if(r.bottom <= kt) return;
-    var need = r.bottom - kt, p = el.parentElement;
-    while(p && p !== document.body){
-      var cs = getComputedStyle(p);
-      if(/(auto|scroll)/.test(cs.overflowY)) break;
-      p = p.parentElement;
-    }
-    if(p && p !== document.body){
-      if(padEl !== p){ unpad(); padEl = p; padWas = p.style.paddingBottom; }
-      p.style.paddingBottom = (box.offsetHeight + 24) + "px";
-      p.scrollTop += need;
-    } else {
-      window.scrollBy(0, need);
-    }
+    el = null; comp = null; preview = false;
   }
   /* 화면이 다시 그려져 칸이 바뀌었으면 같은 id 의 새 칸으로 옮겨 감 */
   function alive(){
@@ -7369,6 +7411,7 @@ var KB_ON = (function(){
       if(canSel(n) && pos != null){ try{ n.setSelectionRange(Math.min(pos, n.value.length), Math.min(pos, n.value.length)); }catch(e){} }
       comp = null;
     }
+    repaintTop();
   }
   function caret(){ var t = el; if(canSel(t) && t.selectionStart != null) return [t.selectionStart, t.selectionEnd]; var L = (t.value || "").length; return [L, L]; }
   function press(v){
@@ -14962,17 +15005,36 @@ function custFavSeat(g){
 /* 손님 정보 창 — 예약 받을 때 보는 용도라 고치는 칸 없음. 고치기는 손님 관리에서 */
 var CUSTPOP = null;
 function openCustPop(phone){ CUSTPOP = custRoot(String(phone || "").replace(/\D/g, "")); render(); }
+/* 11-29 재아: 디자인 규칙으로 다시 — 흰 판 한 장(칸 상자 없음), 대응할 것(손님 메모 · 최근 요청사항 · 예약 메모)을 맨 위에 바로,
+   숫자는 한 줄, 최근 예약은 줄마다 그 예약의 요청사항까지. 고치는 칸은 여전히 없음(고치기는 손님 관리) */
 function custPopHtml(){
   var g = gsBuild()[CUSTPOP], own = amountCan(); if(!g) return "";
-  var rows = g.list.slice(0, 10).map(function(r){ return '<button class="sc-r" onclick="openResPop(\'' + jsq(r.id) + '\')"><b>' + esc(pkShort(r.date)) + '</b><span class="sc-n">' + esc(hm(r.time)) + ' · ' + pplOf(r) + '명' + (r.courses && Object.keys(r.courses).length ? ' · ' + esc(courseSummary(r.courses)) : '') + '</span><span class="sc-s">' + esc(r.status) + '</span></button>'; }).join("");
-  return '<div class="overlay cust-ov" onclick="CUSTPOP=null; render()"><div class="sheet" onclick="event.stopPropagation()">' +
-    sheetHeadX(esc(g.name) + (g.black ? ' <span class="tag rust sm">블랙리스트</span>' : tierTagOf(g.tier)), "CUSTPOP=null; render()") +
-    '<div class="gs-stats"><span><b>' + (g.visit + g.adj) + '</b>방문</span><span class="' + (g.noshow ? "rust" : "") + '"><b>' + g.noshow + '</b>노쇼</span><span><b>' + g.cancel + '</b>취소</span>' + (own && g.amount ? '<span><b>' + g.amount.toLocaleString("ko-KR") + '</b>누적 금액</span>' : '') + '</div>' +
-    (g.black && g.blackNote ? '<p class="f-note rust">' + esc(g.blackNote) + '</p>' : '') +
-    (g.memo ? '<p class="f-note"><b>메모</b> · ' + esc(g.memo) + '</p>' : '') +
+  var t24 = function(t){ return isMobile() ? hm(t) : String(t || ""); };
+  /* 대응할 것 — 최근 예약부터 요청사항 · 메모를 겹치지 않게 넉 줄까지 */
+  var seen = {}, todo = [];
+  g.list.forEach(function(r){
+    [["요청", r.request], ["메모", r.memo]].forEach(function(x){
+      var v = String(x[1] || "").trim(); if(!v || seen[v] || todo.length >= 4) return; seen[v] = 1;
+      todo.push('<div class="cp-todo"><span class="cp-k">' + esc(pkShort(r.date)) + ' ' + x[0] + '</span><span class="cp-v">' + esc(v) + '</span></div>');
+    });
+  });
+  var top = (g.black && g.blackNote ? '<div class="cp-todo bad"><span class="cp-k">블랙 사유</span><span class="cp-v">' + esc(g.blackNote) + '</span></div>' : '') +
+    (g.memo ? '<div class="cp-todo"><span class="cp-k">손님 메모</span><span class="cp-v">' + esc(g.memo) + '</span></div>' : '') + todo.join("");
+  var tier = g.black ? '<span class="cp-tier bad">블랙리스트</span>' : (g.tier ? '<span class="cp-tier">' + esc(g.tier) + '</span>' : '');
+  var stat = function(n, k, bad){ return '<div class="cp-st' + (bad ? ' bad' : '') + '"><b>' + n + '</b><span>' + k + '</span></div>'; };
+  var rows = g.list.slice(0, 10).map(function(r){
+    return '<button class="cp-r" onclick="openResPop(\'' + jsq(r.id) + '\')"><span class="cp-d">' + esc(pkShort(r.date)) + '</span>' +
+      '<span class="cp-m"><span class="cp-l1">' + esc(t24(r.time)) + ', ' + pplOf(r) + '명' + (r.courses && Object.keys(r.courses).length ? ', ' + esc(courseSummary(r.courses)) : '') + '</span>' +
+      (String(r.request || "").trim() && !seen[String(r.request).trim()] ? '<span class="cp-l2">' + esc(r.request) + '</span>' : '') + '</span>' +   /* 위 '대응할 것' 에 이미 나온 요청은 다시 안 씀 */
+      '<span class="cp-s' + (r.status === "노쇼" || r.status === "취소" ? ' bad' : '') + '">' + esc(r.status) + '</span></button>';
+  }).join("");
+  return '<div class="overlay cust-ov" onclick="CUSTPOP=null; render()"><div class="sheet cp" onclick="event.stopPropagation()">' +
+    sheetHeadX(esc(g.name) + tier, "CUSTPOP=null; render()") +
+    (top ? '<div class="cp-top">' + top + '</div>' : '') +
+    '<div class="cp-stats">' + stat(g.visit + g.adj, "방문") + stat(g.noshow, "노쇼", g.noshow > 0) + stat(g.cancel, "취소") + (own && g.amount ? stat(g.amount.toLocaleString("ko-KR"), "누적 금액") : '') + '</div>' +
     custFavSeat(g) +   /* 11-29 재아: 자주 앉은 자리(선호 룸) — 방문한 예약의 확정 자리로 셈 */
     (g.phones.length > 1 ? '<p class="f-note">묶인 번호 ' + g.phones.length + '개</p>' : '') +
-    (rows ? '<div class="subhead">최근 예약</div><div class="sc-list">' + rows + '</div>' : '') + '</div></div>';
+    (rows ? '<div class="cp-h">최근 예약</div><div class="cp-list">' + rows + '</div>' : '') + '</div></div>';
 }
 
 /* 예약 보기 창 — 읽기만. 예약 등록 중(예약 현황·이전 예약)에 입력을 잃지 않고 위에 띄움(11-05 재아) */
@@ -19916,8 +19978,12 @@ function wzWarnReason(){
   /* 11-29 재아: 홀 '층 상관없음'(자리 값 없음)도 층을 고른 것처럼 나눠 앉기 · 자리 없음을 알림 — 전엔 층을 골라야만 떴음 */
   if(WZ.step===3 && !WZ.seat && WZ.seatKind==="table" && !WZ.seatDetail && WZ.time){
     const fitA = floorFit(null, WZ.date, WZ.time, WZ.people||0);
+    const groundA = (tableFloors(WZ.date)[0]) || "1층";
+    /* 거동 불편이면 계단 없는 층만 쳐서 봄 — 1층이 없고 저층만 되면 결국 앉힐 홀이 없는 것(11-29 재아) */
+    const fitG = WZ.mobility ? floorFit(groundA, WZ.date, WZ.time, WZ.people||0) : null;
     if(fitA.state === "none") out.push(`홀 자리 없음 - 한 자리 최대 ${floorMaxParty(null, WZ.date, WZ.time)}명 (지금 ${WZ.people}명)`);
-    else if(fitA.state === "split") out.push(`나눠 앉음 - 붙일 테이블이 없어 옆 테이블에 나눠 앉습니다`);
+    else if(fitG && fitG.state === "none") out.push(`거동 불편 - ${floorLabel(groundA)} 자리 없음, 계단 있는 층만 됨`);
+    else if((fitG || fitA).state === "split") out.push(`나눠 앉음 - 붙일 테이블이 없어 옆 테이블에 나눠 앉습니다`);
   }
   /* 11-29 재아: 거동 불편 손님인데 고른(또는 잠정) 자리가 계단 층(첫 층이 아닌 층) — 막지 않고 알림 */
   if((WZ.step===3 || WZ.step===LAST_STEP) && WZ.mobility){
@@ -20426,7 +20492,7 @@ function wzStepPeople(){
         <div class="v"><span>${WZ.people||8}</span><small>명</small></div>
         <button onclick="wzAdj('people',1)" aria-label="총 인원 한 명 늘리기" ${WZ.customPeople?'':'tabindex="-1"'}>＋</button>
       </div>`}
-    ${wzKidRow("infants", "어린이", WZ.infants || 0)}   <!-- 11-29 재아: 어린이 · 영유아 구분 없앰 — 초등학생 이하 한 칸(총 인원에 포함), 유아의자는 따로 -->
+    ${wzKidRow("infants", "어린이", WZ.infants || 0)}   <!-- 11-29 재아: 어린이 · 영유아 구분 없앰 — 초등학생 미만(미취학, 1인 1메뉴에서 빼는 손님) 한 칸(총 인원에 포함), 유아의자는 따로 -->
     ${isMobile() ? "" : (WZ.chairsOn || (WZ.chairsSet && WZ.chairs) ? wzKidRow("chairs", "유아의자", wzChairs(), "개")
       : `<button class="chair-need" onclick="WZ.chairsOn=true; WZ.chairsSet=true; WZ.chairs=0; render()">유아의자가 필요해요</button>`)}   <!-- 11-29 재아: 유아의자는 인원 받을 때 — 누르면 0개부터 -->
     <div class="ptotal">${cur ? `총&nbsp;<b>${cur}명</b>${pplDetail({people:cur, infants:WZ.infants, babies:WZ.babies})}` : ""}</div>`;
@@ -20438,7 +20504,7 @@ function wzKidRow(k, label, v, unit){
   const bad = k !== "chairs" && WZ.people && WZ.infants >= WZ.people;
   return `<div class="infant k-${k} ${bad?'bad':''}">
       <div><div class="t">${label}</div>
-        ${k === "chairs" ? "" : `<div class="s">${bad ? "성인이 없습니다" : k === "infants" ? `<span>초등학생 이하,</span> <span>총 인원에 포함</span>` : "총 인원에 포함"}</div>`}</div>
+        ${k === "chairs" ? "" : `<div class="s">${bad ? "성인이 없습니다" : k === "infants" ? `<span>초등학생 미만</span> <span>총 인원에 포함</span>` : "총 인원에 포함"}</div>`}</div>
       <div class="bigstep sm">
         <button onclick="wzAdj('${k}',-1)" aria-label="${label} 하나 줄이기">−</button>
         <div class="v"><span>${v}</span><small>${unit||"명"}</small></div>
