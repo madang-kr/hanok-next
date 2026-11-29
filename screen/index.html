@@ -3053,11 +3053,46 @@ button.fm-t:active{filter:brightness(.92)}
 /* 예약 목록 칸 6개(11-29 재아) · 왼쪽 메뉴 구분선 */
 .rail-sep{height:1px; margin:var(--s8) var(--s16); background:rgba(255,255,255,.1)}   /* 보는 곳 / 찾는 곳 사이 — 과하지 않게 옅게 */
 .fm-ltabs > button.bad b{color:var(--rust)}   /* 경고 칸 숫자만 빨강(있을 때) */
-.fm-r3{margin-top:2px; font-size:var(--t-note); font-weight:700; color:var(--text); white-space:normal; word-break:keep-all}
-.fm-r3.bad{color:var(--rust)}
 .rail-ver{padding:0 var(--s16) var(--s4); font-size:11px; color:#6B7380; font-variant-numeric:tabular-nums}   /* 판 번호 — 아주 작게(11-29) */
 .fm-ltabs > button.chg b{color:var(--chg, var(--blue))}   /* 변동 칸 숫자 파랑(있을 때) */
-.fm-r3.chg{color:var(--chg, var(--blue))}
+
+/* ---------- 예약 상세(11-29 재아 — 디자인 규칙으로 다시: 흰 판 한 장 · 칸 상자 없음 · 대응할 것 먼저) ----------
+   손님 정보 창(.cp-*)과 같은 줄 모양: 왼쪽 이름 고정 폭(회색) + 오른쪽 내용 */
+.sheet.sheet-md{background:var(--surface); max-width:600px}
+.rsv-head{padding:0 0 var(--s16); border-bottom:1px solid var(--border)}
+.rsv-d{display:flex; align-items:baseline; justify-content:space-between; gap:var(--s8); font-size:var(--t-note); font-weight:700; color:var(--text-2)}
+.rsv-code{font-size:var(--t-small); font-weight:400; color:var(--text-3); font-variant-numeric:tabular-nums}
+.rsv-t{display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--s12); margin-top:var(--s4)}
+.rsv-tm{font-size:var(--t-title); font-weight:800; font-variant-numeric:tabular-nums; color:var(--text)}
+.rsv-nm{font-size:var(--t-title); font-weight:800; color:var(--text); word-break:keep-all}
+.rsv-nm .tier{margin-right:var(--s8); vertical-align:middle}
+.rsv-st{font-style:normal; font-size:var(--t-note); font-weight:800}
+.rsv-st.ok{color:var(--pine)} .rsv-st.bad{color:var(--rust)}
+.rsv-s{display:flex; flex-wrap:wrap; gap:var(--s4) var(--s16); margin-top:var(--s8); font-size:var(--t-body); color:var(--text)}
+.rsv-s b{font-weight:800}
+.rsv-h{margin:var(--s16) 0 var(--s4); font-size:var(--t-note); font-weight:700; color:var(--text-2)}
+.rsv-r{display:flex; gap:var(--s12); align-items:baseline; padding:var(--s8) 0; border-top:1px solid var(--border)}
+.rsv-r:first-child{border-top:none}
+.rsv-k{flex:none; width:96px; font-size:var(--t-note); color:var(--text-2)}
+.rsv-v{flex:1; min-width:0; font-size:var(--t-body); color:var(--text); word-break:keep-all; white-space:pre-line}
+.rsv-todo .rsv-v{font-weight:700}
+.rsv-r.bad .rsv-k, .rsv-r.bad .rsv-v{color:var(--rust)}
+.rsv-r.warn .rsv-v{color:var(--amber)}
+.rsv-r.muted .rsv-v{color:var(--text-3)}
+.rsv-info .rsv-v{font-size:var(--t-note)}
+.rsv-v .linkbtn{margin-left:var(--s8); font-size:var(--t-note); font-weight:700; white-space:nowrap}
+.rsv-v .sp-line{display:inline-flex; flex-wrap:wrap; gap:var(--s12)}
+.rsv-v .sp-ic svg{width:20px; height:20px}
+.rsv + .chg-box, .rsv + .vn-box{margin-top:var(--s16)}
+/* 방문 · 노쇼 — 디자인 규칙 단추(먹색 · 둥근 사각, 알약 아님). 누른 상태만 채움 */
+.sheet-md .markgrid{gap:var(--s12)}
+.sheet-md .markbtn{min-height:var(--t-btn2-h); border-radius:var(--t-radius); font-size:var(--t-body); font-weight:800}
+.sheet-md .markbtn.ok.on{background:var(--brand, #23272E); border-color:var(--brand, #23272E); color:#fff}
+.sheet-md .markbtn.ok:hover:not(.on){background:var(--surface); border-color:var(--border-strong); color:var(--text)}
+.sheet-md .markbtn.no:hover:not(.on){background:var(--surface); border-color:var(--border-strong); color:var(--text)}
+/* 문자 안내 접기 — 상자 대신 위 선 하나(상자 안 상자 금지) */
+.sheet-md .sms-fold{margin-top:var(--s16); border:none; border-top:1px solid var(--border); border-radius:0; padding:0}
+.sheet-md .sms-fold summary{padding:var(--s12) 0; font-size:var(--t-note); font-weight:700}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -5895,7 +5930,7 @@ function saveAsk(){
 /* 판 번호(11-29 재아) — 왼쪽 메뉴 관리자 위에 작게. 배포 전까지 0.0.0 부터.
    아주 작은 수정 = 셋째 자리 +1(0.0.1), 꽤 큰 수정 = 둘째 자리 +1(0.1.0, 셋째는 0), 아주 큰 수정 = 첫째 자리 +1(1.0.0) — 첫째 자리는 재아 허락을 받고만 올림.
    자리마다 두 자리 수도 됨(0.0.10). 고칠 때마다 여기 한 곳만 바꿈 */
-var APP_VER = "0.0.2";
+var APP_VER = "0.1.0";
 /* ============================================================
    유틸
    ============================================================ */
@@ -9090,7 +9125,7 @@ function renderGuestHome(d){
   rows.forEach(r=>{ const g = groups[groups.length - 1]; if(g && g.t === r.time) g.rs.push(r); else groups.push({t:r.time, rs:[r]}); });
   const grpHtml = groups.map(g=>{
     const gp = g.rs.reduce((a,r)=>a + pplOf(r), 0);
-    return `<div class="fm-grp"><div class="fm-gh"><b>${esc(g.t)}</b><span>${g.rs.length}팀, ${gp}명</span></div>${g.rs.map(r => fmGuestRow(r, fmListNote(r, tab))).join("")}</div>`;
+    return `<div class="fm-grp"><div class="fm-gh"><b>${esc(g.t)}</b><span>${g.rs.length}팀, ${gp}명</span></div>${g.rs.map(r => fmGuestRow(r)).join("")}</div>`;
   }).join("");
   const empty = { ok:"예약이 없습니다", chg:"오늘 바뀐 예약이 없습니다", req:"요청사항이 있는 예약이 없습니다", memo:"메모가 있는 예약이 없습니다", warn:"경고가 걸린 예약이 없습니다", chk:"확인할 예약이 없습니다", cancel:"취소된 예약이 없습니다" }[tab];
   return `<section class="card fm-main fm-lcard"><div class="card-b">
@@ -9098,21 +9133,18 @@ function renderGuestHome(d){
       ${rows.length ? `<div class="fm-glist">${grpHtml}</div>` : `<div class="fm-none big">${empty}</div>`}
     </div></section>`;
 }
-/* 요청 · 메모 · 경고 칸에서는 그 내용을 줄 바로 아래에 — 칸을 고른 이유가 그 내용을 보려는 것이라 */
-function fmListNote(r, tab){
-  if(tab === "chg") return "";   /* 무엇이 바뀌었는지는 이름 옆 꼬리표(변경 · 시간 등)에 이미 있음 — 두 번 안 씀 */
-  const v = tab === "req" ? r.request : tab === "memo" ? r.memo : tab === "warn" ? resWarn(r).join(", ") : tab === "chk" ? "메뉴 미정" : "";
-  return v ? `<div class="fm-r3 ${tab === "warn" ? "bad" : ""}">${esc(v)}</div>` : "";
-}
 /* 오셨어요 — markRes(예약 상세의 '방문' 과 같은 함수) 뒤, 바뀌었으면 '되돌리기' 알림(손이 미끄러져도 바로 되돌림) */
+/* 11-29 재아: 방문을 눌러도 목록이 맨 위로 돌아가지 않게 — 누르기 전 스크롤 위치를 잡아 두고, 다시 그린 뒤(확인창 · 저장 · 되돌리기 모두) 그 자리로 */
 async function fmArrive(id){
+  const y = window.scrollY || document.documentElement.scrollTop || 0, keep = function(){ if(Math.abs((window.scrollY || 0) - y) > 2) window.scrollTo(0, y); };
   const before = (store().reservations.find(r=>r.id===id) || {}).status;
-  await markRes(id, "방문");
+  await markRes(id, "방문"); keep();
   const r = store().reservations.find(r=>r.id===id);
   if(r && r.status === "방문" && before !== "방문"){
-    render();
-    showToast(`${r.name} 손님 방문으로 바꿨습니다`, "되돌리기", function(){ markRes(id, before || "확정"); });
+    render(); keep();
+    showToast(`${r.name} 손님 방문 완료`, "되돌리기", function(){ const y2 = window.scrollY || 0; Promise.resolve(markRes(id, before || "확정")).then(function(){ if(Math.abs((window.scrollY || 0) - y2) > 2) window.scrollTo(0, y2); }); });
   }
+  setTimeout(keep, 0);   /* 저장 뒤 한 번 더 그리는 경우(서버 응답)도 */
 }
 /* 시각 고르기 = 끌어서 옮기는 막대(11-28 재아: 시간 칸 대신 '스크롤 포인터' — 동그라미를 끌면 그 시각의 자리로 지도가 바로 바뀜).
    막대 = 그날 영업 시작 ~ 끝, 10분 단위. view.fmT = 고른 시각(분), null = 지금(오늘) · 영업 시작(다른 날) */
@@ -9232,15 +9264,16 @@ function fmTags(r){
 }
 /* DineONE 목록 줄(.li): 시간 · 이름 크게, 아래 작은 설명, 오른쪽 끝에 '지금 할 일' 단추 하나.
    '오셨어요' = 예약 상세의 '방문' 단추와 같은 함수(markRes) — 새 저장 길 없음. 예약을 고칠 수 있는 사람(canEditRes)만, 오늘 확정만 */
-/* 11-29 재아: 둘째 줄에서 방문 횟수 · 전화번호 뺌 — 중요한 것(자리 · 메모)이 먼저 보이게, 그 둘은 눌러서 상세에서 */
-function fmGuestRow(r, note){
-  const c = custStat(r), memo = note ? "" : (c.memo || r.memo || r.request || "").split("\n")[0];   /* 칸 내용(note)을 따로 보이면 둘째 줄 메모는 빼서 두 번 안 씀 */
+/* 11-29 재아: 예약 목록 칸(변동 · 요청 · 메모 …)마다 줄 모양을 다르게 하지 않고 확정 칸과 같게.
+   11-29 재아: 둘째 줄에서 방문 횟수 · 전화번호 뺌 — 중요한 것(자리 · 메모)이 먼저 보이게, 그 둘은 눌러서 상세에서 */
+function fmGuestRow(r){
+  const c = custStat(r), memo = (c.memo || r.memo || r.request || "").split("\n")[0];
   const act = canEditRes() && r.status === "확정" && r.date === todayStr()
     ? `<button class="btn primary fm-go" onclick="event.stopPropagation(); fmArrive('${jsq(r.id)}')">방문</button>`   /* 11-28 재아: '오셨어요' → '방문'(예약 상세 단추와 같은 말) */
-    : r.status === "방문" ? `<span class="fm-done">방문함</span>` : r.status === "노쇼" || r.status === "취소" ? `<span class="fm-done bad">${esc(r.status)}</span>` : "";
+    : r.status === "방문" ? `<span class="fm-done">방문 완료</span>` : r.status === "노쇼" || r.status === "취소" ? `<span class="fm-done bad">${esc(r.status)}</span>` : "";
   return `<div class="fm-li ${r.status === "취소" || r.status === "노쇼" ? "gone" : ""}" role="button" tabindex="0" onclick="openMark('${jsq(r.id)}')">
     <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm ${fmMood(r)}">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span>${specialIcons(r)}${fmTags(r)}</div>
-      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${memo ? `, ${esc(memo)}` : ""}</div>${note || ""}</div>
+      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${memo ? `, ${esc(memo)}` : ""}</div></div>
     ${act}</div>`;
 }
 /* 지도 본문(층 · 칸 · 자리 정하기 전 · 뜻) — 끌 때는 이것만 다시 그림 */
@@ -17415,7 +17448,7 @@ function toastSaved(rec){
 function renderSheet(){
   const inner = { res:sheetRes, mark:sheetMark, unassigned:sheetUnassigned, pick:sheetPick, check:sheetCheck, search:sheetSearch, num:sheetNum, noshow:sheetNoshow, pin:sheetPin, pinadd:sheetPinAdd, apwlist:sheetAdminPwList, export:sheetExport, menus:sheetMenus, menu:sheetMenu, apw:sheetAdminPw, hours:sheetHours, tedit:sheetTableEdit, redit:sheetRoomEdit, jedit:sheetJoinEdit, walkin:sheetWalkIn, blkbulk:sheetBlkBulk, naver:sheetNaver, setlog:sheetSetLog, pinlist:sheetPinList, zoomadj:sheetZoomAdj, logs:sheetLogs, smslog:sheetSmsLog, smsfree:sheetSmsFree, rate:sheetRate, sched:sheetSchedule, ovr:sheetOverride, blocks:sheetBlocks, reqs:sheetRequests, req:sheetRequest, reqrej:sheetReqReject, sched2:sheetScheduled, site:sheetSite, staff:sheetStaff, guests:sheetGuests, owner:sheetOwner, messages:sheetMessages, thanks:sheetThanks, devreq:sheetDevReq, closeday:sheetCloseDay, clock:sheetClock, clocklog:sheetClockLog, menusum:sheetMenuSum }[view.form.type]();   /* staff·guests 는 14d·14e(15차) */
   /* 검색은 창 높이를 고정해 두고 결과만 안에서 스크롤 — 칠 때마다 창이 늘었다 줄었다 하지 않게(재아) */
-  const wide = view.form.type==="rate" ? " sheet-wide" : view.form.type==="clock" ? " sheet-clock" : ((view.form.type==="search" || (view.form.type==="reqs" && reqPending().length >= 3)) ? " sheet-tall" : "");   /* 홈페이지 예약은 3건부터 높이를 고정하고 목록만 스크롤(재아 09-17). 0~2건이면 빈 상자를 길게 안 보임(검토 D3) */
+  const wide = view.form.type==="mark" ? " sheet-md" : view.form.type==="rate" ? " sheet-wide" : view.form.type==="clock" ? " sheet-clock" : ((view.form.type==="search" || (view.form.type==="reqs" && reqPending().length >= 3)) ? " sheet-tall" : "");   /* 홈페이지 예약은 3건부터 높이를 고정하고 목록만 스크롤(재아 09-17). 0~2건이면 빈 상자를 길게 안 보임(검토 D3) */
   if(view.form.page) return `<div class="sheet page-sheet pg-${view.form.type}">${inner}</div>`;   /* pg-종류 — 화면마다 모양을 따로 잡을 때(11-28 예약 찾기) */   /* 화면형: 덮개 없이 본문 자리에 */
   return `<div class="overlay ${typeof WZ !== "undefined" && WZ ? "over-wz" : ""}" onclick="closeSheet()"><div class="sheet${wide}" onclick="event.stopPropagation()">${inner}</div></div>`;
 }
@@ -17930,32 +17963,48 @@ function sheetMark(){
 
   return `
     ${sheetHead("예약 상세")}
-    <div class="mark-info">
-      <div class="mi-d">${esc(dateLabel(r.date))}</div>   <!-- 09-29 재아: 예약 상세에 날짜가 없었음(손님 관리 등 다른 날에서 열 때 헷갈림) -->
-      <div class="mi-t">${esc(r.time)} · ${esc(r.name)} 손님${tierTag(r)} <small class="muted num" title="예약 번호">#${resCode(r)}</small></div>
-      ${custStat(r).black ? `<div class="mi-s rust"><b>블랙리스트</b>${custStat(r).blackNote ? ` · ${esc(custStat(r).blackNote)}` : ""}</div>` : ""}
-      ${custStat(r).total > 1 ? `<div class="mi-s">방문 ${custStat(r).visit}회${custStat(r).noshow ? ` · <span class="rust">노쇼 ${custStat(r).noshow}회</span>` : ""} <button class="linkbtn" onclick="openCustPop('${esc(String(r.phone || "").replace(/\D/g, ""))}')">손님 정보</button></div>` : ""}
-      <div class="mi-s">${pplText(r)} · ${esc(seat)}</div>
-      ${r.chairs || r.mobility ? `<div class="mi-s sp-line">${r.chairs?`<span class="sp-ic">${ICON.babychair}유아의자 ${r.chairs}개</span>`:""}${r.mobility?`<span class="sp-ic mob">${ICON.wheel}거동불편 손님</span>`:""}</div>` : ""}
-      ${r.phone?`<div class="mi-s">${esc(phoneShow(r.phone))}</div>`:(r.phoneTail?`<div class="mi-s">***-****-${esc(r.phoneTail)} <small class="muted">(네이버 예약 — 번호는 네이버에서)</small></div>`:"")}
-      ${custOf(r.phone)&&custOf(r.phone).memo?`<div class="mi-s"><b>손님 메모</b> · ${esc(custOf(r.phone).memo)}</div>`:""}
-      <div class="mi-s">식사 · <b>${esc(r.menuType||"해당 없음")}</b>${
-        r.courseUndecided?" (구성 미정)":(r.courses&&Object.keys(r.courses).length?` (${esc(courseSummary(r.courses))})`:"")}</div>
-      ${r.assignedLater?`<div class="mi-s">좌석 미정으로 접수 → ${esc(resSeatLabel(r))} 배정 완료</div>`:""}
-      ${(()=>{
-        /* 10-17 누님: 경고 사유를 보고 해제(사장·매니저). 해제한 사유는 회색으로 남기고 '해제 취소' 로 되돌림 */
-        const all = resWarnAll(r), live = resWarn(r), acked = all.filter(w=>live.indexOf(w)<0);
-        if(!all.length) return warnAckOn(r) && canEditRes() ? `<div class="mi-s muted">경고 해제 기록 있음 <button class="linkbtn" onclick="warnAckSet('${r.id}', false)">지우기</button></div>` : "";
-        return (live.length ? `<div class="mi-s warn-txt">경고 · ${esc(live.join(", "))}${canEditRes()?` <button class="linkbtn" onclick="warnAckSet('${r.id}', true)">경고 해제</button>`:""}</div>` : "") +
-          (acked.length ? `<div class="mi-s muted">경고 해제됨 · ${esc(acked.join(", "))}${r.warnAck&&r.warnAck.at?` <small>(${esc(fmtWhen(r.warnAck.at))}${r.warnAck.by?" · "+esc(r.warnAck.by):""})</small>`:""}${canEditRes()?` <button class="linkbtn" onclick="warnAckSet('${r.id}', false)">해제 취소</button>`:""}</div>` : "");
-      })()}
-      ${r.allergy?`<div class="mi-s warn-txt">알러지: ${esc(r.allergy)}</div>`:""}
-      ${r.request?`<div class="mi-s">요청: ${esc(r.request)}</div>`:""}
-      ${r.memo?`<div class="mi-s memo-line">메모: ${esc(r.memo)}</div>`:""}
-      <div class="mi-meta">
-        <span>경로 ${esc(srcTxt)}</span><span>등록 ${madeTxt}</span>
+    ${(()=>{
+      /* 11-29 재아: 예약 상세를 디자인 규칙으로 다시 — 흰 판 한 장 · 칸 상자 없음.
+         맨 위 = 언제 · 누가 · 몇 명 · 어디(크게), 그 아래 '대응할 것'(알러지 · 경고 · 요청 · 메모 — 바로 대응해야 하니 먼저),
+         그 아래 손님 · 연락처 · 경로 같은 참고 정보(회색). 손님 정보 창(14e custPopHtml)과 같은 줄 모양 */
+      const cs = custStat(r), cu = custOf(r.phone);
+      const allW = resWarnAll(r), liveW = resWarn(r), ackW = allW.filter(w=>liveW.indexOf(w)<0);
+      const row = (k, v, cls) => `<div class="rsv-r ${cls || ""}"><span class="rsv-k">${k}</span><span class="rsv-v">${v}</span></div>`;
+      const menu = esc(r.menuType || "해당 없음") + (r.courseUndecided ? " (구성 미정)" : (r.courses && Object.keys(r.courses).length ? ` (${esc(courseSummary(r.courses))})` : ""));
+      const prep = [r.chairs ? `<span class="sp-ic">${ICON.babychair}유아의자 ${r.chairs}개</span>` : "", r.mobility ? `<span class="sp-ic mob">${ICON.wheel}거동 불편</span>` : ""].join("");
+      const stTag = r.status !== "확정" ? `<em class="rsv-st ${r.status === "방문" ? "ok" : "bad"}">${esc(r.status === "방문" ? "방문 완료" : r.status)}</em>` : "";
+      const todo = [
+        cs.black ? row("블랙리스트", cs.blackNote ? esc(cs.blackNote) : "주의 손님", "bad") : "",
+        r.allergy ? row("알러지", esc(r.allergy), "bad") : "",
+        liveW.length ? row("경고", esc(liveW.join(", ")) + (canEditRes() ? ` <button class="linkbtn" onclick="warnAckSet('${r.id}', true)">경고 해제</button>` : ""), "bad") : "",
+        r.request ? row("요청", esc(r.request)) : "",
+        r.memo ? row("메모", esc(r.memo)) : "",
+        cu && cu.memo ? row("손님 메모", esc(cu.memo)) : "",
+        prep ? row("준비", `<span class="sp-line">${prep}</span>`) : "",
+        r.courseUndecided || r.menuType === "확인 필요" ? row("메뉴", "미정, 확인 필요", "warn") : ""
+      ].join("");
+      const guest = cs.total > 1 ? `방문 ${cs.visit}회${cs.noshow ? `, <span class="rust">노쇼 ${cs.noshow}회</span>` : ""}` : "첫 예약";
+      const phone = r.phone ? esc(phoneShow(r.phone)) : (r.phoneTail ? `***-****-${esc(r.phoneTail)} <small class="muted">(네이버 예약, 번호는 네이버에서)</small>` : "없음");
+      const ack = ackW.length ? row("경고 해제됨", esc(ackW.join(", ")) + (r.warnAck && r.warnAck.at ? ` <small>(${esc(fmtWhen(r.warnAck.at))}${r.warnAck.by ? ", " + esc(r.warnAck.by) : ""})</small>` : "") + (canEditRes() ? ` <button class="linkbtn" onclick="warnAckSet('${r.id}', false)">해제 취소</button>` : ""), "muted")
+        : (!allW.length && warnAckOn(r) && canEditRes() ? row("경고", `해제 기록 있음 <button class="linkbtn" onclick="warnAckSet('${r.id}', false)">지우기</button>`, "muted") : "");
+      return `<div class="rsv">
+      <div class="rsv-head">
+        <div class="rsv-d">${esc(dateLabel(r.date))}<span class="rsv-code" title="예약 번호">#${resCode(r)}</span></div>
+        <div class="rsv-t"><b class="rsv-tm">${esc(r.time)}</b><span class="rsv-nm">${tierTag(r)}${esc(r.name)} 손님</span>${stTag}</div>
+        <div class="rsv-s"><b>${pplText(r)}</b><span>${esc(seat)}</span><span>${menu}</span></div>
       </div>
-    </div>
+      ${todo ? `<div class="rsv-h">대응할 것</div><div class="rsv-todo">${todo}</div>` : ""}
+      <div class="rsv-h">손님 · 예약</div>
+      <div class="rsv-info">
+        ${row("손님", guest + (r.phone ? ` <button class="linkbtn" onclick="openCustPop('${esc(String(r.phone || "").replace(/\D/g, ""))}')">손님 정보</button>` : ""))}
+        ${row("연락처", phone)}
+        ${row("경로", esc(srcTxt))}
+        ${row("등록", madeTxt)}
+        ${r.assignedLater ? row("좌석", `미정으로 접수, ${esc(resSeatLabel(r))} 배정 완료`) : ""}
+        ${ack}
+      </div>
+    </div>`;
+    })()}
     ${(()=>{
       /* 8차-R(재아): 오늘 것만이 아니라 처음부터의 이력 전부. 오늘 바뀐 게 있을 때만 파란 상자, 아니면 회색 */
       const lines = changeLinesAll(r), todayN = r.date === todayStr() ? todayChanges(r).length : 0;   /* 파란 상자도 오늘 예약만 */
@@ -17973,8 +18022,8 @@ function sheetMark(){
       /* 8차-O(재아): 확정·취소 버튼은 빼고 방문/노쇼만. 방문을 다시 누르면 확정으로 되돌림. 오늘 이후 날짜는 눌 수 없음(아직 안 온 손님).
          취소는 '예약 내용 수정' 의 상태에서. 방문을 눌러도 시트는 그대로 둡니다(직접 닫기) */
       const future = r.date > todayStr();
-      const mb = (v,label,cls) => `<button class="markbtn ${cls} ${r.status===v?'on':''}" ${future?'disabled':''} onclick="markRes('${r.id}','${r.status===v?'확정':v}')">${label}${r.status===v?' ✓':''}</button>`;
-      return `<div class="lbl" style="margin:16px 0 8px">상태${r.status!=="확정"?` <span class="tag ${r.status==="방문"?"pine":r.status==="노쇼"?"rust":""}">${esc(r.status)}</span>`:""}</div>
+      const mb = (v,label,cls) => `<button class="markbtn ${cls} ${r.status===v?'on':''}" ${future?'disabled':''} onclick="markRes('${r.id}','${r.status===v?'확정':v}')">${r.status===v ? (v==="방문" ? "방문 완료" : label + " ✓") : label}</button>`;   /* 11-29 재아: 방문함 → 방문 완료 */
+      return `<div class="rsv-h">상태</div>
     <div class="markgrid two">
       ${mb("방문","방문","ok")}
       ${mb("노쇼","노쇼","no")}
