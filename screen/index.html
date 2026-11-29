@@ -2844,10 +2844,10 @@ body.theme-hanok.notoday .fm-hero .fm-big.primary{color:var(--text)}
 .fm-sl-tr{position:absolute; left:40px; right:40px; top:21px; height:6px; border-radius:3px; background:var(--border)}   /* 막대(지난 쪽 회색 · 남은 쪽 옅게) */
 .fm-sl-fill{position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--text-3)}   /* 지난 쪽 회색 — 검정 손잡이가 보이게 */
 .fm-sl-now{position:absolute; top:-9px; width:2px; height:24px; margin-left:-1px; background:var(--text)}   /* 지금 시각 */
-/* 손잡이 = 네모(80×40) 안에 시각. 막대와 같은 안쪽 상자(.fm-sl-in, 좌우 40px 안 — 손잡이 반 폭) 기준 % 라 양 끝에서도 화면 밖으로 안 나감 */
+/* 손잡이 = 알약(80×40, 11-29 재아 — 알약 금지의 예외: 끌어 움직이는 손잡이) 안에 시각. 막대와 같은 안쪽 상자(.fm-sl-in, 좌우 40px 안 — 손잡이 반 폭) 기준 % 라 양 끝에서도 화면 밖으로 안 나감 */
 .fm-sl-in{position:absolute; left:40px; right:40px; top:0; bottom:0; pointer-events:none}
 .fm-sl-th{position:absolute; top:4px; width:0; height:40px}
-.fm-sl-th b{position:absolute; left:-40px; top:0; width:80px; height:40px; border-radius:10px; background:var(--text); color:#fff; font-size:var(--t-body); font-weight:800; line-height:40px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums}
+.fm-sl-th b{position:absolute; left:-40px; top:0; width:80px; height:40px; border-radius:20px; background:var(--text); color:#fff; font-size:var(--t-body); font-weight:800; line-height:40px; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums}
 .fm-maps{display:grid; gap:var(--s24); align-items:start}
 .fm-fl{font-size:var(--fs-sub); font-weight:700; color:var(--text-3); margin:0 0 var(--s8)}
 .fm-grid{display:grid; grid-auto-rows:46px; gap:var(--s8)}   /* 칸은 두 줄 — 저층 5줄이 레드미 패드 2(앱 1170×731) 한 화면에(11-28) */
@@ -4452,6 +4452,18 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   /* 시계 · 책 · 돋보기 아이콘: 선이 만나는 곳을 둥글게(각지면 시계 바늘 이음매가 끊겨 보였음) */
   .wzs-tools svg{stroke-linecap:round; stroke-linejoin:round}
   .st-2 > .pmore.on{background:var(--text); color:#fff}   /* 직접 입력 중 — 다시 누르면 단추로 */
+  /* 12차(11-29 재아) */
+  /* 경로: 네이버의 직접/Excel 단추 · 기타 경로 칸은 '기타' 칸과 같은 줄(높이 68, 위아래 선 맞춤). 묻는 글 · '경로' 이름은 뺌(칸 안 안내 글로) */
+  .wz-split .st-0{grid-template-rows:auto 68px; row-gap:8px}
+  .wz-split .st-0 > .srcgrid{grid-row:1 / span 2}
+  .wz-split .st-0 > .naver-how, .wz-split .st-0 > .src-detail{grid-row:2; align-self:stretch; margin:0; height:68px}
+  .wz-split .st-0 > .naver-how .sgrid{height:68px; margin:0}
+  .wz-split .st-0 > .naver-how .scell{height:68px; min-height:0}
+  .wz-split .st-0 > .src-detail .lb{display:none}
+  .wz-split .st-0 > .src-detail input{height:68px; box-sizing:border-box}
+  /* 요청사항: 체크 칸 · 거동불편 아이콘(첫 화면과 같은 계단 그림) · 글 */
+  .st-6 .chk-line .sp-ic{margin:0; display:inline-flex; align-items:center}
+  .st-6 .chk-line .sp-ic svg{width:22px; height:22px; margin:0; vertical-align:0}
 }
 
 /* 예약 등록 위에 뜬 찾기 · 예약 상세 창(16-wizard wzFind) — 예약 등록(z 60) 위로 */
@@ -20000,7 +20012,7 @@ function wzStepSource(){
     </div>
     <!-- 네이버를 고르면 나타나는 갈래 — 자리를 미리 잡아 두고 보이기만 바꿉니다(버튼 위치가 튀지 않게) -->
     <div class="naver-how" style="visibility:${isNaver?'visible':'hidden'}">
-      <div class="lbl" style="margin-top:14px">네이버 예약은 어떻게 등록할까요?</div>
+      ${isMobile() ? `<div class="lbl" style="margin-top:14px">네이버 예약은 어떻게 등록할까요?</div>` : ""}   <!-- 11-29 재아(태블릿): 묻는 글 뺌 — 단추만 기타 칸 줄에 -->
       <div class="sgrid any two">
         <button class="scell" onclick="wzAutoNext()"><span class="sn">직접 등록</span></button>
         <button class="scell" onclick="WZ=null; openNaver()"><span class="sn">Excel 등록</span></button>
@@ -20010,7 +20022,7 @@ function wzStepSource(){
       <div class="inrow"><input id="wz-phone" type="tel" inputmode="tel" value="${esc(WZ.phone)}" onfocus="wzPhoneNone(false); phonePre(this)" onblur="phoneBlur(this)"></div>
       <div class="ns-slot">${wzCustCard()}</div></div>`}   <!-- 11-28 재아: 번호를 먼저 — 아는 손님이면 정보 창이 바로 뜸(wzCustAuto) · 예약자 단계에 그대로 이어짐 -->
     <label class="f big src-detail ${WZ.source==="기타"?"":"hold"}"><div class="lb">경로</div>
-        <input id="wz-src-detail" value="${esc(WZ.sourceDetail)}" ${WZ.source==="기타"?"autofocus":"tabindex=\"-1\""}>
+        <input id="wz-src-detail" value="${esc(WZ.sourceDetail)}" placeholder="${isMobile() ? "" : "기타 경로 입력"}" ${WZ.source==="기타"?(isMobile()?"autofocus":""):"tabindex=\"-1\""}>
       </label>
 `;   /* '한 화면으로 입력'(빠른 입력)은 2026-09-17 뺐습니다 — 경고가 안 보여 오히려 불편(재아). openQuick 은 남겨 둠 */
 }
@@ -20028,7 +20040,7 @@ function wzSource(v){
   WZ.source = v;
   /* 전화·방문은 더 물을 것이 없으니 바로 넘어갑니다. 기타는 경로를 적어야 하고, 네이버는 직접/Excel 을 고르므로 이 화면에 머뭅니다 */
   /* 11-28 재아: 태블릿 · PC 는 경로를 고른 뒤 같은 화면에서 전화번호를 먼저(손님 정보를 바로 보려고) — 넘어가지 않고 번호 칸으로 */
-  if(!isMobile()){ render(); setTimeout(function(){ var el = document.getElementById("wz-phone"); if(el && !el.value) el.focus(); }, 40); return; }
+  if(!isMobile()){ render(); return; }   /* 11-29 재아: 경로를 누른다고 번호 칸 · 경로 칸에 커서를 넣지 않음(키보드가 뜸) — 번호는 선택이라 필요할 때 직접 누름 */
   if(v !== "기타" && !/네이버/.test(v)){ wzAutoNext(); return; }
   render();
 }
@@ -20678,7 +20690,7 @@ function wzStepExtra(){
     ${isMobile() && (babiesOf(WZ) || wzChairs()) ? wzKidRow("chairs", "아기의자", wzChairs(), "개") : ""}   <!-- 태블릿은 인원 단계에서(11-29) -->
     <label class="f big"><div class="lb">요청사항 <span class="lbl-note">선택</span></div>
       <input id="wz-request" value="${esc(WZ.request)}">
-      <label class="chk-line"><input type="checkbox" ${WZ.mobility?"checked":""} onchange="WZ.mobility=this.checked"> 거동이 불편한 손님이 있습니다</label>
+      <label class="chk-line"><input type="checkbox" ${WZ.mobility?"checked":""} onchange="WZ.mobility=this.checked"><span class="sp-ic mob">${ICON.wheel}</span>거동이 불편한 손님이 있습니다</label>
     </label>
     <label class="f big"><div class="lb">메모 <span class="lbl-note">선택</span></div>
       <input id="wz-memo" value="${esc(WZ.memo||"")}">
