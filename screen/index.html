@@ -3049,6 +3049,12 @@ button.fm-t:active{filter:brightness(.92)}
 .cp-r .cp-m{flex:1; min-width:0; display:flex; flex-direction:column}
 .cp-r .cp-l1{font-size:var(--t-body)} .cp-r .cp-l2{font-size:var(--t-note); color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .cp-r .cp-s{flex:none; font-size:var(--t-note); color:var(--text-2)} .cp-r .cp-s.bad{color:var(--rust); font-weight:700}
+
+/* 예약 목록 칸 6개(11-29 재아) · 왼쪽 메뉴 구분선 */
+.rail-sep{height:1px; margin:var(--s8) var(--s16); background:rgba(255,255,255,.1)}   /* 보는 곳 / 찾는 곳 사이 — 과하지 않게 옅게 */
+.fm-ltabs > button.bad b{color:var(--rust)}   /* 경고 칸 숫자만 빨강(있을 때) */
+.fm-r3{margin-top:2px; font-size:var(--t-note); font-weight:700; color:var(--text); white-space:normal; word-break:keep-all}
+.fm-r3.bad{color:var(--rust)}
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -8988,6 +8994,7 @@ function railHtml(){
     ${it("홈", "fmGo('map')", home && h === "map")}
     ${it("타임라인", "fmGo('time')", home && h === "time")}
     ${it("예약 목록", "fmGo('list')", home && h === "list")}
+    <div class="rail-sep" aria-hidden="true"></div>   <!-- 11-29 재아: 보는 곳(홈 · 타임라인 · 예약 목록)과 찾는 곳(예약 찾기 · 손님 찾기) 사이 옅은 선 -->
     ${it("예약 찾기", "openSearch()", f && f.type === "search" && !view.searchGuest)}
     ${it("손님 찾기", "openSearch(true)", f && f.type === "search" && !!view.searchGuest)}   <!-- 11-28 재아: 예약 찾기 · 손님 찾기를 다른 탭으로 -->
     <!-- 11-28 재아(4차): 홈페이지 예약 · 손님 관리 · 사장님은 '관리자'(매니저 이상) 아래로 접어 둠. 누르면 아래로 펼침.
@@ -9032,40 +9039,49 @@ function railMore(){
 /* ---------- 오늘 손님(첫 화면) ----------
    오늘: [오실 손님 | 오신 손님 | 전체], 다른 날: 그날 전체. 시간순.
    줄을 누르면 예약 상세(openMark), '오셨어요' 는 fmArrive(markRes 그대로 + 되돌리기 알림) — 새 저장 길 없음 */
+/* 예약 목록 칸(11-29 재아): 확정 · 요청 · 메모 · 경고 · 확인 · 취소 — 오늘이든 다른 날이든 같은 칸.
+   확정 = 확정 + 방문(줄의 '방문' 단추로 도착 처리), 요청 = 요청사항 있음, 메모 = 예약 메모 있음, 경고 = 경고 걸림,
+   확인 = 메뉴 미정(코스 · 세트 미정 · 메뉴 '확인 필요'), 취소 = 취소 + 노쇼. 확정 말고는 한 예약이 여러 칸에 같이 나올 수 있음 */
+const FM_LTABS = [
+  ["ok", "확정", r => r.status === "확정" || r.status === "방문"],
+  ["req", "요청", r => fmLive(r) && !!String(r.request || "").trim()],
+  ["memo", "메모", r => fmLive(r) && !!String(r.memo || "").trim()],
+  ["warn", "경고", r => fmLive(r) && holdsSeat(r) && resWarn(r).length > 0],
+  ["chk", "확인", r => fmLive(r) && (r.courseUndecided || r.menuType === "확인 필요")],
+  ["cancel", "취소", r => r.status === "취소" || r.status === "노쇼"]
+];
+function fmLive(r){ return r.status !== "취소" && r.status !== "노쇼"; }
 function fmListRes(d, tab){
   const all = store().reservations.filter(r=>r.date===d).sort((a,b)=>a.time.localeCompare(b.time));
-  if(d !== todayStr() || tab === "all") return all;
-  return all.filter(r=>r.status === (tab === "came" ? "방문" : "확정"));
+  const t = FM_LTABS.filter(x => x[0] === tab)[0] || FM_LTABS[0];
+  return all.filter(t[2]);
 }
 function renderGuestHome(d){
-  const today = d === todayStr();
-  let tab = view.fmList === "menu" ? null : view.fmList;
-  tab = tab || (today ? "come" : "all");
-  if(!today && (tab === "come" || tab === "came")) tab = "all";
+  let tab = view.fmList;
+  if(!FM_LTABS.some(x => x[0] === tab)) tab = "ok";   /* 옛 칸(오실 · 오신 · 전체 · 메뉴)이 남아 있으면 확정으로 */
   const all = store().reservations.filter(r=>r.date===d);
-  const n = k => all.filter(r=>r.status===k).length;
-  /* 11-28 재아(5차): 메뉴 집계(menuSumBar)는 홈이 아니라 여기 [메뉴] 칸. 다른 날은 [전체 | 메뉴] */
-  const tabDefs = (today ? [["come","오실 손님",n("확정")],["came","오신 손님",n("방문")]] : []).concat([["all","전체",all.length]]);   /* [메뉴] 칸은 홈 왼쪽 아래 둥근 단추로 옮김(11-28) */
-  const tabs = `<div class="t-tabs fm-ltabs">${tabDefs.map(x=>
-      `<button class="${tab===x[0]?"on":""}" onclick="view.fmList='${x[0]}'; render()">${x[1]}${x[2] !== "" ? ` <b>${x[2]}</b>` : ""}</button>`).join("")}</div>`;
-  if(tab === "menu"){
-    const ms = menuSumBar(d);
-    return `<section class="card fm-main fm-lcard"><div class="card-b"><div class="fm-lhead">${tabs}</div>${ms || `<div class="fm-none big">코스 · 세트를 정한 예약이 없습니다</div>`}</div></section>`;
-  }
-  const rows = fmListRes(d, tab), now = toMin(nowHM());
+  const tabs = `<div class="t-tabs fm-ltabs">${FM_LTABS.map(x=>{
+      const c = all.filter(x[2]).length;
+      return `<button class="${tab===x[0]?"on":""} ${x[0]==="warn" && c ? "bad" : ""}" onclick="view.fmList='${x[0]}'; render()">${x[1]} <b>${c}</b></button>`; }).join("")}</div>`;
+  const rows = fmListRes(d, tab);
   /* 11-28 3차(재아: 전화 뒷자리는 손님이 외우고 있지 않음): 손님은 "7시 예약한 김○○" 라고 말하므로 시각으로 묶어 시각을 크게 —
      시각 칸을 보고 이름을 바로 찾아 '방문'. 묶음 머리에 팀 · 인원('N분 지남' 은 11-28 재아 요청으로 뺌) */
   const groups = [];
   rows.forEach(r=>{ const g = groups[groups.length - 1]; if(g && g.t === r.time) g.rs.push(r); else groups.push({t:r.time, rs:[r]}); });
   const grpHtml = groups.map(g=>{
     const gp = g.rs.reduce((a,r)=>a + pplOf(r), 0);
-    return `<div class="fm-grp"><div class="fm-gh"><b>${esc(g.t)}</b><span>${g.rs.length}팀, ${gp}명</span></div>${g.rs.map(fmGuestRow).join("")}</div>`;
+    return `<div class="fm-grp"><div class="fm-gh"><b>${esc(g.t)}</b><span>${g.rs.length}팀, ${gp}명</span></div>${g.rs.map(r => fmGuestRow(r, fmListNote(r, tab))).join("")}</div>`;
   }).join("");
-  const empty = tab === "come" ? "오실 손님이 없습니다" : tab === "came" ? "아직 오신 손님이 없습니다" : "예약이 없습니다";
+  const empty = { ok:"예약이 없습니다", req:"요청사항이 있는 예약이 없습니다", memo:"메모가 있는 예약이 없습니다", warn:"경고가 걸린 예약이 없습니다", chk:"확인할 예약이 없습니다", cancel:"취소된 예약이 없습니다" }[tab];
   return `<section class="card fm-main fm-lcard"><div class="card-b">
       <div class="fm-lhead">${tabs}</div>
       ${rows.length ? `<div class="fm-glist">${grpHtml}</div>` : `<div class="fm-none big">${empty}</div>`}
     </div></section>`;
+}
+/* 요청 · 메모 · 경고 칸에서는 그 내용을 줄 바로 아래에 — 칸을 고른 이유가 그 내용을 보려는 것이라 */
+function fmListNote(r, tab){
+  const v = tab === "req" ? r.request : tab === "memo" ? r.memo : tab === "warn" ? resWarn(r).join(", ") : tab === "chk" ? "메뉴 미정" : "";
+  return v ? `<div class="fm-r3 ${tab === "warn" ? "bad" : ""}">${esc(v)}</div>` : "";
 }
 /* 오셨어요 — markRes(예약 상세의 '방문' 과 같은 함수) 뒤, 바뀌었으면 '되돌리기' 알림(손이 미끄러져도 바로 되돌림) */
 async function fmArrive(id){
@@ -9196,14 +9212,14 @@ function fmTags(r){
 }
 /* DineONE 목록 줄(.li): 시간 · 이름 크게, 아래 작은 설명, 오른쪽 끝에 '지금 할 일' 단추 하나.
    '오셨어요' = 예약 상세의 '방문' 단추와 같은 함수(markRes) — 새 저장 길 없음. 예약을 고칠 수 있는 사람(canEditRes)만, 오늘 확정만 */
-function fmGuestRow(r){
-  const c = custStat(r), memo = (c.memo || r.memo || r.request || "").split("\n")[0];
+function fmGuestRow(r, note){
+  const c = custStat(r), memo = note ? "" : (c.memo || r.memo || r.request || "").split("\n")[0];   /* 칸 내용(note)을 따로 보이면 둘째 줄 메모는 빼서 두 번 안 씀 */
   const act = canEditRes() && r.status === "확정" && r.date === todayStr()
     ? `<button class="btn primary fm-go" onclick="event.stopPropagation(); fmArrive('${jsq(r.id)}')">방문</button>`   /* 11-28 재아: '오셨어요' → '방문'(예약 상세 단추와 같은 말) */
     : r.status === "방문" ? `<span class="fm-done">방문함</span>` : r.status === "노쇼" || r.status === "취소" ? `<span class="fm-done bad">${esc(r.status)}</span>` : "";
   return `<div class="fm-li ${r.status === "취소" || r.status === "노쇼" ? "gone" : ""}" role="button" tabindex="0" onclick="openMark('${jsq(r.id)}')">
     <div class="fm-li-t"><div class="fm-r1">${tierTag(r)}<span class="fm-nm ${fmMood(r)}">${esc(r.name)}</span> <span class="fm-pp">${pplOf(r)}명</span>${specialIcons(r)}${fmTags(r)}</div>
-      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}${r.phone ? `, ${esc(phoneShow(r.phone))}` : ""}</div></div>
+      <div class="fm-r2"><b class="fm-seat">${esc(seatPlace(r))}${r.roomId ? FM_PIN : ""}</b>${c.visit ? `, 방문 ${c.visit}회` : ""}${memo ? `, ${esc(memo)}` : ""}${r.phone ? `, ${esc(phoneShow(r.phone))}` : ""}</div>${note || ""}</div>
     ${act}</div>`;
 }
 /* 지도 본문(층 · 칸 · 자리 정하기 전 · 뜻) — 끌 때는 이것만 다시 그림 */
