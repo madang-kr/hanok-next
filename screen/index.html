@@ -3055,6 +3055,7 @@ button.fm-t:active{filter:brightness(.92)}
 .fm-ltabs > button.bad b{color:var(--rust)}   /* 경고 칸 숫자만 빨강(있을 때) */
 .fm-r3{margin-top:2px; font-size:var(--t-note); font-weight:700; color:var(--text); white-space:normal; word-break:keep-all}
 .fm-r3.bad{color:var(--rust)}
+.rail-ver{padding:0 var(--s16) var(--s4); font-size:11px; color:#6B7380; font-variant-numeric:tabular-nums}   /* 판 번호 — 아주 작게(11-29) */
 /* ============================================================
    8. 잠금
    ============================================================ */
@@ -4558,6 +4559,16 @@ input, select, textarea{border-color:var(--border-strong); border-radius:10px}
   .course-inline .ci-foot{align-items:center; min-height:40px}
   .course-inline .ci-und{display:flex; align-items:center; height:40px}
   .course-inline .course-total{display:block; height:40px; line-height:40px; white-space:nowrap}   /* flex 로 하면 글자 사이 띄어쓰기가 사라짐('합계0개') */
+  /* 16차(11-29 재아) */
+  .wz-when{text-align:center; font-variant-numeric:tabular-nums}
+  .wz-when .wh-hold{visibility:hidden}   /* 시각 전 — 자리만 잡아 날짜가 다 쓴 모양 기준 가운데에 오게 */
+  /* 어린이 면: 위 줄 = 이름(왼쪽) · 설명 두 줄(오른쪽), 그 아래 남은 높이 가운데에 −/＋ */
+  .st-2 > .infant.k-infants{justify-content:flex-start}
+  .st-2 > .infant.k-infants > div:first-child{align-items:flex-start}
+  .st-2 > .infant.k-infants .s{flex-direction:column; align-items:flex-end; gap:0; line-height:1.4}
+  .st-2 > .infant.k-infants .s span{display:block}
+  .st-2 > .infant.k-infants .bigstep.sm{margin:auto 0}
+  .st-2 > .chair-need{font-size:var(--t-note); font-weight:700}   /* 어린이 이름보다 한 단계 작게 */
 }
 
 /* 예약 등록 위에 뜬 찾기 · 예약 상세 창(16-wizard wzFind) — 예약 등록(z 60) 위로 */
@@ -5878,6 +5889,10 @@ function saveAsk(){
   SAVE_FAIL.asked = true;
   uiConfirm("저장되지 않은 내용이 있습니다", "지금 다시 저장할까요?", {ok:"다시 저장", cancel:"나중에", tone:"ok"}).then(function(ok){ if(ok) flush(); });
 }
+/* 판 번호(11-29 재아) — 왼쪽 메뉴 관리자 위에 작게. 배포 전까지 0.0.0 부터.
+   아주 작은 수정 = 셋째 자리 +1(0.0.1), 꽤 큰 수정 = 둘째 자리 +1(0.1.0, 셋째는 0), 아주 큰 수정 = 첫째 자리 +1(1.0.0) — 첫째 자리는 재아 허락을 받고만 올림.
+   자리마다 두 자리 수도 됨(0.0.10). 고칠 때마다 여기 한 곳만 바꿈 */
+var APP_VER = "0.0.0";
 /* ============================================================
    유틸
    ============================================================ */
@@ -9002,6 +9017,7 @@ function railHtml(){
     </div>
     <!-- 11-28 재아: 관리자도 더보기처럼 아래에서 여는 판(매니저 이상) — 홈페이지 예약 · 손님 관리. 사장님 · 로그아웃은 더보기 안 -->
     <div class="rail-ft">
+      <div class="rail-ver">v${APP_VER}</div>   <!-- 11-29 재아: 판 번호(규칙은 03-util.js 의 APP_VER 주석) -->
       ${canEditRes() ? it("관리자", "view.moreOpen=false; view.adminOpen=!view.adminOpen; render()", !!view.adminOpen || page === "guests" || (f && f.type === "reqs"), reqN > 0 ? reqN : 0).replace('class="rail-it ', reqN > 0 ? 'class="rail-it hot ' : 'class="rail-it ') : ""}
       ${it("더보기", "view.adminOpen=false; toggleMore()", !!view.moreOpen || page === "owner")}
     </div>
@@ -20373,9 +20389,9 @@ function weekHourRange(dateStr){
 function wzWhenText(){
   if(!WZ.date) return `<span class="wh-none">날짜를 선택해주세요</span>`;
   const p = WZ.date.split("-").map(Number);
-  let t = `${p[0]}년 ${p[1]}월 ${p[2]}일`;
-  if(WZ.time){ const hm2 = WZ.time.split(":"); t += ` ${Number(hm2[0])}시 ${hm2[1]}분`; }
-  return t;
+  /* 11-29 재아: 다 쓴 모양(날짜 + 시각) 기준으로 가운데 — 시각 전에는 그 자리를 비워 둠(보이지 않는 글자로 폭만 잡음) */
+  const hm2 = (WZ.time || "18:00").split(":");
+  return `<span>${p[0]}년 ${p[1]}월 ${p[2]}일</span> <span class="${WZ.time ? "" : "wh-hold"}">${Number(hm2[0])}시 ${hm2[1]}분</span>`;
 }
 function wzPickDate(d){ if(WZ.date !== d) WZ.showAllSlots = false; WZ.date=d; render(); }   /* 11-29 재아: '접수 시간 외' 를 펼쳐 둬도 다른 날짜를 누르면 다시 접힘 */
 function wzMonth(n){
@@ -20520,7 +20536,7 @@ function wzKidRow(k, label, v, unit){
   const bad = k !== "chairs" && WZ.people && WZ.infants >= WZ.people;
   return `<div class="infant k-${k} ${bad?'bad':''}">
       <div><div class="t">${label}</div>
-        ${k === "chairs" ? "" : `<div class="s">${bad ? "성인이 없습니다" : k === "infants" ? `<span>초등학생 미만</span> <span>총 인원에 포함</span>` : "총 인원에 포함"}</div>`}</div>
+        ${k === "chairs" ? "" : `<div class="s">${bad ? "성인이 없습니다" : k === "infants" ? `<span>초등학생 미만</span><span>총 인원에 포함</span>` : "총 인원에 포함"}</div>`}</div>
       <div class="bigstep sm">
         <button onclick="wzAdj('${k}',-1)" aria-label="${label} 하나 줄이기">−</button>
         <div class="v"><span>${v}</span><small>${unit||"명"}</small></div>
