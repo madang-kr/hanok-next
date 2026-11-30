@@ -5931,7 +5931,7 @@ function saveAsk(){
 /* 판 번호(11-29 재아) — 왼쪽 메뉴 관리자 위에 작게. 배포 전까지 0.0.0 부터.
    아주 작은 수정 = 셋째 자리 +1(0.0.1), 꽤 큰 수정 = 둘째 자리 +1(0.1.0, 셋째는 0), 아주 큰 수정 = 첫째 자리 +1(1.0.0) — 첫째 자리는 재아 허락을 받고만 올림.
    자리마다 두 자리 수도 됨(0.0.10). 고칠 때마다 여기 한 곳만 바꿈 */
-var APP_VER = "0.1.1";
+var APP_VER = "0.1.2";
 /* ============================================================
    유틸
    ============================================================ */
@@ -17288,7 +17288,8 @@ function mwHtml(){
 var CLK = null;   /* { code, made(ms), err, log:[], timer } — 창이 닫히면 null */
 function clockCanCheck(){ return (typeof canSeeOwnerMenu === "function" && canSeeOwnerMenu()) || (typeof myRole === "function" && myRole() === "manager"); }
 /* 휴대폰이 열 주소 — 이 앱이 뜬 폴더 아래 clock/(실서비스 /manage/clock/ · next /clock/ · 이 PC /manage/local/clock/) */
-function clockUrl(code){ return location.origin + location.pathname.replace(/[^\/]*$/, "") + "clock/?c=" + encodeURIComponent(code); }
+/* 11-30: 태블릿 장(/tablet/ — 화면 키보드판)에서 열면 그 아래 /tablet/clock/ 을 가리켜 404 였음 — tablet 한 칸 위(앱 폴더)로 */
+function clockUrl(code){ return location.origin + location.pathname.replace(/[^\/]*$/, "").replace(/tablet\/$/i, "") + "clock/?c=" + encodeURIComponent(code); }
 function openClock(){
   view.form = { type:"clock" }; CLK = { code:"", made:0, err:"", log:[], loading:true };
   render(); clockNewCode();   /* 11-28: 창에 기록을 안 보이므로 기록은 안 읽음(관리자 → 출퇴근 기록) */
